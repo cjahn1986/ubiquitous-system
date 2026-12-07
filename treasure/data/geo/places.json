@@ -1,0 +1,277 @@
+{
+ "Bent's New Fort": {
+  "lat": 38.0939,
+  "lon": -102.7605,
+  "source": "https://en.wikipedia.org/wiki/Bent's_New_Fort"
+ },
+ "Bent's Old Fort National Historic Site": {
+  "lat": 38.0406,
+  "lon": -103.4294,
+  "source": "https://en.wikipedia.org/wiki/Bent's_Old_Fort_National_Historic_Site"
+ },
+ "Beulah, Colorado": {
+  "lat": 38.075,
+  "lon": -104.9867,
+  "source": "https://en.wikipedia.org/wiki/Beulah,_Colorado"
+ },
+ "Blanca Peak": {
+  "lat": 37.5772,
+  "lon": -105.4858,
+  "source": "https://en.wikipedia.org/wiki/Blanca_Peak"
+ },
+ "Boggsville, Colorado": {
+  "lat": 38.0417,
+  "lon": -103.2128,
+  "source": "https://en.wikipedia.org/wiki/Boggsville,_Colorado"
+ },
+ "Cañon City, Colorado": {
+  "lat": 38.4283,
+  "lon": -105.2392,
+  "source": "https://en.wikipedia.org/wiki/Cañon_City,_Colorado"
+ },
+ "Colorado City, Colorado": {
+  "lat": 37.925,
+  "lon": -104.8625,
+  "source": "https://en.wikipedia.org/wiki/Colorado_City,_Colorado"
+ },
+ "Crestone, Colorado": {
+  "lat": 37.9944,
+  "lon": -105.6961,
+  "source": "https://en.wikipedia.org/wiki/Crestone,_Colorado"
+ },
+ "East Spanish Peak": {
+  "lat": 37.3934,
+  "lon": -104.9201,
+  "source": "https://en.wikipedia.org/wiki/East_Spanish_Peak"
+ },
+ "El Pueblo History Museum": {
+  "lat": 38.2675,
+  "lon": -104.6097,
+  "source": "https://en.wikipedia.org/wiki/El_Pueblo_History_Museum"
+ },
+ "Florence, Colorado": {
+  "lat": 38.3806,
+  "lon": -105.12,
+  "source": "https://en.wikipedia.org/wiki/Florence,_Colorado"
+ },
+ "Fort Lyon": {
+  "lat": 38.0742,
+  "lon": -103.1325,
+  "source": "https://en.wikipedia.org/wiki/Fort_Lyon"
+ },
+ "Fort Reynolds (Colorado)": {
+  "lat": 38.2306,
+  "lon": -104.3033,
+  "source": "https://en.wikipedia.org/wiki/Fort_Reynolds_(Colorado)"
+ },
+ "La Junta, Colorado": {
+  "lat": 37.9814,
+  "lon": -103.5475,
+  "source": "https://en.wikipedia.org/wiki/La_Junta,_Colorado"
+ },
+ "La Veta, Colorado": {
+  "lat": 37.5069,
+  "lon": -105.0081,
+  "source": "https://en.wikipedia.org/wiki/La_Veta,_Colorado"
+ },
+ "Lamar, Colorado": {
+  "lat": 38.0872,
+  "lon": -102.6208,
+  "source": "https://en.wikipedia.org/wiki/Lamar,_Colorado"
+ },
+ "Picture Canyon (Colorado)": {
+  "lat": 37.0097,
+  "lon": -102.7484,
+  "source": "https://en.wikipedia.org/wiki/Picture_Canyon_(Colorado)"
+ },
+ "Pueblo, Colorado": {
+  "lat": 38.2556,
+  "lon": -104.6139,
+  "source": "https://en.wikipedia.org/wiki/Pueblo,_Colorado"
+ },
+ "Purgatoire River track site": {
+  "lat": 37.6168,
+  "lon": -103.5981,
+  "source": "https://en.wikipedia.org/wiki/Purgatoire_River_track_site"
+ },
+ "Querida, Colorado": {
+  "lat": 38.1261,
+  "lon": -105.3344,
+  "source": "https://en.wikipedia.org/wiki/Querida,_Colorado"
+ },
+ "Rosita, Colorado": {
+  "lat": 38.0972,
+  "lon": -105.3361,
+  "source": "https://en.wikipedia.org/wiki/Rosita,_Colorado"
+ },
+ "Rye, Colorado": {
+  "lat": 37.9214,
+  "lon": -104.9319,
+  "source": "https://en.wikipedia.org/wiki/Rye,_Colorado"
+ },
+ "Sand Creek Massacre National Historic Site": {
+  "lat": 38.5408,
+  "lon": -102.5286,
+  "source": "https://en.wikipedia.org/wiki/Sand_Creek_Massacre_National_Historic_Site"
+ },
+ "Silver Cliff, Colorado": {
+  "lat": 38.1292,
+  "lon": -105.4097,
+  "source": "https://en.wikipedia.org/wiki/Silver_Cliff,_Colorado"
+ },
+ "Trinidad, Colorado": {
+  "lat": 37.1708,
+  "lon": -104.5064,
+  "source": "https://en.wikipedia.org/wiki/Trinidad,_Colorado"
+ },
+ "Walsenburg, Colorado": {
+  "lat": 37.6267,
+  "lon": -104.7789,
+  "source": "https://en.wikipedia.org/wiki/Walsenburg,_Colorado"
+ },
+ "West Spanish Peak": {
+  "lat": 37.3756,
+  "lon": -104.9936,
+  "source": "https://en.wikipedia.org/wiki/West_Spanish_Peak"
+ },
+ "Westcliffe, Colorado": {
+  "lat": 38.13,
+  "lon": -105.4625,
+  "source": "https://en.wikipedia.org/wiki/Westcliffe,_Colorado"
+ },
+ "Aguilar, Colorado": {
+  "lat": 37.4036,
+  "lon": -104.655,
+  "source": "https://en.wikipedia.org/wiki/Aguilar,_Colorado"
+ },
+ "Antonito, Colorado": {
+  "lat": 37.0792,
+  "lon": -106.0086,
+  "source": "https://en.wikipedia.org/wiki/Antonito,_Colorado"
+ },
+ "Avondale, Colorado": {
+  "lat": 38.2353,
+  "lon": -104.3483,
+  "source": "https://en.wikipedia.org/wiki/Avondale,_Colorado"
+ },
+ "Bishop Castle": {
+  "lat": 38.0615,
+  "lon": -105.0944,
+  "source": "https://en.wikipedia.org/wiki/Bishop_Castle"
+ },
+ "Conejos, Colorado": {
+  "lat": 37.0883,
+  "lon": -106.0197,
+  "source": "https://en.wikipedia.org/wiki/Conejos,_Colorado"
+ },
+ "Cuchara, Colorado": {
+  "lat": 37.3786,
+  "lon": -105.1019,
+  "source": "https://en.wikipedia.org/wiki/Cuchara,_Colorado"
+ },
+ "Fishers Peak": {
+  "lat": 37.0982,
+  "lon": -104.4628,
+  "source": "https://en.wikipedia.org/wiki/Fishers_Peak"
+ },
+ "Fort Garland": {
+  "lat": 37.424,
+  "lon": -105.4322,
+  "source": "https://en.wikipedia.org/wiki/Fort_Garland"
+ },
+ "Fort Massachusetts (Colorado)": {
+  "lat": 37.4883,
+  "lon": -105.4006,
+  "source": "https://en.wikipedia.org/wiki/Fort_Massachusetts_(Colorado)"
+ },
+ "Gardner, Colorado": {
+  "lat": 37.7889,
+  "lon": -105.1644,
+  "source": "https://en.wikipedia.org/wiki/Gardner,_Colorado"
+ },
+ "Great Sand Dunes National Park and Preserve": {
+  "lat": 37.7329,
+  "lon": -105.5121,
+  "source": "https://en.wikipedia.org/wiki/Great_Sand_Dunes_National_Park_and_Preserve"
+ },
+ "Hardscrabble Pass": {
+  "lat": 38.1646,
+  "lon": -105.2833,
+  "source": "https://en.wikipedia.org/wiki/Hardscrabble_Pass"
+ },
+ "Huerfano Butte": {
+  "lat": 37.7539,
+  "lon": -104.8268,
+  "source": "https://en.wikipedia.org/wiki/Huerfano_Butte"
+ },
+ "La Veta Pass": {
+  "lat": 37.6139,
+  "lon": -105.1892,
+  "source": "https://en.wikipedia.org/wiki/La_Veta_Pass"
+ },
+ "Lake Pueblo State Park": {
+  "lat": 38.2547,
+  "lon": -104.7323,
+  "source": "https://en.wikipedia.org/wiki/Lake_Pueblo_State_Park"
+ },
+ "Las Animas, Colorado": {
+  "lat": 38.0694,
+  "lon": -103.2236,
+  "source": "https://en.wikipedia.org/wiki/Las_Animas,_Colorado"
+ },
+ "Ludlow Massacre": {
+  "lat": 37.3392,
+  "lon": -104.5839,
+  "source": "https://en.wikipedia.org/wiki/Ludlow_Massacre"
+ },
+ "Mosca Pass": {
+  "lat": 37.7328,
+  "lon": -105.4544,
+  "source": "https://en.wikipedia.org/wiki/Mosca_Pass"
+ },
+ "Pike's Stockade": {
+  "lat": 37.2936,
+  "lon": -105.8099,
+  "source": "https://en.wikipedia.org/wiki/Pike's_Stockade"
+ },
+ "Pikes Peak": {
+  "lat": 38.8405,
+  "lon": -105.0442,
+  "source": "https://en.wikipedia.org/wiki/Pikes_Peak"
+ },
+ "Piñon Canyon Maneuver Site": {
+  "lat": 37.46,
+  "lon": -104.05,
+  "source": "https://en.wikipedia.org/wiki/Piñon_Canyon_Maneuver_Site"
+ },
+ "Raton Pass": {
+  "lat": 36.9911,
+  "lon": -104.4867,
+  "source": "https://en.wikipedia.org/wiki/Raton_Pass"
+ },
+ "Rocky Ford, Colorado": {
+  "lat": 38.0511,
+  "lon": -103.7214,
+  "source": "https://en.wikipedia.org/wiki/Rocky_Ford,_Colorado"
+ },
+ "Royal Gorge": {
+  "lat": 38.4569,
+  "lon": -105.3172,
+  "source": "https://en.wikipedia.org/wiki/Royal_Gorge"
+ },
+ "San Luis, Colorado": {
+  "lat": 37.2025,
+  "lon": -105.4225,
+  "source": "https://en.wikipedia.org/wiki/San_Luis,_Colorado"
+ },
+ "Sangre de Cristo Pass": {
+  "lat": 37.6194,
+  "lon": -105.195,
+  "source": "https://en.wikipedia.org/wiki/Sangre_de_Cristo_Pass"
+ },
+ "Springfield, Colorado": {
+  "lat": 37.4081,
+  "lon": -102.6244,
+  "source": "https://en.wikipedia.org/wiki/Springfield,_Colorado"
+ }
+}

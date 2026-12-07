@@ -1,0 +1,54 @@
+{
+ "hypotheses": [
+  {
+   "id": "caverna-h1",
+   "case_id": "caverna-del-oro",
+   "text": "A colonial-era Spanish or Mexican mine was worked in the Marble Mountain caves.",
+   "for": [
+    "Painted cross; persistent legend; notched-log ladder and timber reports"
+   ],
+   "against": [
+    "Gold in carbonate cave rock is geologically unusual",
+    "No colonial document located",
+    "Franciscan, not Jesuit, mission field before 1767"
+   ],
+   "grade": "E"
+  },
+  {
+   "id": "caverna-h2",
+   "case_id": "caverna-del-oro",
+   "text": "The cross and the workings are 19th-century prospector, claim or Penitente marks absorbed into an older legend.",
+   "for": [
+    "1869 rediscovery date; 1870s Wet Mountain Valley prospecting boom; Penitente crosses common regionally"
+   ],
+   "against": [
+    "Pigment and tool marks not yet examined"
+   ],
+   "grade": "E"
+  },
+  {
+   "id": "cuerno-h1",
+   "case_id": "cuerno-verde-plunder",
+   "text": "Battle debris (Comanche and Spanish) survives on the 1779 battlefield; its location is debated between Rye and Greenhorn Creek.",
+   "for": [
+    "Anza's diary describes the terrain"
+   ],
+   "against": [
+    "Two centuries of ranching; location uncertain"
+   ],
+   "grade": "C"
+  },
+  {
+   "id": "crack-h1",
+   "case_id": "crack-cave-equinox",
+   "text": "The equinox light effect in Crack Cave is real and repeatable.",
+   "for": [
+    "Reported by multiple observers on equinox mornings"
+   ],
+   "against": [
+    "Origin of the marks (Ogam vs Native vs natural) is a separate question"
+   ],
+   "grade": "B"
+  }
+ ]
+}

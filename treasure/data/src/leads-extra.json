@@ -1,0 +1,191 @@
+{
+ "1": {
+  "slug": "caverna-del-oro",
+  "summary": "High on Marble Mountain: a red Maltese cross by a cave said to hide a Spanish mine worked by enslaved native miners, sealed after a revolt; tales of a skeleton in armor.",
+  "sites": [
+   "marble-mtn",
+   "crestone",
+   "westcliffe"
+  ],
+  "years": [
+   1869,
+   1920
+  ]
+ },
+ "2": {
+  "slug": "spanish-peaks-gold",
+  "summary": "Huajatolla / Wahatoya: gold guarded by spirits; a priest who mined with native laborers; Aztec or Spanish gold carried north; curses.",
+  "sites": [
+   "w-spanish-peak",
+   "e-spanish-peak",
+   "la-veta",
+   "cuchara"
+  ],
+  "years": []
+ },
+ "3": {
+  "slug": "purgatoire-lost-souls",
+  "summary": "Río de las Ánimas Perdidas en Purgatorio: Spanish soldiers dead without last rites (often tied to Humaña & Leyva c.1593–94); lost gold and armor along the canyon.",
+  "sites": [
+   "picketwire",
+   "trinidad",
+   "las-animas"
+  ],
+  "years": [
+   1594
+  ]
+ },
+ "4": {
+  "slug": "cuerno-verde-plunder",
+  "summary": "Anza's 1779 defeat of the Comanche leader Cuerno Verde near Greenhorn Mountain; buried Comanche plunder and Spanish loot.",
+  "sites": [
+   "greenhorn-mtn",
+   "rye",
+   "colorado-city"
+  ],
+  "years": [
+   1779
+  ]
+ },
+ "5": {
+  "slug": "el-pueblo-1854",
+  "summary": "Valuables said to be buried when El Pueblo trading post was abandoned after the Christmas 1854 attack.",
+  "sites": [
+   "el-pueblo"
+  ],
+  "years": [
+   1842,
+   1854
+  ]
+ },
+ "6": {
+  "slug": "fort-reynolds-caches",
+  "summary": "Payroll and caches at Fort Reynolds (1867–72), east of Pueblo near Avondale.",
+  "sites": [
+   "fort-reynolds",
+   "avondale"
+  ],
+  "years": [
+   1867,
+   1872
+  ]
+ },
+ "7": {
+  "slug": "wet-mtn-silver-caches",
+  "summary": "High-grader caches, stage robberies and buried payrolls of the Rosita / Silver Cliff / Querida silver boom; the Silver Cliff cemetery lights.",
+  "sites": [
+   "rosita",
+   "silver-cliff",
+   "querida",
+   "westcliffe"
+  ],
+  "years": [
+   1878,
+   1881
+  ]
+ },
+ "8": {
+  "slug": "espinosa-plunder",
+  "summary": "Rumored hidden plunder of the Espinosa brothers' 1863 killings, which ended when Tom Tobin killed the survivors near La Veta Pass.",
+  "sites": [
+   "la-veta-pass",
+   "canon-city"
+  ],
+  "years": [
+   1863
+  ]
+ },
+ "9": {
+  "slug": "reynolds-gang-loot",
+  "summary": "Loot of Jim Reynolds' Confederate partisans (1864), allegedly buried in South Park; the gang came and went by the Arkansas Valley.",
+  "sites": [
+   "canon-city",
+   "fort-lyon"
+  ],
+  "years": [
+   1864
+  ]
+ },
+ "10": {
+  "slug": "bents-forts-gold",
+  "summary": "Bent & St. Vrain gold said to be buried at Bent's New Fort (1853) near Lamar, or at Fort Lyon.",
+  "sites": [
+   "bents-new-fort",
+   "fort-lyon",
+   "bents-old-fort",
+   "boggsville"
+  ],
+  "years": [
+   1833,
+   1853
+  ]
+ },
+ "11": {
+  "slug": "santa-fe-trail-caches",
+  "summary": "Wagon-train caches, Mexican silver caravans and Confederate gold along the Mountain Route: Bent's Fort → Timpas → Hole-in-the-Rock → Trinidad → Raton Pass.",
+  "sites": [
+   "bents-old-fort",
+   "la-junta",
+   "trinidad",
+   "raton-pass"
+  ],
+  "years": [
+   1821,
+   1846
+  ]
+ },
+ "12": {
+  "slug": "lost-padre-mines",
+  "summary": "'Lost padre' and Spanish mines of the Sangres: Blanca Peak, Crestone and the Baca Grant, Zapata Falls, Mosca and Medano passes.",
+  "sites": [
+   "blanca-peak",
+   "crestone",
+   "mosca-pass",
+   "fort-garland",
+   "great-sand-dunes"
+  ],
+  "years": []
+ },
+ "13": {
+  "slug": "crack-cave-equinox",
+  "summary": "Crack Cave in Picture Canyon: equinox sunrise lights incised marks claimed as Ogam; Native or uncertain origin per mainstream view.",
+  "sites": [
+   "picture-canyon"
+  ],
+  "years": [
+   1993
+  ]
+ },
+ "14": {
+  "slug": "fremont-1848-caches",
+  "summary": "Frémont's disastrous fourth expedition (1848–49) left equipment caches in the La Garita / San Juan mountains; some material reportedly found.",
+  "sites": [
+   "hardscrabble-pass",
+   "mosca-pass"
+  ],
+  "years": [
+   1848
+  ]
+ },
+ "15": {
+  "slug": "pueblo-flood-reservoir",
+  "summary": "Safes and valuables lost in the 1921 Pueblo flood; old roads and homesteads drowned by Pueblo Reservoir (1975), exposed in low-water years.",
+  "sites": [
+   "pueblo",
+   "lake-pueblo"
+  ],
+  "years": [
+   1921,
+   1975
+  ]
+ },
+ "16": {
+  "slug": "beulah-spanish-mine",
+  "summary": "Spanish 'Pueblo Mountain' mine and outlaw hideouts around Beulah and Pueblo Mountain Park.",
+  "sites": [
+   "beulah",
+   "bishop-castle"
+  ],
+  "years": []
+ }
+}

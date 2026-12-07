@@ -1,0 +1,242 @@
+{
+ "symbols": {
+  "signs": [
+   {
+    "sign": "Cross",
+    "qualifier": "plain, Latin",
+    "meanings": [
+     "Treasure/church property near",
+     "\"in this area\"",
+     "also a grave"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Maltese / cross pattée",
+    "qualifier": "",
+    "meanings": [
+     "Major site",
+     "mine",
+     "religious order marker (Caverna del Oro)"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Cross with circle / dot",
+    "qualifier": "",
+    "meanings": [
+     "Treasure at center",
+     "distance marker"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Heart",
+    "qualifier": "",
+    "meanings": [
+     "Treasure here / \"the heart of it\"",
+     "a mine close by",
+     "also a love carving"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Snake",
+    "qualifier": "",
+    "meanings": [
+     "Follow the direction of the head/tail",
+     "trail",
+     "winding path",
+     "water"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Turtle",
+    "qualifier": "",
+    "meanings": [
+     "Treasure within ~a short distance",
+     "follow the direction of the head",
+     "cache under",
+     "\"slow/near\""
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Horse / horseshoe",
+    "qualifier": "",
+    "meanings": [
+     "Travel on",
+     "open end points direction",
+     "mine"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Dagger / knife / sword",
+    "qualifier": "",
+    "meanings": [
+     "Direction (point)",
+     "danger",
+     "death / \"guarded\""
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Arrow",
+    "qualifier": "",
+    "meanings": [
+     "Direction",
+     "count of arrows = distance units"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Triangle",
+    "qualifier": "",
+    "meanings": [
+     "Treasure/mine within",
+     "\"trinity\"/church",
+     "points indicate direction"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Sun / sunburst",
+    "qualifier": "",
+    "meanings": [
+     "Alignment at sunrise/sunset/solstice",
+     "east"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Moon / crescent",
+    "qualifier": "",
+    "meanings": [
+     "Night alignment",
+     "west",
+     "also Islamic/Moorish motif (claims)"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Bell / church",
+    "qualifier": "",
+    "meanings": [
+     "Church treasure",
+     "Jesuit/Franciscan cache"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Owl",
+    "qualifier": "",
+    "meanings": [
+     "\"Look carefully\"",
+     "nearby"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Bird / eagle",
+    "qualifier": "",
+    "meanings": [
+     "Look up / high place",
+     "direction of flight"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Hand / foot",
+    "qualifier": "",
+    "meanings": [
+     "Direction",
+     "\"here\"",
+     "count of fingers/toes = units"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Dots / holes in rows",
+    "qualifier": "",
+    "meanings": [
+     "Distances or count of caches (varas/pasos)"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Ladder / steps",
+    "qualifier": "",
+    "meanings": [
+     "Shaft",
+     "descend"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Spanish letters / monograms (IHS, JHS, AMDG)",
+    "qualifier": "",
+    "meanings": [
+     "IHS = Christogram (Jesuit emblem but used broadly)",
+     "AMDG = Jesuit motto *Ad Maiorem Dei Gloriam*"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   },
+   {
+    "sign": "Inverted / broken symbols",
+    "qualifier": "",
+    "meanings": [
+     "Claimed: \"reversed\" meaning or warning"
+    ],
+    "claimed_by": "treasure-hunter sign glossaries (1960s magazines onward); grade E until corroborated"
+   }
+  ],
+  "alternatives": [
+   {
+    "name": "GLO / PLSS survey marks (1860s–1930s)",
+    "note": "bearing trees blazed and scribed (\"BT\", \"T25S R68W S12\"), stones"
+   },
+   {
+    "name": "Mining claim markers",
+    "note": "claim posts, location monuments (rock cairns 4 ft+), discovery cuts, \"notice\" cans."
+   },
+   {
+    "name": "Sheepherder arborglyphs",
+    "note": "Hispano and Basque herders carved aspens c. 1880s–1960s: names, dates, crosses,"
+   },
+   {
+    "name": "Sheepherder/cowboy rock carvings and cairns",
+    "note": "\"stone johnnies,\" herder cairns on ridgelines."
+   },
+   {
+    "name": "Penitente / devotional marks",
+    "note": "crosses, IHS, carved santos, calvarios."
+   },
+   {
+    "name": "Native rock art",
+    "note": "see `04-rock-art-and-archaeology.md`. A snake or turtle may be a 1,000-year-old Plains glyph."
+   },
+   {
+    "name": "Masonic & fraternal symbols",
+    "note": "(square & compass, all-seeing eye; Odd Fellows triple link) — common in mining towns."
+   },
+   {
+    "name": "Railroad / USGS / USC&GS benchmarks",
+    "note": ", triangulation stations, witness posts."
+   },
+   {
+    "name": "Ranch brands",
+    "note": "carved/painted on rocks; **CCC-era (1930s)** carvings."
+   },
+   {
+    "name": "Modern hoaxes and geocaches",
+    "note": "; YouTube-era \"markers.\""
+   },
+   {
+    "name": "Natural forms",
+    "note": "dendrites, weathering pits, iron staining, lichen patterns, glacial striations (simulacra)."
+   }
+  ]
+ }
+}

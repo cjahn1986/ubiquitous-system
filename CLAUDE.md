@@ -42,6 +42,17 @@ README.md            human-facing overview
 - **analogy.py** — structural-analogy strength scorer (bridge/surprise/mechanism/specificity);
   ranks which cross-domain analogy is worth testing first. Mirrors the ranker in node-explorer.
 
+## Treasure research (second team)
+- Brief, grades and file map: `treasure/TEAM.md`. Entry point: the `hunt` skill (`/hunt`); the conductor invokes it.
+- Agents: folklore-archivist, newspaper-miner, people-tracer, spanish-jesuit-historian, local-historian,
+  symbol-analyst, rock-art-specialist, terrain-geology-analyst, cipher-map-decoder, evidence-skeptic (read-only),
+  field-legal-safety. Each ends its answer with a ```findings JSON block (schema in TEAM.md).
+- Data lives in `treasure/data/*.json`; after editing knowledge, leads, agents or data run
+  `python3 -I scripts/build_treasure_data.py` (validates, regenerates `07-database-registry.md`, re-embeds console data).
+- Console: `tools/treasure-console.html` (offline-capable; cached by `sw.js`). Console work returns via `/sync-console`.
+- Network: many archive hosts are blocked in cloud sessions; `treasure/data/databases.json` records `net_here` per
+  source. Firecrawl (connector) can reach most blocked ones. Never fetch `browser-only` sources (OldMapsOnline forbids AI access).
+
 ## Conventions
 - **Commits:** branch off `main` if needed; the human asks before PRs. Commit author
   `cjahn1986`. Append the Claude attribution lines the session's current system reminder

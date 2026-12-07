@@ -1,0 +1,512 @@
+{
+ "findings": [
+  {
+   "id": "el-pueblo-1854-conductor-1",
+   "case_id": "el-pueblo-1854",
+   "agent": "conductor",
+   "claim": "Muache Utes with Jicarilla Apache allies under Tierra Blanco attacked Fort Pueblo at Christmas 1854 (24 or 25 Dec; sources differ), killing about 15 men and taking a woman (Chepita Martín or Miera; sources differ) and Benito Sandoval's two sons captive.",
+   "grade": "B",
+   "evidence": "Institutional secondary account plus an encyclopedia article that agree; contemporary Army and New Mexico reports are the primary sources still to pull.",
+   "sources": [
+    {
+     "title": "Christmas 1854: The Tragedy that Ended El Pueblo",
+     "url": "https://www.historycolorado.org/story/2019/12/23/christmas-1854-tragedy-ended-el-pueblo",
+     "type": "secondary",
+     "date": "2019-12-23"
+    },
+    {
+     "title": "Fort Pueblo Massacre",
+     "url": "https://en.wikipedia.org/wiki/Fort_Pueblo_Massacre",
+     "type": "web",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner",
+    "local-historian"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "el-pueblo-1854-conductor-2",
+   "case_id": "el-pueblo-1854",
+   "agent": "conductor",
+   "claim": "Buried trade valuables at El Pueblo after the 1854 attack.",
+   "grade": "D",
+   "evidence": "No traceable original; the post was later excavated archaeologically (El Pueblo History Museum), which is the test to check against.",
+   "sources": [],
+   "hands_off_to": [
+    "local-historian"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "cuerno-verde-plunder-conductor-1",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "conductor",
+   "claim": "After defeating Cuerno Verde in 1779, Anza sent the chief's green-horned headdress to Commandant General Teodoro de Croix at Arizpe, Sonora.",
+   "grade": "B",
+   "evidence": "Newspaper feature and a regional history site agree; Anza's own report (translated in Thomas, Forgotten Frontiers, 1932) is the primary to confirm.",
+   "sources": [
+    {
+     "title": "In search of Cuerno Verde's headdress",
+     "url": "https://www.chieftain.com/story/special/1993/10/03/in-search-cuerno-verde-s/8806343007/",
+     "type": "secondary",
+     "date": "1993-10-03"
+    },
+    {
+     "title": "Juan Bautista De Anza & Cuerno Verde",
+     "url": "https://spanishpeakscountry.com/juan-bautista-de-anza-cuerno-verde/",
+     "type": "web",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "cuerno-verde-plunder-conductor-2",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "conductor",
+   "claim": "The headdress was forwarded from Croix to the Vatican.",
+   "grade": "D",
+   "evidence": "Repeated as 'rumor has it'; no document located.",
+   "sources": [
+    {
+     "title": "Juan Bautista De Anza & Cuerno Verde",
+     "url": "https://spanishpeakscountry.com/juan-bautista-de-anza-cuerno-verde/",
+     "type": "web",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "cuerno-verde-plunder-conductor-3",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "conductor",
+   "claim": "A. B. Thomas, Forgotten Frontiers (Univ. of Oklahoma Press, 1932) prints Anza's 1777–87 Indian-policy documents, including the 1779 campaign.",
+   "grade": "A",
+   "evidence": "Library catalogue record.",
+   "sources": [
+    {
+     "title": "Forgotten frontiers (HathiTrust record)",
+     "url": "https://catalog.hathitrust.org/Record/001268998",
+     "type": "data",
+     "date": "1932"
+    }
+   ],
+   "hands_off_to": [],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "caverna-del-oro-conductor-1",
+   "case_id": "caverna-del-oro",
+   "agent": "conductor",
+   "claim": "The cave's modern rediscovery is credited to Elisha P. Horn in 1869.",
+   "grade": "C",
+   "evidence": "Repeated online; the earliest printing has not been traced.",
+   "sources": [
+    {
+     "title": "Colorado Lost Treasure, La Caverna Del Oro",
+     "url": "https://discover.hubpages.com/travel/Colorado-Lost-Treasure-La-Caverna-Del-Oro-The-Cave-of-Gold",
+     "type": "web",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner",
+    "folklore-archivist"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "caverna-del-oro-conductor-2",
+   "case_id": "caverna-del-oro",
+   "agent": "conductor",
+   "claim": "Marble Mountain's summit is near 37.955 N, 105.533 W, about 13,250–13,270 ft, on the Custer/Saguache line.",
+   "grade": "B",
+   "evidence": "Several independent peak databases agree.",
+   "sources": [
+    {
+     "title": "Marble Mountain (Lists of John)",
+     "url": "https://listsofjohn.com/peak/529",
+     "type": "data",
+     "date": ""
+    },
+    {
+     "title": "Marble Mountain (PeakVisor)",
+     "url": "https://peakvisor.com/peak/marble-mountain-qryukgsw.html",
+     "type": "data",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "terrain-geology-analyst"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "caverna-del-oro-conductor-3",
+   "case_id": "caverna-del-oro",
+   "agent": "conductor",
+   "claim": "Published elevations for the cave entrance conflict: 11,500 ft, about 12,000 ft and 13,000 ft.",
+   "grade": "C",
+   "evidence": "Sources disagree; a cave survey or topo reading is needed to settle it.",
+   "sources": [
+    {
+     "title": "Colorado Central Magazine",
+     "url": "https://www.coloradocentralmagazine.com/?p=21515",
+     "type": "secondary",
+     "date": ""
+    },
+    {
+     "title": "La Caverna del Oro – The Cave of Gold",
+     "url": "https://www.legendsofamerica.com/caveofgold/",
+     "type": "web",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "terrain-geology-analyst"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "caverna-del-oro-conductor-4",
+   "case_id": "caverna-del-oro",
+   "agent": "conductor",
+   "claim": "A local archaeologist reviewed the Marble Mountain cave claims, separating myth from documented history (Wet Mountain Tribune, 28 Nov 2024).",
+   "grade": "B",
+   "evidence": "Recent local reporting on an expert review; read it before field planning.",
+   "sources": [
+    {
+     "title": "From Spanish Conquistadors to hidden gold, local archeologist untangles the truth from myths of the Marble Mountain Caves",
+     "url": "https://wetmountaintribune.com/2024/11/28/from-spanish-conquistadors-to-hidden-gold-local-archeologist-untangles-the-truth-from-myths-of-the-marble-mountain-caves-in-the-sangre-de-cristo-mountains/",
+     "type": "secondary",
+     "date": "2024-11-28"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "lost-padre-mines-conductor-1",
+   "case_id": "lost-padre-mines",
+   "agent": "conductor",
+   "claim": "Neapolitan Jesuits arrived at Conejos (Our Lady of Guadalupe parish) in 1871; the residence diary for Dec 1871 – Dec 1875 survives in a published translation.",
+   "grade": "B",
+   "evidence": "Parish history and a library catalogue entry for the diary.",
+   "sources": [
+    {
+     "title": "Diary of the Jesuit residence of Our Lady of Guadalupe Parish, Conejos, Colorado, December 1871–December 1875",
+     "url": "https://cir.nii.ac.jp/crid/1970586434886999438/holdings?lang=en",
+     "type": "data",
+     "date": ""
+    },
+    {
+     "title": "100 Years in Colorado's Oldest Parish (PDF)",
+     "url": "https://cogenweb.org/conejos/Books/100%20years%20in%20Colorados%20oldestFL212215_TN-1787194.pdf",
+     "type": "secondary",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "crack-cave-equinox-conductor-1",
+   "case_id": "crack-cave-equinox",
+   "agent": "conductor",
+   "claim": "McGlone, Leonard, Guthrie, Gillespie & Whittall, Ancient American Inscriptions: Plow Marks or History? (Early Sites Research Society, 1993, 415 pp.) treats Crack Cave and the Anubis Caves.",
+   "grade": "A",
+   "evidence": "Bibliographic fact confirmed in two bibliographies.",
+   "sources": [
+    {
+     "title": "Epigraphy: The Study of Ancient Inscriptions (NEARA)",
+     "url": "https://neara.org/pdf/guthrie-epigraphy.pdf",
+     "type": "secondary",
+     "date": ""
+    },
+    {
+     "title": "Rock Art Studies: A Bibliographic Database",
+     "url": "https://albinger.me/wp-content/uploads/2013/07/rock-art-studies-a-bibliographic-database.pdf",
+     "type": "data",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "rock-art-specialist"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "purgatoire-lost-souls-conductor-1",
+   "case_id": "purgatoire-lost-souls",
+   "agent": "conductor",
+   "claim": "A. B. Thomas, After Coronado (1935) translates the 1696–1727 diaries of Spanish expeditions northeast of New Mexico (Ulibarrí 1706, Valverde 1719), the primary record for Spanish movement across SE Colorado.",
+   "grade": "A",
+   "evidence": "Library catalogue record.",
+   "sources": [
+    {
+     "title": "After Coronado (HathiTrust record)",
+     "url": "https://catalog.hathitrust.org/Record/000288708",
+     "type": "data",
+     "date": "1935"
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian"
+   ],
+   "created_at": "2026-11-24",
+   "origin": "verification pass"
+  },
+  {
+   "id": "el-pueblo-1854-local-historian-b1",
+   "case_id": "el-pueblo-1854",
+   "agent": "local-historian",
+   "claim": "El Pueblo was attacked at Christmas 1854; sources split between December 24 (Colorado Encyclopedia) and December 25 (Wikipedia).",
+   "grade": "B",
+   "evidence": "Two secondary sources agree on Christmas 1854 but differ on the day; no contemporary report seen yet.",
+   "sources": [
+    {
+     "title": "Fort Pueblo Massacre - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Fort_Pueblo_Massacre",
+     "type": "web",
+     "date": "2026"
+    },
+    {
+     "title": "El Pueblo | Colorado Encyclopedia",
+     "url": "https://coloradoencyclopedia.org/article/el-pueblo",
+     "type": "secondary",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner"
+   ],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "el-pueblo-1854-local-historian-b2",
+   "case_id": "el-pueblo-1854",
+   "agent": "local-historian",
+   "claim": "The attackers were Muache Utes with Jicarilla Apache allies, led by the Ute chief Tierra Blanca.",
+   "grade": "B",
+   "evidence": "Both sources name Tierra Blanca and the Utes; only Wikipedia adds the Jicarilla. Numbers differ (about 50 vs over 100).",
+   "sources": [
+    {
+     "title": "El Pueblo | Colorado Encyclopedia",
+     "url": "https://coloradoencyclopedia.org/article/el-pueblo",
+     "type": "secondary",
+     "date": "2026"
+    },
+    {
+     "title": "Fort Pueblo Massacre - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Fort_Pueblo_Massacre",
+     "type": "web",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "el-pueblo-1854-local-historian-b3",
+   "case_id": "el-pueblo-1854",
+   "agent": "local-historian",
+   "claim": "Fifteen men were killed, including Benito Sandoval, Benito Baca, Manuel Trujeque, Miera, Nasario and a Canadian; Andrea, Rosa and the wounded Rumaldo escaped.",
+   "grade": "C",
+   "evidence": "Names appear only in Wikipedia, which mostly cites a personal website (kmitch.com, not seen); the Colorado Encyclopedia confirms only that most of the 15–20 present were killed.",
+   "sources": [
+    {
+     "title": "Fort Pueblo Massacre - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Fort_Pueblo_Massacre",
+     "type": "web",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "people-tracer"
+   ],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "el-pueblo-1854-local-historian-b4",
+   "case_id": "el-pueblo-1854",
+   "agent": "local-historian",
+   "claim": "Chepita Miera (killed soon after at Salt Creek) and Benito Sandoval's sons Felix and Juan Isidro were taken captive; Felix was returned in 1855 and Juan Isidro ransomed about two years later.",
+   "grade": "C",
+   "evidence": "Single web source citing a personal website; conflicts with History Colorado's 'Chepita Martín'. Not checked against Lecompte (1978) or 1855 Indian Affairs letters.",
+   "sources": [
+    {
+     "title": "Fort Pueblo Massacre - Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Fort_Pueblo_Massacre",
+     "type": "web",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "people-tracer",
+    "newspaper-miner"
+   ],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "caverna-del-oro-spanish-jesuit-historian-b5",
+   "case_id": "caverna-del-oro",
+   "agent": "spanish-jesuit-historian",
+   "claim": "Neapolitan Jesuits took charge of Our Lady of Guadalupe parish, Conejos, by December 1871.",
+   "grade": "B",
+   "evidence": "Published house diary dated from Dec 1871 (record of its 1987 Ethnohistory review); Howlett (1908) separately records Jesuits taking charge of Conejos and Trinidad. Diary text not seen.",
+   "sources": [
+    {
+     "title": "Review of the Conejos Jesuit residence diary, Ethnohistory 34(3)",
+     "url": "https://doi.org/10.2307/482244",
+     "type": "secondary",
+     "date": "1987"
+    },
+    {
+     "title": "Howlett, Life of the Rt. Rev. Joseph P. Machebeuf",
+     "url": "https://archive.org/details/LifeOfTheRtRevJosephPMachebeuf",
+     "type": "secondary",
+     "date": "1908"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian"
+   ],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "caverna-del-oro-spanish-jesuit-historian-b6",
+   "case_id": "caverna-del-oro",
+   "agent": "spanish-jesuit-historian",
+   "claim": "No documented Jesuit presence exists in present-day Colorado before the 1767 expulsion; colonial New Mexico was a Franciscan mission field.",
+   "grade": "B",
+   "evidence": "Standard scholarship places Jesuit missions in Sonora, Chihuahua, Sinaloa and Baja California; documented pre-1767 entradas into Colorado were military or licensed prospecting trips.",
+   "sources": [
+    {
+     "title": "treasure/knowledge/02-spanish-jesuit-colonial.md",
+     "url": "",
+     "type": "secondary",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "evidence-skeptic"
+   ],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "caverna-del-oro-spanish-jesuit-historian-b7",
+   "case_id": "caverna-del-oro",
+   "agent": "spanish-jesuit-historian",
+   "claim": "The Maltese cross, notched-log ladders and hand-drilled workings cited for Caverna del Oro are not diagnostic of Jesuits or of the pre-1767 period.",
+   "grade": "C",
+   "evidence": "The Jesuit emblem is IHS with cross and three nails; 19th-century Hispano and Anglo miners used the same ladders and hand-steel drilling.",
+   "sources": [
+    {
+     "title": "treasure/knowledge/02-spanish-jesuit-colonial.md",
+     "url": "",
+     "type": "secondary",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "symbol-analyst",
+    "terrain-geology-analyst"
+   ],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "caverna-del-oro-spanish-jesuit-historian-b8",
+   "case_id": "caverna-del-oro",
+   "agent": "spanish-jesuit-historian",
+   "claim": "Hypothesis (b): Hispano or genízaro prospectors, Anglo miners or Franciscans were later misnamed 'Jesuits' in the Caverna del Oro story.",
+   "grade": "C",
+   "evidence": "Fits the pattern of post-1767 'Jesuit treasure' lore across the Southwest; no document ties a named person to the cave.",
+   "sources": [
+    {
+     "title": "Howlett, Life of the Rt. Rev. Joseph P. Machebeuf",
+     "url": "https://archive.org/details/LifeOfTheRtRevJosephPMachebeuf",
+     "type": "secondary",
+     "date": "1908"
+    }
+   ],
+   "hands_off_to": [
+    "people-tracer",
+    "local-historian"
+   ],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "caverna-del-oro-spanish-jesuit-historian-b9",
+   "case_id": "caverna-del-oro",
+   "agent": "spanish-jesuit-historian",
+   "claim": "Hypothesis (c): Jesuits based at Conejos (1871) and Del Norte (by 1888), just across the range, were absorbed into older mine lore.",
+   "grade": "C",
+   "evidence": "Their presence and nearness are documented (Howlett 1908); their influence on the legend is untested inference.",
+   "sources": [
+    {
+     "title": "Howlett, Life of the Rt. Rev. Joseph P. Machebeuf",
+     "url": "https://archive.org/details/LifeOfTheRtRevJosephPMachebeuf",
+     "type": "secondary",
+     "date": "1908"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner"
+   ],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "caverna-del-oro-spanish-jesuit-historian-b10",
+   "case_id": "caverna-del-oro",
+   "agent": "spanish-jesuit-historian",
+   "claim": "Hypothesis (a): an undocumented clandestine pre-1767 Jesuit expedition worked a mine in Colorado to avoid the quinto real.",
+   "grade": "D",
+   "evidence": "No documentary trace found; would require Jesuits operating unnoticed in Franciscan jurisdiction about 860 km from their nearest missions. Possible but unsupported. (Agent graded D; by TEAM.md a hypothesis is E.)",
+   "sources": [
+    {
+     "title": "McKevitt, Italian Jesuits in New Mexico (NMHR 67(4), 1992) (record only, not read)",
+     "url": "",
+     "type": "secondary",
+     "date": "1992"
+    }
+   ],
+   "hands_off_to": [
+    "evidence-skeptic"
+   ],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  }
+ ]
+}

@@ -1,0 +1,1272 @@
+{
+ "updated": "2026-11-26",
+ "legend": {
+  "net_here": {
+   "reachable": "Agents can fetch it from this cloud environment",
+   "challenge": "Site answers with a bot-check page; may need a browser",
+   "blocked": "Refused by this environment's network rules; works in your browser, via the Firecrawl connector, or once allow-listed",
+   "ratelimited": "Reachable but throttled",
+   "browser-only": "Human use only (CAPTCHA or owner forbids automated access)"
+  },
+  "subfields": {
+   "folklore": "Folklore & oral history",
+   "colonial": "Spanish colonial & Jesuit",
+   "symbols": "Symbols & survey marks",
+   "rockart": "Rock art, archaeology & astronomy",
+   "local": "Local history",
+   "newspapers": "Newspapers",
+   "people": "People & genealogy",
+   "terrain": "Terrain, geology & land status",
+   "maps": "Maps, documents & ciphers",
+   "legal": "Law & permits"
+  }
+ },
+ "databases": [
+  {
+   "id": "cobos",
+   "name": "Cobos Collection of Southwestern Folklore (Colorado College digitalCC)",
+   "url": "https://digitalcc.coloradocollege.edu/collection/Cobos%20Collection",
+   "subfields": [
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "Rubén Cobos's ~950 field recordings and interviews: corridos, inditas, cuentos, games and songs of Hispano New Mexico and southern Colorado",
+   "search_url_template": "https://digitalcc.coloradocollege.edu/search?ln=en&c=Cobos+Collection&p={q}",
+   "api": null,
+   "net_here": "challenge",
+   "checked": "2026-11-24 Firecrawl (search template returned results page); 2026-11-26 direct request",
+   "notes": "Search Spanish terms too: tesoro, mina, entierro, luces, llorona, bruja."
+  },
+  {
+   "id": "cwa-pioneer",
+   "name": "CWA Pioneer Interviews 1933–34 (History Colorado)",
+   "url": "https://www.historycolorado.org/civil-works-administration-research-projects",
+   "subfields": [
+    "folklore",
+    "local",
+    "people"
+   ],
+   "access": "free",
+   "contains": "Civil Works Administration interviews with pioneers, arranged by county; PDF scans online",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "challenge",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": "Prime source for 1850s–1880s recollections in Pueblo, Huerfano, Las Animas, Costilla and Conejos counties."
+  },
+  {
+   "id": "rael",
+   "name": "Juan B. Rael Collection / Hispano Music and Culture of the Northern Rio Grande (Library of Congress)",
+   "url": "https://www.loc.gov/collections/hispano-music-and-culture-from-the-northern-rio-grande/",
+   "subfields": [
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "1940 recordings of alabados, folk dramas, wedding songs and dance tunes made in Alamosa, Manassa and Antonito, CO and northern NM; public domain",
+   "search_url_template": null,
+   "api": "https://findingaids.loc.gov/repositories/3/resources/183",
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": "www.loc.gov is blocked in this cloud environment; the finding aid host (findingaids.loc.gov) is reachable."
+  },
+  {
+   "id": "loc-afc",
+   "name": "American Folklife Center collections (Library of Congress)",
+   "url": "https://www.loc.gov/research-centers/american-folklife-center/",
+   "subfields": [
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "National folklore archive: field recordings, manuscripts, WPA folklore",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "wpa-life",
+   "name": "American Life Histories: Federal Writers' Project 1936–40 (Library of Congress)",
+   "url": "https://www.loc.gov/collections/federal-writers-project/",
+   "subfields": [
+    "folklore",
+    "people"
+   ],
+   "access": "free",
+   "contains": "WPA life-history interviews, including Colorado informants",
+   "search_url_template": "https://www.loc.gov/collections/federal-writers-project/?q={q}",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "motif-index",
+   "name": "Thompson Motif-Index of Folk-Literature (Wikisource, vol. 1)",
+   "url": "https://en.wikisource.org/wiki/Motif-Index_of_Folk-Literature/Volume_1",
+   "subfields": [
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "Stith Thompson's motif catalogue (N500–N599 treasure motifs live in vol. 5; only vol. 1 is transcribed here)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 web search; 2026-11-26 direct request",
+   "notes": "For vol. 5 search archive.org for FF Communications 106–109, 116–117."
+  },
+  {
+   "id": "archive-org",
+   "name": "Internet Archive",
+   "url": "https://archive.org",
+   "subfields": [
+    "folklore",
+    "colonial",
+    "local",
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books",
+   "search_url_template": "https://archive.org/search?query={q}",
+   "api": "https://archive.org/advancedsearch.php?q={q}&fl[]=identifier&fl[]=title&fl[]=year&rows=50&output=json",
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "hathitrust",
+   "name": "HathiTrust full-text search",
+   "url": "https://babel.hathitrust.org/cgi/ls",
+   "subfields": [
+    "folklore",
+    "colonial",
+    "local",
+    "symbols"
+   ],
+   "access": "free",
+   "contains": "Full-text search across ~18M volumes; public-domain (pre-1930) volumes readable in full",
+   "search_url_template": "https://babel.hathitrust.org/cgi/ls?q1={q};anyall1=phrase;lmt=ft",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-24 Firecrawl (results page 200)",
+   "notes": ""
+  },
+  {
+   "id": "google-books",
+   "name": "Google Books API",
+   "url": "https://www.googleapis.com/books/v1/volumes",
+   "subfields": [
+    "folklore",
+    "colonial",
+    "local"
+   ],
+   "access": "free",
+   "contains": "Snippet search inside books; finds which book first printed a legend detail",
+   "search_url_template": null,
+   "api": "https://www.googleapis.com/books/v1/volumes?q={q}",
+   "net_here": "ratelimited",
+   "checked": "2026-11-26 direct request (429)",
+   "notes": "Unauthenticated quota is small; space requests out."
+  },
+  {
+   "id": "dpla",
+   "name": "Digital Public Library of America",
+   "url": "https://dp.la",
+   "subfields": [
+    "folklore",
+    "local",
+    "people"
+   ],
+   "access": "free",
+   "contains": "Aggregates US library/museum digital items, incl. Mountain West and Colorado contributors",
+   "search_url_template": "https://dp.la/search?q={q}",
+   "api": null,
+   "net_here": "challenge",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": "The DPLA API needs a free key; use the web search."
+  },
+  {
+   "id": "mwdl",
+   "name": "Mountain West Digital Library",
+   "url": "https://mwdl.org/",
+   "subfields": [
+    "folklore",
+    "local"
+   ],
+   "access": "free",
+   "contains": "Regional aggregator (UT, NV, ID, MT and partners)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "co-encyclopedia",
+   "name": "Colorado Encyclopedia",
+   "url": "https://coloradoencyclopedia.org/",
+   "subfields": [
+    "local",
+    "folklore",
+    "colonial"
+   ],
+   "access": "free",
+   "contains": "Peer-reviewed short articles on Colorado history and people, with bibliographies",
+   "search_url_template": "https://coloradoencyclopedia.org/search/node?keys={q}",
+   "api": null,
+   "net_here": "challenge",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "cogenweb",
+   "name": "CoGenWeb (Colorado GenWeb county pages)",
+   "url": "https://cogenweb.org/",
+   "subfields": [
+    "local",
+    "people"
+   ],
+   "access": "free",
+   "contains": "Volunteer transcriptions: county histories, cemetery lists, parish histories (e.g. '100 Years in Colorado's Oldest Parish', Conejos)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request; 2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "drsw",
+   "name": "Documentary Relations of the Southwest (Arizona State Museum)",
+   "url": "https://statemuseum.arizona.edu/research/office-ethnohistorical-research",
+   "subfields": [
+    "colonial"
+   ],
+   "access": "free",
+   "contains": "Master index of 17,000+ document clusters (~500,000 pages) of Spanish colonial records, 16th century to 1821",
+   "search_url_template": null,
+   "api": "https://uamr.lib.arizona.edu/item/79579",
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": "The old drsw.arizona.edu host no longer resolves."
+  },
+  {
+   "id": "pares",
+   "name": "PARES: Portal de Archivos Españoles (incl. Archivo General de Indias)",
+   "url": "https://pares.mcu.es/ParesBusquedas20/catalogo/search",
+   "subfields": [
+    "colonial"
+   ],
+   "access": "free",
+   "contains": "Catalogue and digitized images of Spanish state archives: AGI Seville (Guadalajara, México audiencias), Simancas",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search (exists); automated fetch failed 2026-11-24",
+   "notes": "Use in a normal browser. Search 'Nuevo México', 'Cuartelejo', 'Anza', 'minas'."
+  },
+  {
+   "id": "nm-archives-online",
+   "name": "New Mexico Archives Online (formerly RMOA)",
+   "url": "https://nmarchives.unm.edu/",
+   "subfields": [
+    "colonial",
+    "local"
+   ],
+   "access": "free",
+   "contains": "Finding aids for NM repositories: Spanish Archives of New Mexico (NMSRCA), UNM Center for Southwest Research, NM Highlands, etc.",
+   "search_url_template": "https://rmoa.unm.edu/results.php?query={q}",
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "nm-digital",
+   "name": "New Mexico Digital Collections (UNM)",
+   "url": "https://nmdigital.unm.edu/",
+   "subfields": [
+    "colonial",
+    "local",
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "Digitized photographs, manuscripts and maps from UNM libraries",
+   "search_url_template": "https://nmdigital.unm.edu/digital/search/searchterm/{q}",
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "oac",
+   "name": "Online Archive of California (incl. Bancroft Library finding aids)",
+   "url": "https://oac.cdlib.org/",
+   "subfields": [
+    "colonial"
+   ],
+   "access": "free",
+   "contains": "Finding aids; Bancroft holds Mexican/New Mexican documents and Bolton papers",
+   "search_url_template": "https://oac.cdlib.org/search?query={q}",
+   "api": null,
+   "net_here": "challenge",
+   "checked": "2026-11-24 Firecrawl (search template); 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "bdh",
+   "name": "Biblioteca Digital Hispánica (Biblioteca Nacional de España)",
+   "url": "https://bdh.bne.es/",
+   "subfields": [
+    "colonial",
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Digitized Spanish manuscripts, maps and printed books",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "jesuit-bibliography",
+   "name": "Jesuit Online Bibliography (Boston College)",
+   "url": "https://jesuitonlinebibliography.bc.edu/",
+   "subfields": [
+    "colonial"
+   ],
+   "access": "free",
+   "contains": "Bibliography of Jesuit history scholarship",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl (home page); search URL not confirmed",
+   "notes": ""
+  },
+  {
+   "id": "jarc",
+   "name": "Jesuit Archives & Research Center (St. Louis)",
+   "url": "https://jesuitarchives.org/online-resources/",
+   "subfields": [
+    "colonial",
+    "people"
+   ],
+   "access": "free",
+   "contains": "Central US Jesuit archives incl. New Mexico–Colorado Mission records; PDF finding guides",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 web search; 2026-11-26 direct request",
+   "notes": "Site says digital collections are migrating; some may be unavailable."
+  },
+  {
+   "id": "familysearch-catalog",
+   "name": "FamilySearch Catalog",
+   "url": "https://www.familysearch.org/search/catalog",
+   "subfields": [
+    "people",
+    "colonial",
+    "local"
+   ],
+   "access": "free-login",
+   "contains": "Microfilmed sacramental registers (Archdiocese of Santa Fe, Conejos, Trinidad parishes), county deeds and probate",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "numista",
+   "name": "Numista coin catalogue",
+   "url": "https://en.numista.com/",
+   "subfields": [
+    "colonial",
+    "symbols"
+   ],
+   "access": "free",
+   "contains": "Coin types with mint marks and dates: reales, escudos, Mexican republic coinage, trade tokens",
+   "search_url_template": "https://en.numista.com/catalogue/index.php?r={q}",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "glo",
+   "name": "BLM General Land Office Records",
+   "url": "https://glorecords.blm.gov/",
+   "subfields": [
+    "symbols",
+    "local",
+    "people",
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Land patents, survey plats and surveyors' field notes (bearing trees, corners, 'old Spanish' features), 1788 to present",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": "Search runs in a JavaScript app; agents give the user the township/range/section to look up."
+  },
+  {
+   "id": "ngs",
+   "name": "NGS survey-mark datasheets & Data Explorer API (NOAA)",
+   "url": "https://geodesy.noaa.gov/web_services/data-explorer.shtml",
+   "subfields": [
+    "symbols",
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Benchmarks and triangulation stations with descriptions, by PID or location",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 web search; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "noaa-declination",
+   "name": "NOAA magnetic field calculators (historical declination)",
+   "url": "https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml",
+   "subfields": [
+    "symbols",
+    "maps",
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Magnetic declination for a place and year, including historical years",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": "The JSON API needs a free key; the web form does not. Old bearings in waybills and GLO notes are magnetic of their year."
+  },
+  {
+   "id": "tdar",
+   "name": "tDAR: the Digital Archaeological Record",
+   "url": "https://core.tdar.org/",
+   "subfields": [
+    "rockart"
+   ],
+   "access": "free",
+   "contains": "Archaeological reports and data, incl. Comanche Grassland and Piñon Canyon surveys",
+   "search_url_template": "https://core.tdar.org/search/results?query={q}",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-24 Firecrawl (7 results for 'purgatoire rock art')",
+   "notes": ""
+  },
+  {
+   "id": "cas",
+   "name": "Colorado Archaeological Society (Southwestern Lore)",
+   "url": "https://www.coloradoarchaeology.org/",
+   "subfields": [
+    "rockart"
+   ],
+   "access": "free",
+   "contains": "State society; journal Southwestern Lore; chapter contacts",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "arara",
+   "name": "American Rock Art Research Association",
+   "url": "https://www.arara.org/",
+   "subfields": [
+    "rockart"
+   ],
+   "access": "free",
+   "contains": "Rock-art research, ethics, recording standards",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "pidba",
+   "name": "Paleoindian Database of the Americas",
+   "url": "https://pidba.utk.edu/",
+   "subfields": [
+    "rockart"
+   ],
+   "access": "free",
+   "contains": "Paleoindian point locations and site data",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "openalex",
+   "name": "OpenAlex",
+   "url": "https://openalex.org",
+   "subfields": [
+    "rockart",
+    "colonial",
+    "terrain",
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "250M+ scholarly works with abstracts; full-text search",
+   "search_url_template": null,
+   "api": "https://api.openalex.org/works?search={q}&per-page=25&select=id,title,publication_year,doi",
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request (422 works for 'apishapa')",
+   "notes": "Without a key, requests share a small free daily budget per IP; a free key raises it."
+  },
+  {
+   "id": "core",
+   "name": "CORE open-access research",
+   "url": "https://core.ac.uk/",
+   "subfields": [
+    "rockart",
+    "colonial",
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Open-access full texts (theses, journal articles)",
+   "search_url_template": "https://core.ac.uk/search?q={q}",
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request (home page; search page bot-checked)",
+   "notes": ""
+  },
+  {
+   "id": "base",
+   "name": "BASE: Bielefeld Academic Search Engine",
+   "url": "https://www.base-search.net/",
+   "subfields": [
+    "rockart",
+    "colonial",
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "Repository aggregator incl. theses and grey literature",
+   "search_url_template": "https://www.base-search.net/Search/Results?lookfor={q}",
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "noaa-solcalc",
+   "name": "NOAA Solar Calculator",
+   "url": "https://gml.noaa.gov/grad/solcalc/",
+   "subfields": [
+    "rockart",
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Sunrise/sunset azimuths for any place and date",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": "scripts/treasure.py sun does the same offline."
+  },
+  {
+   "id": "stellarium-web",
+   "name": "Stellarium Web",
+   "url": "https://stellarium-web.org/",
+   "subfields": [
+    "rockart"
+   ],
+   "access": "free",
+   "contains": "Sky simulation for any date and place",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "chnc",
+   "name": "Colorado Historic Newspapers Collection",
+   "url": "https://www.coloradohistoricnewspapers.org/",
+   "subfields": [
+    "newspapers",
+    "local",
+    "people",
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "Full-text Colorado papers 1859–present, filterable by county, city and title",
+   "search_url_template": "https://www.coloradohistoricnewspapers.org/?a=q&txq={q}",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-24 Firecrawl (search page with county/city/title filters)",
+   "notes": "Regional titles include The Colorado Chieftain / Colorado Daily Chieftain (Pueblo), Pueblo Courier, Silver Cliff Rustler, Rosita Index, Sierra Journal (Rosita), Wet Mountain Tribune, Walsenburg World, Huerfano County News, Las Animas Leader, Bent County Democrat, Trinidad Enterprise, El Moro Monitor, Crestone Miner, Saguache Chronicle, El Demócrata del Condado de Costilla."
+  },
+  {
+   "id": "chronam",
+   "name": "Chronicling America (Library of Congress)",
+   "url": "https://www.loc.gov/collections/chronicling-america/",
+   "subfields": [
+    "newspapers",
+    "local",
+    "people"
+   ],
+   "access": "free",
+   "contains": "Digitized US newspapers to 1963; moved onto loc.gov in Aug 2025 (old links redirect)",
+   "search_url_template": "https://www.loc.gov/collections/chronicling-america/?q={q}",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "pccld-digital",
+   "name": "Pueblo City-County Library Digital Collections",
+   "url": "https://cdm16620.contentdm.oclc.org/",
+   "subfields": [
+    "local",
+    "people",
+    "newspapers"
+   ],
+   "access": "free",
+   "contains": "Pueblo and southern Colorado photographs, documents and local-history collections",
+   "search_url_template": "https://cdm16620.contentdm.oclc.org/digital/search/searchterm/{q}",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-24 Firecrawl (search template returned results page)",
+   "notes": ""
+  },
+  {
+   "id": "pccld-archives",
+   "name": "Pueblo City-County Library ArchivesSpace",
+   "url": "https://archives.pueblolibrary.org/",
+   "subfields": [
+    "local",
+    "people"
+   ],
+   "access": "free",
+   "contains": "Finding aids for Special Collections (Robert Hoag Rawlings Public Library)",
+   "search_url_template": "https://archives.pueblolibrary.org/search?q[]={q}",
+   "api": null,
+   "net_here": "challenge",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "dpl-digital",
+   "name": "Denver Public Library Digital Collections (Western History)",
+   "url": "https://digital.denverlibrary.org/",
+   "subfields": [
+    "local",
+    "people",
+    "maps"
+   ],
+   "access": "free",
+   "contains": "1.1M+ items: photographs, maps, broadsides, Western History Subject Index cards",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 web search; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "hc-collections",
+   "name": "History Colorado collection search (Hart Research Library)",
+   "url": "https://www.historycolorado.org/search-the-collection",
+   "subfields": [
+    "local",
+    "people",
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "Catalogue of books, manuscripts, maps, newspapers, photographs",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "challenge",
+   "checked": "2026-11-26 web search; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "co-state-archives",
+   "name": "Colorado State Archives search",
+   "url": "https://archives.colorado.gov/archives-search",
+   "subfields": [
+    "local",
+    "people",
+    "legal"
+   ],
+   "access": "free",
+   "contains": "Indexes to state records: prison, court, land, military; copies by request (fees)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "swcenter",
+   "name": "Center of Southwest Studies, Fort Lewis College",
+   "url": "https://swcenter.fortlewis.edu/collections/our-collections",
+   "subfields": [
+    "local",
+    "colonial",
+    "folklore"
+   ],
+   "access": "free",
+   "contains": "Finding aids and the Marmot digital archive (photos, documents, oral histories)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 web search; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "nara",
+   "name": "National Archives Catalog",
+   "url": "https://catalog.archives.gov/",
+   "subfields": [
+    "local",
+    "people",
+    "legal"
+   ],
+   "access": "free",
+   "contains": "Federal records: Army posts (Fort Reynolds, Fort Lyon, Fort Garland), Indian Affairs, Land Office, pension files",
+   "search_url_template": "https://catalog.archives.gov/search?q={q}",
+   "api": "https://catalog.archives.gov/api/v2",
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": "The v2 API asks for a free key; the web search does not."
+  },
+  {
+   "id": "sanborn",
+   "name": "Sanborn fire insurance maps (Library of Congress)",
+   "url": "https://www.loc.gov/collections/sanborn-maps/",
+   "subfields": [
+    "local",
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Building-level town maps: Pueblo, Trinidad, Cañon City, Silver Cliff, Walsenburg, La Junta",
+   "search_url_template": "https://www.loc.gov/collections/sanborn-maps/?q={q}",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "findagrave",
+   "name": "Find a Grave",
+   "url": "https://www.findagrave.com/",
+   "subfields": [
+    "people"
+   ],
+   "access": "free",
+   "contains": "Burials, often with photos and obituaries",
+   "search_url_template": "https://www.findagrave.com/memorial/search?lastname={q}&location=Colorado",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-24 Firecrawl (search page)",
+   "notes": ""
+  },
+  {
+   "id": "wikidata",
+   "name": "Wikidata SPARQL",
+   "url": "https://query.wikidata.org/",
+   "subfields": [
+    "local",
+    "people",
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Structured facts and coordinates for places and people",
+   "search_url_template": null,
+   "api": "https://query.wikidata.org/sparql?format=json&query={q}",
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "wikipedia",
+   "name": "Wikipedia API",
+   "url": "https://en.wikipedia.org/w/api.php",
+   "subfields": [
+    "local",
+    "people",
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Articles and coordinates",
+   "search_url_template": null,
+   "api": "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json",
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": "Rate-limits bursts hard: send a User-Agent, one request every few seconds."
+  },
+  {
+   "id": "tnm-access",
+   "name": "USGS The National Map Access API (3DEP LiDAR/DEM, NHD, imagery)",
+   "url": "https://tnmaccess.nationalmap.gov/api/v1/products",
+   "subfields": [
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Download links for 1 m LiDAR DEMs and other national datasets by bounding box",
+   "search_url_template": null,
+   "api": "https://tnmaccess.nationalmap.gov/api/v1/products?datasets=Digital%20Elevation%20Model%20(DEM)%201%20meter&bbox={bbox}",
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "topoview",
+   "name": "USGS topoView (historic topographic maps)",
+   "url": "https://ngmdb.usgs.gov/topoview/",
+   "subfields": [
+    "terrain",
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Every USGS topo since the 1880s, as GeoTIFF/KMZ",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "earthexplorer",
+   "name": "USGS EarthExplorer (historical aerials, Landsat)",
+   "url": "https://earthexplorer.usgs.gov/",
+   "subfields": [
+    "terrain"
+   ],
+   "access": "free-login",
+   "contains": "1930s–1990s aerial photography and satellite scenes",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "mrds",
+   "name": "USGS Mineral Resources Data System (MRDS)",
+   "url": "https://mrdata.usgs.gov/mrds/",
+   "subfields": [
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Mines and prospects with commodity, geology and references",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": "USGS stopped systematic updates in 2011; still the best free mine/prospect list."
+  },
+  {
+   "id": "ngmdb-mapview",
+   "name": "USGS NGMDB MapView (geologic maps)",
+   "url": "https://ngmdb.usgs.gov/mapview/",
+   "subfields": [
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Published geologic maps at every scale",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "macrostrat",
+   "name": "Macrostrat geologic units API",
+   "url": "https://macrostrat.org/",
+   "subfields": [
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Bedrock units at a point, with age and lithology (CC-BY 4.0)",
+   "search_url_template": null,
+   "api": "https://macrostrat.org/api/v2/geologic_units/map?lat={lat}&lng={lon}",
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl (Pierre Shale at Pueblo); 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "cgs",
+   "name": "Colorado Geological Survey",
+   "url": "https://coloradogeologicalsurvey.org/",
+   "subfields": [
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Mineral districts, geologic hazards, publications",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "opentopography",
+   "name": "OpenTopography",
+   "url": "https://opentopography.org/",
+   "subfields": [
+    "terrain"
+   ],
+   "access": "free-login",
+   "contains": "LiDAR point clouds and DEMs; API with free key",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "gnis",
+   "name": "USGS GNIS Domestic Names",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names",
+   "subfields": [
+    "terrain",
+    "local"
+   ],
+   "access": "free",
+   "contains": "Official place names incl. historical/variant names",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "padus",
+   "name": "PAD-US protected areas (USGS)",
+   "url": "https://www.usgs.gov/programs/gap-analysis-project/science/pad-us-data-overview",
+   "subfields": [
+    "terrain",
+    "legal"
+   ],
+   "access": "free",
+   "contains": "Who manages each parcel of public/protected land",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "comap",
+   "name": "COMaP: Colorado Ownership, Management & Protection",
+   "url": "https://comap.cnhp.colostate.edu/",
+   "subfields": [
+    "terrain",
+    "legal"
+   ],
+   "access": "free",
+   "contains": "28,000+ protected-land polygons from 300+ sources: federal, state, easements",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 web search; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "mlrs",
+   "name": "BLM Mineral & Land Records System (MLRS)",
+   "url": "https://mlrs.blm.gov/",
+   "subfields": [
+    "terrain",
+    "legal",
+    "people"
+   ],
+   "access": "free",
+   "contains": "Mining claims (active and closed), land cases",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "soil-data",
+   "name": "NRCS Soil Data Access",
+   "url": "https://sdmdataaccess.nrcs.usda.gov/",
+   "subfields": [
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Soil surveys: depth, texture (dig conditions)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "weather-gov",
+   "name": "National Weather Service API",
+   "url": "https://api.weather.gov/",
+   "subfields": [
+    "terrain",
+    "legal"
+   ],
+   "access": "free",
+   "contains": "Point forecasts and alerts for field days",
+   "search_url_template": null,
+   "api": "https://api.weather.gov/points/{lat},{lon}",
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "tigerweb",
+   "name": "US Census TIGERweb",
+   "url": "https://tigerweb.geo.census.gov/",
+   "subfields": [
+    "terrain",
+    "maps"
+   ],
+   "access": "free",
+   "contains": "County and other boundaries (used for the console map)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "nhd",
+   "name": "USGS National Hydrography Dataset services",
+   "url": "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer",
+   "subfields": [
+    "terrain",
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Rivers and streams (used for the console map)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "earth-search",
+   "name": "Earth Search STAC (Sentinel-2/Landsat on AWS)",
+   "url": "https://earth-search.aws.element84.com/v1",
+   "subfields": [
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "Free satellite scenes for vegetation and disturbance anomalies",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "david-rumsey",
+   "name": "David Rumsey Map Collection",
+   "url": "https://www.davidrumsey.com/",
+   "subfields": [
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Georeferenced historical maps",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "browser-only",
+   "checked": "2026-11-24 Firecrawl (automated search gets a CAPTCHA)",
+   "notes": "Human use only."
+  },
+  {
+   "id": "oldmapsonline",
+   "name": "Old Maps Online",
+   "url": "https://www.oldmapsonline.org/",
+   "subfields": [
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Map-search gateway across libraries",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "browser-only",
+   "checked": "2026-11-24 Firecrawl",
+   "notes": "The owner forbids automated and AI access: agents must not fetch it. Fine for you to use in a browser."
+  },
+  {
+   "id": "loc-maps",
+   "name": "Library of Congress maps",
+   "url": "https://www.loc.gov/maps/",
+   "subfields": [
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Railroad, military, land-grant and county maps",
+   "search_url_template": "https://www.loc.gov/maps/?q={q}",
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "allmaps",
+   "name": "Allmaps (IIIF map georeferencing)",
+   "url": "https://allmaps.org/",
+   "subfields": [
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Georeference any IIIF map image in the browser",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "ntlle",
+   "name": "RAE Nuevo Tesoro Lexicográfico (incl. Diccionario de Autoridades, 1726–39)",
+   "url": "https://ntlle.rae.es/",
+   "subfields": [
+    "maps",
+    "colonial"
+   ],
+   "access": "free",
+   "contains": "Historical Spanish dictionaries for colonial vocabulary in derroteros",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "blocked",
+   "checked": "2026-11-26 web search",
+   "notes": ""
+  },
+  {
+   "id": "dcode",
+   "name": "dCode cipher tools",
+   "url": "https://www.dcode.fr/en",
+   "subfields": [
+    "maps"
+   ],
+   "access": "free",
+   "contains": "Cipher identifiers and solvers",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl; 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "ecfr",
+   "name": "eCFR (Code of Federal Regulations)",
+   "url": "https://www.ecfr.gov/",
+   "subfields": [
+    "legal"
+   ],
+   "access": "free",
+   "contains": "36 CFR 261 (Forest Service prohibitions), 43 CFR 8365 (BLM), 36 CFR 2.1 (NPS)",
+   "search_url_template": null,
+   "api": "https://www.ecfr.gov/api/versioner/v1/full/{date}/title-36.xml?part=261",
+   "net_here": "reachable",
+   "checked": "2026-11-24 Firecrawl (36 CFR 261 page); 2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "govinfo",
+   "name": "GovInfo (U.S. Code, ARPA 16 U.S.C. 470aa–mm)",
+   "url": "https://www.govinfo.gov/",
+   "subfields": [
+    "legal"
+   ],
+   "access": "free",
+   "contains": "Statutes and official publications",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "crs",
+   "name": "Colorado Revised Statutes (Colorado General Assembly)",
+   "url": "https://leg.colorado.gov/colorado-revised-statutes",
+   "subfields": [
+    "legal"
+   ],
+   "access": "free",
+   "contains": "C.R.S. 24-80 (archaeology, unmarked graves), trespass",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "cpw",
+   "name": "Colorado Parks & Wildlife",
+   "url": "https://cpw.state.co.us/",
+   "subfields": [
+    "legal",
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "State park and wildlife-area rules, hunting seasons",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "usfs-psicc",
+   "name": "Pike & San Isabel NF, Cimarron & Comanche National Grasslands",
+   "url": "https://www.fs.usda.gov/psicc",
+   "subfields": [
+    "legal",
+    "terrain",
+    "rockart"
+   ],
+   "access": "free",
+   "contains": "District offices, closures, heritage sites (Picketwire, Vogel Canyon, Picture Canyon)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "blm-rgfo",
+   "name": "BLM Royal Gorge Field Office",
+   "url": "https://www.blm.gov/office/royal-gorge-field-office",
+   "subfields": [
+    "legal",
+    "terrain"
+   ],
+   "access": "free",
+   "contains": "BLM land in the Arkansas Valley and southeast Colorado",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "nps-grsa",
+   "name": "Great Sand Dunes National Park & Preserve",
+   "url": "https://www.nps.gov/grsa/index.htm",
+   "subfields": [
+    "legal"
+   ],
+   "access": "free",
+   "contains": "NPS rules (no collecting or detecting)",
+   "search_url_template": null,
+   "api": null,
+   "net_here": "reachable",
+   "checked": "2026-11-26 direct request",
+   "notes": ""
+  }
+ ]
+}

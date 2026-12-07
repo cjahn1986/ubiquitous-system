@@ -1,0 +1,59 @@
+{
+ "runs": [
+  {
+   "id": "run-2026-11-24-verify",
+   "case_id": "*",
+   "agent": "conductor",
+   "date": "2026-11-24",
+   "sources_reached": [
+    "historycolorado.org",
+    "wikipedia",
+    "chieftain.com",
+    "catalog.hathitrust.org",
+    "listsofjohn.com",
+    "wetmountaintribune.com"
+   ],
+   "not_reached": [
+    "primary Army reports 1854",
+    "Anza's 1779 report in Forgotten Frontiers (full text)"
+   ],
+   "summary": "Verification pass on the knowledge base: El Pueblo 1854, Cuerno Verde headdress, Caverna del Oro dates and location, Conejos Jesuits, McGlone 1993, Thomas 1932/1935."
+  },
+  {
+   "id": "run-2026-12-07-bench-local",
+   "case_id": "el-pueblo-1854",
+   "agent": "local-historian",
+   "date": "2026-12-07",
+   "sources_reached": [
+    "en.wikipedia.org",
+    "coloradoencyclopedia.org"
+   ],
+   "not_reached": [
+    "Pueblo Chieftain 2004 (HTTP 406)",
+    "Lecompte 1978 (print)",
+    "NARA M234",
+    "CHNC (blocked)",
+    "kmitch.com"
+   ],
+   "summary": "Benchmark 1: date, attackers, leader, victims and captives of the 1854 attack; found the Martín/Miera and 24/25 Dec conflicts."
+  },
+  {
+   "id": "run-2026-12-07-bench-jesuit",
+   "case_id": "caverna-del-oro",
+   "agent": "spanish-jesuit-historian",
+   "date": "2026-12-07",
+   "sources_reached": [
+    "archive.org",
+    "api.openalex.org"
+   ],
+   "not_reached": [
+    "Conejos diary text (ILL)",
+    "JARC finding aids",
+    "DRSW/SANM",
+    "PARES/AGI",
+    "HathiTrust"
+   ],
+   "summary": "Benchmark 2: Conejos 1871; no pre-1767 Jesuit presence documented; three hypotheses graded."
+  }
+ ]
+}

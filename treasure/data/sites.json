@@ -1,0 +1,675 @@
+{
+ "sites": [
+  {
+   "id": "pueblo",
+   "name": "Pueblo",
+   "kind": "town",
+   "lat": 38.2556,
+   "lon": -104.6139,
+   "source": "https://en.wikipedia.org/wiki/Pueblo,_Colorado",
+   "approx": false,
+   "leads": [
+    "L15"
+   ]
+  },
+  {
+   "id": "el-pueblo",
+   "name": "El Pueblo (1842) / museum",
+   "kind": "fort",
+   "lat": 38.2675,
+   "lon": -104.6097,
+   "source": "https://en.wikipedia.org/wiki/El_Pueblo_History_Museum",
+   "approx": false,
+   "leads": [
+    "L05"
+   ]
+  },
+  {
+   "id": "bents-old-fort",
+   "name": "Bent's Old Fort (1833)",
+   "kind": "fort",
+   "lat": 38.0406,
+   "lon": -103.4294,
+   "source": "https://en.wikipedia.org/wiki/Bent's_Old_Fort_National_Historic_Site",
+   "approx": false,
+   "leads": [
+    "L10",
+    "L11"
+   ]
+  },
+  {
+   "id": "bents-new-fort",
+   "name": "Bent's New Fort (1853)",
+   "kind": "fort",
+   "lat": 38.0939,
+   "lon": -102.7605,
+   "source": "https://en.wikipedia.org/wiki/Bent's_New_Fort",
+   "approx": false,
+   "leads": [
+    "L10"
+   ]
+  },
+  {
+   "id": "fort-lyon",
+   "name": "Fort Lyon",
+   "kind": "fort",
+   "lat": 38.0742,
+   "lon": -103.1325,
+   "source": "https://en.wikipedia.org/wiki/Fort_Lyon",
+   "approx": false,
+   "leads": [
+    "L09",
+    "L10"
+   ]
+  },
+  {
+   "id": "boggsville",
+   "name": "Boggsville",
+   "kind": "site",
+   "lat": 38.0417,
+   "lon": -103.2128,
+   "source": "https://en.wikipedia.org/wiki/Boggsville,_Colorado",
+   "approx": false,
+   "leads": [
+    "L10"
+   ]
+  },
+  {
+   "id": "fort-reynolds",
+   "name": "Fort Reynolds (1867–72)",
+   "kind": "fort",
+   "lat": 38.2306,
+   "lon": -104.3033,
+   "source": "https://en.wikipedia.org/wiki/Fort_Reynolds_(Colorado)",
+   "approx": false,
+   "leads": [
+    "L06"
+   ]
+  },
+  {
+   "id": "w-spanish-peak",
+   "name": "West Spanish Peak",
+   "kind": "peak",
+   "lat": 37.3756,
+   "lon": -104.9936,
+   "source": "https://en.wikipedia.org/wiki/West_Spanish_Peak",
+   "approx": false,
+   "leads": [
+    "L02"
+   ]
+  },
+  {
+   "id": "e-spanish-peak",
+   "name": "East Spanish Peak",
+   "kind": "peak",
+   "lat": 37.3934,
+   "lon": -104.9201,
+   "source": "https://en.wikipedia.org/wiki/East_Spanish_Peak",
+   "approx": false,
+   "leads": [
+    "L02"
+   ]
+  },
+  {
+   "id": "blanca-peak",
+   "name": "Blanca Peak",
+   "kind": "peak",
+   "lat": 37.5772,
+   "lon": -105.4858,
+   "source": "https://en.wikipedia.org/wiki/Blanca_Peak",
+   "approx": false,
+   "leads": [
+    "L12"
+   ]
+  },
+  {
+   "id": "crestone",
+   "name": "Crestone",
+   "kind": "town",
+   "lat": 37.9944,
+   "lon": -105.6961,
+   "source": "https://en.wikipedia.org/wiki/Crestone,_Colorado",
+   "approx": false,
+   "leads": [
+    "L01",
+    "L12"
+   ]
+  },
+  {
+   "id": "silver-cliff",
+   "name": "Silver Cliff",
+   "kind": "town",
+   "lat": 38.1292,
+   "lon": -105.4097,
+   "source": "https://en.wikipedia.org/wiki/Silver_Cliff,_Colorado",
+   "approx": false,
+   "leads": [
+    "L07"
+   ]
+  },
+  {
+   "id": "rosita",
+   "name": "Rosita",
+   "kind": "town",
+   "lat": 38.0972,
+   "lon": -105.3361,
+   "source": "https://en.wikipedia.org/wiki/Rosita,_Colorado",
+   "approx": false,
+   "leads": [
+    "L07"
+   ]
+  },
+  {
+   "id": "westcliffe",
+   "name": "Westcliffe",
+   "kind": "town",
+   "lat": 38.13,
+   "lon": -105.4625,
+   "source": "https://en.wikipedia.org/wiki/Westcliffe,_Colorado",
+   "approx": false,
+   "leads": [
+    "L01",
+    "L07"
+   ]
+  },
+  {
+   "id": "querida",
+   "name": "Querida",
+   "kind": "site",
+   "lat": 38.1261,
+   "lon": -105.3344,
+   "source": "https://en.wikipedia.org/wiki/Querida,_Colorado",
+   "approx": false,
+   "leads": [
+    "L07"
+   ]
+  },
+  {
+   "id": "beulah",
+   "name": "Beulah",
+   "kind": "town",
+   "lat": 38.075,
+   "lon": -104.9867,
+   "source": "https://en.wikipedia.org/wiki/Beulah,_Colorado",
+   "approx": false,
+   "leads": [
+    "L16"
+   ]
+  },
+  {
+   "id": "trinidad",
+   "name": "Trinidad",
+   "kind": "town",
+   "lat": 37.1708,
+   "lon": -104.5064,
+   "source": "https://en.wikipedia.org/wiki/Trinidad,_Colorado",
+   "approx": false,
+   "leads": [
+    "L03",
+    "L11"
+   ]
+  },
+  {
+   "id": "walsenburg",
+   "name": "Walsenburg",
+   "kind": "town",
+   "lat": 37.6267,
+   "lon": -104.7789,
+   "source": "https://en.wikipedia.org/wiki/Walsenburg,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "la-veta",
+   "name": "La Veta",
+   "kind": "town",
+   "lat": 37.5069,
+   "lon": -105.0081,
+   "source": "https://en.wikipedia.org/wiki/La_Veta,_Colorado",
+   "approx": false,
+   "leads": [
+    "L02"
+   ]
+  },
+  {
+   "id": "la-junta",
+   "name": "La Junta",
+   "kind": "town",
+   "lat": 37.9814,
+   "lon": -103.5475,
+   "source": "https://en.wikipedia.org/wiki/La_Junta,_Colorado",
+   "approx": false,
+   "leads": [
+    "L11"
+   ]
+  },
+  {
+   "id": "lamar",
+   "name": "Lamar",
+   "kind": "town",
+   "lat": 38.0872,
+   "lon": -102.6208,
+   "source": "https://en.wikipedia.org/wiki/Lamar,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "canon-city",
+   "name": "Cañon City",
+   "kind": "town",
+   "lat": 38.4283,
+   "lon": -105.2392,
+   "source": "https://en.wikipedia.org/wiki/Cañon_City,_Colorado",
+   "approx": false,
+   "leads": [
+    "L08",
+    "L09"
+   ]
+  },
+  {
+   "id": "florence",
+   "name": "Florence",
+   "kind": "town",
+   "lat": 38.3806,
+   "lon": -105.12,
+   "source": "https://en.wikipedia.org/wiki/Florence,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "rye",
+   "name": "Rye",
+   "kind": "town",
+   "lat": 37.9214,
+   "lon": -104.9319,
+   "source": "https://en.wikipedia.org/wiki/Rye,_Colorado",
+   "approx": false,
+   "leads": [
+    "L04"
+   ]
+  },
+  {
+   "id": "colorado-city",
+   "name": "Colorado City",
+   "kind": "town",
+   "lat": 37.925,
+   "lon": -104.8625,
+   "source": "https://en.wikipedia.org/wiki/Colorado_City,_Colorado",
+   "approx": false,
+   "leads": [
+    "L04"
+   ]
+  },
+  {
+   "id": "picketwire",
+   "name": "Picketwire Canyonlands (trackway)",
+   "kind": "site",
+   "lat": 37.6168,
+   "lon": -103.5981,
+   "source": "https://en.wikipedia.org/wiki/Purgatoire_River_track_site",
+   "approx": false,
+   "leads": [
+    "L03"
+   ]
+  },
+  {
+   "id": "picture-canyon",
+   "name": "Picture Canyon / Crack Cave",
+   "kind": "rockart",
+   "lat": 37.0097,
+   "lon": -102.7484,
+   "source": "https://en.wikipedia.org/wiki/Picture_Canyon_(Colorado)",
+   "approx": false,
+   "leads": [
+    "L13"
+   ]
+  },
+  {
+   "id": "sand-creek",
+   "name": "Sand Creek Massacre NHS",
+   "kind": "site",
+   "lat": 38.5408,
+   "lon": -102.5286,
+   "source": "https://en.wikipedia.org/wiki/Sand_Creek_Massacre_National_Historic_Site",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "raton-pass",
+   "name": "Raton Pass",
+   "kind": "pass",
+   "lat": 36.9911,
+   "lon": -104.4867,
+   "source": "https://en.wikipedia.org/wiki/Raton_Pass",
+   "approx": false,
+   "leads": [
+    "L11"
+   ]
+  },
+  {
+   "id": "fishers-peak",
+   "name": "Fishers Peak",
+   "kind": "peak",
+   "lat": 37.0982,
+   "lon": -104.4628,
+   "source": "https://en.wikipedia.org/wiki/Fishers_Peak",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "fort-garland",
+   "name": "Fort Garland",
+   "kind": "fort",
+   "lat": 37.424,
+   "lon": -105.4322,
+   "source": "https://en.wikipedia.org/wiki/Fort_Garland",
+   "approx": false,
+   "leads": [
+    "L12"
+   ]
+  },
+  {
+   "id": "san-luis",
+   "name": "San Luis",
+   "kind": "town",
+   "lat": 37.2025,
+   "lon": -105.4225,
+   "source": "https://en.wikipedia.org/wiki/San_Luis,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "conejos",
+   "name": "Conejos (Our Lady of Guadalupe, Jesuits 1871)",
+   "kind": "church",
+   "lat": 37.0883,
+   "lon": -106.0197,
+   "source": "https://en.wikipedia.org/wiki/Conejos,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "great-sand-dunes",
+   "name": "Great Sand Dunes NP",
+   "kind": "park",
+   "lat": 37.7329,
+   "lon": -105.5121,
+   "source": "https://en.wikipedia.org/wiki/Great_Sand_Dunes_National_Park_and_Preserve",
+   "approx": false,
+   "leads": [
+    "L12"
+   ]
+  },
+  {
+   "id": "lake-pueblo",
+   "name": "Lake Pueblo State Park",
+   "kind": "park",
+   "lat": 38.2547,
+   "lon": -104.7323,
+   "source": "https://en.wikipedia.org/wiki/Lake_Pueblo_State_Park",
+   "approx": false,
+   "leads": [
+    "L15"
+   ]
+  },
+  {
+   "id": "ludlow",
+   "name": "Ludlow (1914)",
+   "kind": "site",
+   "lat": 37.3392,
+   "lon": -104.5839,
+   "source": "https://en.wikipedia.org/wiki/Ludlow_Massacre",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "huerfano-butte",
+   "name": "Huerfano Butte",
+   "kind": "peak",
+   "lat": 37.7539,
+   "lon": -104.8268,
+   "source": "https://en.wikipedia.org/wiki/Huerfano_Butte",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "mosca-pass",
+   "name": "Mosca Pass",
+   "kind": "pass",
+   "lat": 37.7328,
+   "lon": -105.4544,
+   "source": "https://en.wikipedia.org/wiki/Mosca_Pass",
+   "approx": false,
+   "leads": [
+    "L12",
+    "L14"
+   ]
+  },
+  {
+   "id": "la-veta-pass",
+   "name": "La Veta Pass",
+   "kind": "pass",
+   "lat": 37.6139,
+   "lon": -105.1892,
+   "source": "https://en.wikipedia.org/wiki/La_Veta_Pass",
+   "approx": false,
+   "leads": [
+    "L08"
+   ]
+  },
+  {
+   "id": "sangre-pass",
+   "name": "Sangre de Cristo Pass",
+   "kind": "pass",
+   "lat": 37.6194,
+   "lon": -105.195,
+   "source": "https://en.wikipedia.org/wiki/Sangre_de_Cristo_Pass",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "pikes-stockade",
+   "name": "Pike's Stockade (1807)",
+   "kind": "fort",
+   "lat": 37.2936,
+   "lon": -105.8099,
+   "source": "https://en.wikipedia.org/wiki/Pike's_Stockade",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "hardscrabble-pass",
+   "name": "Hardscrabble Pass",
+   "kind": "pass",
+   "lat": 38.1646,
+   "lon": -105.2833,
+   "source": "https://en.wikipedia.org/wiki/Hardscrabble_Pass",
+   "approx": false,
+   "leads": [
+    "L14"
+   ]
+  },
+  {
+   "id": "aguilar",
+   "name": "Aguilar",
+   "kind": "town",
+   "lat": 37.4036,
+   "lon": -104.655,
+   "source": "https://en.wikipedia.org/wiki/Aguilar,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "gardner",
+   "name": "Gardner",
+   "kind": "town",
+   "lat": 37.7889,
+   "lon": -105.1644,
+   "source": "https://en.wikipedia.org/wiki/Gardner,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "avondale",
+   "name": "Avondale",
+   "kind": "town",
+   "lat": 38.2353,
+   "lon": -104.3483,
+   "source": "https://en.wikipedia.org/wiki/Avondale,_Colorado",
+   "approx": false,
+   "leads": [
+    "L06"
+   ]
+  },
+  {
+   "id": "las-animas",
+   "name": "Las Animas",
+   "kind": "town",
+   "lat": 38.0694,
+   "lon": -103.2236,
+   "source": "https://en.wikipedia.org/wiki/Las_Animas,_Colorado",
+   "approx": false,
+   "leads": [
+    "L03"
+   ]
+  },
+  {
+   "id": "fort-massachusetts",
+   "name": "Fort Massachusetts (1852)",
+   "kind": "fort",
+   "lat": 37.4883,
+   "lon": -105.4006,
+   "source": "https://en.wikipedia.org/wiki/Fort_Massachusetts_(Colorado)",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "pikes-peak",
+   "name": "Pikes Peak",
+   "kind": "peak",
+   "lat": 38.8405,
+   "lon": -105.0442,
+   "source": "https://en.wikipedia.org/wiki/Pikes_Peak",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "royal-gorge",
+   "name": "Royal Gorge",
+   "kind": "site",
+   "lat": 38.4569,
+   "lon": -105.3172,
+   "source": "https://en.wikipedia.org/wiki/Royal_Gorge",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "bishop-castle",
+   "name": "Bishop Castle",
+   "kind": "site",
+   "lat": 38.0615,
+   "lon": -105.0944,
+   "source": "https://en.wikipedia.org/wiki/Bishop_Castle",
+   "approx": false,
+   "leads": [
+    "L16"
+   ]
+  },
+  {
+   "id": "cuchara",
+   "name": "Cuchara",
+   "kind": "town",
+   "lat": 37.3786,
+   "lon": -105.1019,
+   "source": "https://en.wikipedia.org/wiki/Cuchara,_Colorado",
+   "approx": false,
+   "leads": [
+    "L02"
+   ]
+  },
+  {
+   "id": "pinon-canyon",
+   "name": "Piñon Canyon (military, off-limits)",
+   "kind": "restricted",
+   "lat": 37.46,
+   "lon": -104.05,
+   "source": "https://en.wikipedia.org/wiki/Piñon_Canyon_Maneuver_Site",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "rocky-ford",
+   "name": "Rocky Ford",
+   "kind": "town",
+   "lat": 38.0511,
+   "lon": -103.7214,
+   "source": "https://en.wikipedia.org/wiki/Rocky_Ford,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "springfield",
+   "name": "Springfield",
+   "kind": "town",
+   "lat": 37.4081,
+   "lon": -102.6244,
+   "source": "https://en.wikipedia.org/wiki/Springfield,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "antonito",
+   "name": "Antonito",
+   "kind": "town",
+   "lat": 37.0792,
+   "lon": -106.0086,
+   "source": "https://en.wikipedia.org/wiki/Antonito,_Colorado",
+   "approx": false,
+   "leads": []
+  },
+  {
+   "id": "greenhorn-mtn",
+   "name": "Greenhorn Mountain",
+   "lat": 37.8814,
+   "lon": -105.0136,
+   "kind": "peak",
+   "approx": true,
+   "source": "summit coordinates from memory of the USGS quad; confirm in GNIS",
+   "leads": [
+    "L04"
+   ]
+  },
+  {
+   "id": "marble-mtn",
+   "name": "Marble Mountain (Caverna del Oro area)",
+   "lat": 37.955,
+   "lon": -105.533,
+   "kind": "peak",
+   "approx": true,
+   "source": "summit per peak lists (Lists of John, PeakVisor); the cave entrance is elsewhere on the mountain",
+   "leads": [
+    "L01"
+   ]
+  },
+  {
+   "id": "vogel-canyon",
+   "name": "Vogel Canyon petroglyphs",
+   "lat": 37.77,
+   "lon": -103.51,
+   "kind": "rockart",
+   "approx": true,
+   "source": "approximate, ~13 mi S of La Junta; confirm at fs.usda.gov/psicc",
+   "leads": []
+  },
+  {
+   "id": "medano-pass",
+   "name": "Medano Pass",
+   "lat": 37.852,
+   "lon": -105.432,
+   "kind": "pass",
+   "approx": true,
+   "source": "approximate; confirm in GNIS",
+   "leads": []
+  }
+ ]
+}
