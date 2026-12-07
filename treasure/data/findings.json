@@ -507,6 +507,63 @@
    ],
    "created_at": "2026-12-07",
    "origin": "benchmark run"
+  },
+  {
+   "id": "lost-padre-mines-field-legal-safety-b1",
+   "case_id": "lost-padre-mines",
+   "agent": "field-legal-safety",
+   "claim": "36 CFR 2.1(a)(7) prohibits possessing or using a metal detector in NPS areas, including Great Sand Dunes NP & Preserve; exceptions are a device broken down and packed so it can't be used, and authorized scientific, mining or administrative use.",
+   "grade": "A",
+   "evidence": "Current regulation text read on eCFR (as of 2026-12-03).",
+   "sources": [
+    {
+     "title": "36 CFR 2.1 Preservation of natural, cultural and archeological resources",
+     "url": "https://www.ecfr.gov/current/title-36/chapter-I/part-2/section-2.1",
+     "type": "primary",
+     "date": "2026-12-03"
+    }
+   ],
+   "hands_off_to": [],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "lost-padre-mines-field-legal-safety-b2",
+   "case_id": "lost-padre-mines",
+   "agent": "field-legal-safety",
+   "claim": "36 CFR 2.1(a)(1)(iii) prohibits possessing, removing, digging or disturbing cultural or archeological resources in NPS areas, so collecting a Spanish coin at Great Sand Dunes is prohibited however it is found.",
+   "grade": "A",
+   "evidence": "Current regulation text read on eCFR (2026-12-03); a colonial coin is a cultural resource on the plain reading.",
+   "sources": [
+    {
+     "title": "36 CFR 2.1(a)(1)(iii)",
+     "url": "https://www.ecfr.gov/current/title-36/chapter-I/part-2/section-2.1",
+     "type": "primary",
+     "date": "2026-12-03"
+    }
+   ],
+   "hands_off_to": [],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
+  },
+  {
+   "id": "lost-padre-mines-field-legal-safety-b3",
+   "case_id": "lost-padre-mines",
+   "agent": "field-legal-safety",
+   "claim": "Under ARPA (16 U.S.C. 470ee), digging up or removing archaeological material over 100 years old from federal land without a permit is a federal offense.",
+   "grade": "B",
+   "evidence": "Well-established statute; current text not re-read this session (GovInfo timed out).",
+   "sources": [
+    {
+     "title": "16 U.S.C. 470ee (cited, not re-read this session)",
+     "url": "",
+     "type": "primary",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [],
+   "created_at": "2026-12-07",
+   "origin": "benchmark run"
   }
  ]
 }

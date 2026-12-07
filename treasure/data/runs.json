@@ -54,6 +54,20 @@
     "HathiTrust"
    ],
    "summary": "Benchmark 2: Conejos 1871; no pre-1767 Jesuit presence documented; three hypotheses graded."
+  },
+  {
+   "id": "run-2026-12-07-bench-legal",
+   "case_id": "lost-padre-mines",
+   "agent": "field-legal-safety",
+   "date": "2026-12-07",
+   "sources_reached": [
+    "www.ecfr.gov"
+   ],
+   "not_reached": [
+    "GovInfo ARPA text (timeout)",
+    "GRSA Superintendent's Compendium"
+   ],
+   "summary": "Benchmark 4: metal detecting at Great Sand Dunes is NO-GO under 36 CFR 2.1."
   }
  ]
 }
