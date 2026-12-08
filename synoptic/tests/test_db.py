@@ -1,0 +1,88 @@
+import sqlite3
+
+import pytest
+
+from synoptic import db, gateway
+
+
+def test_init_is_idempotent(home):
+    db.init_db()
+    db.init_db()
+    c = db.connect()
+    assert c.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()[0] == str(db.SCHEMA_VERSION)
+    assert (home / "library").is_dir()
+
+
+def test_home_defaults_to_project_data(monkeypatch):
+    monkeypatch.delenv("SYNOPTIC_HOME", raising=False)
+    assert db.home().name == "data" and db.home().parent.name == "synoptic"
+
+
+def test_raw_connection_cannot_write(home):
+    raw = sqlite3.connect(db.db_path())
+    with pytest.raises(sqlite3.OperationalError, match="syn_gateway"):
+        raw.execute("INSERT INTO entities(name, type) VALUES ('X', 'other')")
+    # ...but it can read.
+    assert raw.execute("SELECT count(*) FROM entities").fetchone()[0] == 0
+    raw.close()
+
+
+@pytest.fixture
+def populated(conn, pdf_doc):
+    """At least one row in every protected table (DELETE triggers fire per row)."""
+    a = gateway.add_claim(conn, statement="a", kind="assertion", grade="C", document_id=pdf_doc, page_no=1,
+                          quote="given before surgery", entities=[("Mandrake", "organism", "subject")])
+    b = gateway.add_claim(conn, statement="b", kind="assertion", grade="D", document_id=pdf_doc, page_no=2,
+                          quote="only induced sleep")
+    gateway.link_claims(conn, b, a, "contradicts")
+    gateway.add_entity(conn, "Dioscorides", "person", aliases=["Pedanius"])
+    for t in db.PROTECTED:
+        assert conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] > 0, t
+    return conn
+
+
+@pytest.mark.parametrize("table", db.PROTECTED)
+def test_delete_refused_on_every_table(populated, table):
+    conn = populated
+    with pytest.raises(sqlite3.DatabaseError, match="never erases"):
+        with conn:
+            conn.execute(f"DELETE FROM {table}")
+
+
+def test_claim_content_is_immutable_but_status_can_change(conn, pdf_doc):
+    cid = gateway.add_claim(conn, statement="s", kind="assertion", grade="C", document_id=pdf_doc,
+                            page_no=1, quote="given before surgery")
+    for col in ("statement", "quote", "grade", "kind", "page_no", "created_by"):
+        with pytest.raises(sqlite3.DatabaseError, match="immutable"):
+            with conn:
+                conn.execute(f"UPDATE claims SET {col} = 'x' WHERE id = ?", (cid,))
+    with conn:
+        conn.execute("UPDATE claims SET status_reason = 'ok' WHERE id = ?", (cid,))
+
+
+def test_audit_log_append_only(conn, pdf_doc):
+    with pytest.raises(sqlite3.DatabaseError, match="append-only"):
+        with conn:
+            conn.execute("UPDATE audit_log SET actor = 'x'")
+
+
+def test_check_constraints(conn, pdf_doc):
+    with pytest.raises(sqlite3.IntegrityError):
+        with conn:
+            conn.execute("INSERT INTO claims(statement, kind, grade, document_id, page_no, quote, created_by)"
+                         " VALUES ('s', 'rumour', 'A', ?, 1, 'q', 't')", (pdf_doc,))
+    with pytest.raises(sqlite3.IntegrityError):  # page 9 does not exist (foreign key)
+        with conn:
+            conn.execute("INSERT INTO claims(statement, kind, grade, document_id, page_no, quote, created_by)"
+                         " VALUES ('s', 'assertion', 'A', ?, 9, 'q', 't')", (pdf_doc,))
+
+
+def test_readonly_connection(home):
+    ro = db.connect(readonly=True)
+    with pytest.raises(sqlite3.OperationalError):
+        ro.execute("INSERT INTO meta(key, value) VALUES ('a', 'b')")
+
+
+def test_readonly_requires_database(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        db.connect(tmp_path / "missing.db", readonly=True)

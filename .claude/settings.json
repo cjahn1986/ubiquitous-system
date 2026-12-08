@@ -1,3 +1,16 @@
 {
-  "agent": "conductor"
+  "agent": "conductor",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/synoptic/hooks/guard_db_write.py\""
+          }
+        ]
+      }
+    ]
+  }
 }
