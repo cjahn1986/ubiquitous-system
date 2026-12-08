@@ -4,15 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3b6efe">
+<meta name="theme-color" content="#0f0f12">
 <link rel="icon" href="icon.svg">
 <script>if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 <title>Decision Matrix</title>
 <style>
-  :root{ --bg:#f7f7f8; --card:#fff; --ink:#1a1a1e; --muted:#6b6b76; --line:#e5e5ea; --bg2:#f0f0f3;
-    --accent:#3b6efe; --good:#1a9d6a; --warn:#c2740f;}
-  @media(prefers-color-scheme:dark){ :root{ --bg:#0f0f12; --card:#17171c; --ink:#ececf0; --muted:#9a9aa6;
-    --line:#2a2a33; --bg2:#1c1c22; --accent:#6b93ff; --good:#3ac08a; --warn:#eaa14b;}}
+  :root{ color-scheme:dark; --bg:#0f0f12; --card:#17171c; --ink:#ececf0; --muted:#9a9aa6; --line:#2a2a33; --bg2:#1c1c22; --accent:#6b93ff; --good:#3ac08a; --warn:#eaa14b;}
   *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);
     font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   .wrap{max-width:960px;margin:0 auto;padding:26px 16px 60px}
@@ -35,6 +32,15 @@
   .win{color:var(--good);font-weight:700} .note{color:var(--muted);font-size:12.5px;margin-top:10px}
   .dir{font-size:11px;color:var(--muted);cursor:pointer;text-decoration:underline}
   footer{color:var(--muted);font-size:12.5px;margin-top:18px;line-height:1.5} footer b{color:var(--ink)}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition:none!important}}
+  .bar{width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .share{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--bg2)}
+  .share i{display:block;height:100%;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .slegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+  .slegend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  .res{animation:rise .4s ease both} @keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:13px;transition:.3s;pointer-events:none}
+  .toast.show{transform:translate(-50%,0);opacity:1}
 </style>
 </head>
 <body>
@@ -58,21 +64,25 @@
     <b>Method:</b> Simple Additive Weighting — each column is normalized (benefit: value/max; cost: min/value), multiplied by its weight, and summed. <b>Honesty:</b> it also perturbs the weights ±25% many times and reports whether the winner is <i>robust</i> or <i>fragile</i>. A matrix that hides its own fragility is worse than none. Runs entirely in your browser.
   </footer>
 </div>
+<div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLS=['#6b93ff','#3ac08a','#eaa14b','#e07bc6','#a18cff','#39c9bb','#f06a6a','#fbbf24'];
+let last=null;
 let crit=[{n:"Value",w:30,benefit:true},{n:"Viability",w:20,benefit:true},
           {n:"Effort",w:15,benefit:false},{n:"Alignment",w:20,benefit:true}];
 let opts=[{n:"Option A",s:[4,3,2,4]},{n:"Option B",s:[5,4,3,5]},{n:"Option C",s:[3,5,2,3]}];
 
 function render(){
   let h="<tr><th>Option \\ Criterion</th>";
-  crit.forEach((c,j)=>h+=`<th><input class="name" style="width:78px" value="${c.n}" data-c="${j}">`
+  crit.forEach((c,j)=>h+=`<th><input class="name" style="width:78px" value="${esc(c.n)}" data-c="${j}">`
     +`<div><input class="w" style="width:42px" value="${c.w}" data-w="${j}"> `
     +`<span class="dir" data-d="${j}">${c.benefit?'benefit':'cost ↓'}</span>`
     +` <span class="x" data-dc="${j}">✕</span></div></th>`);
   h+="<th></th></tr>";
   opts.forEach((o,i)=>{
-    h+=`<tr><td><input class="name" value="${o.n}" data-o="${i}"></td>`;
+    h+=`<tr><td><input class="name" value="${esc(o.n)}" data-o="${i}"></td>`;
     crit.forEach((c,j)=>h+=`<td><input value="${o.s[j]??0}" data-s="${i},${j}"></td>`);
     h+=`<td><span class="x" data-do="${i}">✕</span></td></tr>`;
   });
@@ -103,15 +113,37 @@ function calc(){
   const champ=+Object.entries(wins).sort((a,b)=>b[1]-a[1])[0][0];
   const conf=wins[champ]/300;
   let h=`<div style="font-size:13px;color:var(--muted);margin-bottom:6px">Ranking (Simple Additive Weighting)</div>`;
-  order.forEach((i,r)=>{h+=`<div class="reslab"><span>${r+1}. <b class="${r==0?'win':''}">${opts[i].n}</b></span><span>${base[i].toFixed(3)}</span></div>`
-    +`<div class="bar" style="width:${Math.max(3,base[i]/mx*100)}%"></div>`;});
-  h+=`<div class="note">Winner <b>${opts[order[0]].n}</b> stays #1 in <b>${Math.round(conf*100)}%</b> of weight-perturbation trials — `
-    +(conf>0.7?'<span class="win">robust</span>.':'<span style="color:var(--warn)">fragile; your weights are driving the result</span>.')+`</div>`;
+  order.forEach((i,r)=>{h+=`<div class="reslab"><span>${r+1}. <b class="${r==0?'win':''}">${esc(opts[i].n)}</b></span><span>${base[i].toFixed(3)}</span></div>`
+    +`<div class="bar" data-w="${Math.max(3,base[i]/mx*100).toFixed(1)}" style="background:${COLS[i%8]}"></div>`;});
+  h+=`<div style="font-size:13px;color:var(--muted);margin:16px 0 6px">Who wins when every weight wobbles ±25%? (300 trials: one bar, split by how often each option comes out on top)</div>
+    <div class="share">${order.filter(i=>wins[i]).map(i=>`<i data-w="${(100*wins[i]/300).toFixed(1)}" style="background:${COLS[i%8]}" title="${esc(opts[i].n)}: ${Math.round(100*wins[i]/300)}%"></i>`).join('')}</div>
+    <div class="slegend">${order.filter(i=>wins[i]).map(i=>`<span><b style="background:${COLS[i%8]}"></b>${esc(opts[i].n)} ${Math.round(100*wins[i]/300)}%</span>`).join('')}</div>`;
+  h+=`<div class="note">Winner <b>${esc(opts[order[0]].n)}</b> stays #1 in <b>${Math.round(conf*100)}%</b> of weight-perturbation trials — `
+    +(conf>0.7?'<span class="win">robust</span>.':'<span style="color:var(--warn)">fragile; your weights are driving the result</span>.')+`</div>
+    <div style="margin-top:10px"><button id="brief">📋 Brief for the agent team</button> <span class="note">Copies this matrix + result so the conductor in Claude Code can challenge your weights.</span></div>`;
   $('res').style.display='block';$('res').innerHTML=h;
+  last={order,base,wins,conf};
+  $('brief').onclick=copyBrief;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('res').querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')));
+}
+function copyBrief(){
+  if(!last)return;const {order,base,wins,conf}=last;
+  const head='| Option | '+crit.map(c=>`${c.n} (w ${c.w}${c.benefit?'':', cost'})`).join(' | ')+' | Score |';
+  const rows=order.map(i=>`| ${opts[i].n} | ${opts[i].s.map(v=>v??0).join(' | ')} | ${base[i].toFixed(3)} |`);
+  const t=['# Brief for the conductor: challenge my decision','Open the ubiquitous-system repo in Claude Code (or run: claude --agent conductor) and paste this.','',
+    '## My weighted decision matrix (Simple Additive Weighting)',head,'|'+' --- |'.repeat(crit.length+2),...rows,'',
+    `Winner: ${opts[order[0]].n}; stays #1 in ${Math.round(conf*100)}% of 300 ±25% weight-perturbation trials (${conf>0.7?'robust':'fragile'}).`,
+    'Win share: '+order.filter(i=>wins[i]).map(i=>`${opts[i].n} ${Math.round(100*wins[i]/300)}%`).join(', '),'',
+    '## Please','1. Challenge the weights and scores: which look unjustified, and what evidence would settle them?',
+    '2. Name a criterion I left out that could flip the result.','3. Re-run with scripts/decide.py (SAW + TOPSIS) and say whether the methods agree.',
+    '4. Answer in the conductor format, with plain sureness labels.'].join('\n');
+  const done=()=>{const el=$('toast');el.textContent='Brief copied. Paste it into Claude Code.';el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800);};
+  navigator.clipboard?.writeText(t).then(done).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();});
 }
 $('addOpt').onclick=()=>{opts.push({n:"New option",s:crit.map(()=>3)});render();};
 $('addCrit').onclick=()=>{crit.push({n:"Criterion",w:10,benefit:true});opts.forEach(o=>o.s.push(3));render();};
 $('calc').onclick=calc;
+$('tbl').addEventListener('change',()=>{if($('res').style.display==='block')calc();});
 $('seed').onclick=()=>{
   crit=[{n:"Value",w:30,benefit:true},{n:"Viability",w:20,benefit:true},{n:"Effort",w:15,benefit:false},
         {n:"Alignment",w:20,benefit:true},{n:"Leverage",w:15,benefit:true}];
