@@ -42,13 +42,29 @@ report · E speculative, untested, or source of unknown reliability.
 - The quote check normalizes case, whitespace, curly quotes, dashes, ligatures and line-break
   hyphenation — nothing else. OCR errors in the page text must be quoted as they appear.
 
+## Working with questions (Phase 2)
+- Open one per research question: `syn question add "…" --aspect "…" --terms "fts query" --actor claude`.
+  Aspects are the facets the answer needs; search terms let the gap finder spot unused sources.
+- Gather: `syn question include Q CLAIM… --aspect "…"`; move a claim by including it again with a
+  new aspect; `syn question exclude Q CLAIM --reason "…"` (never erased; re-include to undo).
+- Read the synopsis with `syn question show Q` and act on `syn question gaps Q`: link claims from
+  different sources (`syn claim link A B --stance …`) so the matrix and the "not yet compared"
+  gap stay honest; read the unused sources it lists before concluding anything.
+- When reporting on a question, follow rule 8: say which sources the synopsis rests on, which
+  gaps remain open and which library documents were not used.
+
 ## Dev notes
-- Package `synoptic/` (db, gateway, library, ocr, queries, cli, check, fixtures, web/server).
-  Only `gateway.py` writes. `queries.py` is read-only and shared by the CLI and dashboard.
+- Package `synoptic/` (db, gateway, library, ocr, queries, synopsis, cli, check, fixtures,
+  web/{render,screens,questions,server}). Only `gateway.py` writes. `queries.py` and `synopsis.py`
+  are read-only and shared by the CLI and dashboard.
+- Schema v2 (Phase 2) adds questions, question_aspects, question_claims; `db.ensure_schema()`
+  migrates older databases on the next `syn` command.
+- Dashboard writes are POSTs routed in `web/server.py` to gateway calls; every request needs a
+  local Host header and every POST the per-session token. `syn serve --read-only` disables writes.
 - Database protections: every INSERT/UPDATE calls `syn_gateway()`, a SQL function only
   `db.connect()` registers; DELETE is refused on all tables; claim content is immutable;
   `audit_log` is append-only.
 - Hook: `hooks/guard_db_write.py` (PreToolUse), registered in `.claude/settings.json` here and
   in the repo root's `.claude/settings.json`.
-- Tests: `python -m pytest`. Full acceptance: `syn check` (BRIEF.md section 9).
-- Phase 1 is complete; **do not start Phase 2 until the owner says so.**
+- Tests: `python -m pytest`. Full acceptance: `syn check` (BRIEF.md sections 9 and 11).
+- Phases 1 and 2 are complete; **do not start Phase 3 until the owner says so.**

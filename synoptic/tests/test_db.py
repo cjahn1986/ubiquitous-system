@@ -36,6 +36,8 @@ def populated(conn, pdf_doc):
                           quote="only induced sleep")
     gateway.link_claims(conn, b, a, "contradicts")
     gateway.add_entity(conn, "Dioscorides", "person", aliases=["Pedanius"])
+    qid = gateway.add_question(conn, "Was mandrake an anaesthetic?", aspects=["Effect"])
+    gateway.include_claim(conn, qid, a, aspect="Effect")
     for t in db.PROTECTED:
         assert conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] > 0, t
     return conn
@@ -86,3 +88,26 @@ def test_readonly_connection(home):
 def test_readonly_requires_database(tmp_path):
     with pytest.raises(FileNotFoundError):
         db.connect(tmp_path / "missing.db", readonly=True)
+
+
+def test_v1_database_migrates_to_v2_without_data_loss(conn, pdf_doc, home):
+    gateway.add_claim(conn, statement="kept", kind="assertion", grade="C", document_id=pdf_doc, page_no=1,
+                      quote="given before surgery")
+    # Turn this into a Phase 1 (v1) database: drop the Phase 2 tables, set the version back.
+    for t in ("question_claims", "question_aspects", "questions"):
+        conn.execute(f"DROP TABLE {t}")
+    with conn:
+        conn.execute("UPDATE meta SET value = '1' WHERE key = 'schema_version'")
+    conn.close()
+    assert db.ensure_schema() == 1
+    c = db.connect()
+    assert db.schema_version(c) == db.SCHEMA_VERSION
+    assert c.execute("SELECT statement FROM claims").fetchone()[0] == "kept"
+    assert c.execute("SELECT count(*) FROM documents").fetchone()[0] == 1
+    assert c.execute("SELECT action FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()[0] == "schema.migrate"
+    gateway.add_question(c, "works after migration")  # new tables exist and are gated
+    with pytest.raises(sqlite3.DatabaseError, match="never erases"):
+        with c:
+            c.execute("DELETE FROM questions")
+    assert db.ensure_schema() is None  # already current
+    c.close()

@@ -78,12 +78,29 @@ def test_audit_and_404(site):
     assert e.value.code == 404
 
 
-def test_dashboard_is_read_only(site):
+def test_post_without_token_is_refused(site):
     base, *_ = site
-    req = urllib.request.Request(base + "/claims", data=b"x=1", method="POST")
+    req = urllib.request.Request(base + "/claims/retract", data=b"a=1&reason=x", method="POST")
     with pytest.raises(urllib.error.HTTPError) as e:
         urllib.request.urlopen(req, timeout=10)
-    assert e.value.code == 501
+    assert e.value.code == 403
+
+
+def test_read_only_server_refuses_posts_and_hides_forms(conn, pdf_doc):
+    srv = server.make_server("127.0.0.1", 0, db.db_path(), read_only=True)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        _, body = get(f"{base}/doc/{pdf_doc}?page=1")
+        assert "Add claim" not in body and 'method="post"' not in body and "read-only" in body
+        req = urllib.request.Request(base + "/claims/retract", data=b"a=1&reason=x&csrf=" + srv.token.encode(),
+                                     method="POST")
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(req, timeout=10)
+        assert e.value.code == 405
+    finally:
+        srv.shutdown()
+        srv.server_close()
 
 
 def test_highlight_escapes_and_marks():

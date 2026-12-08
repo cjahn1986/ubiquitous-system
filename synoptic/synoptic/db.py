@@ -15,7 +15,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2  # 1 = Phase 1; 2 = Phase 2 (questions, aspects, inclusions)
 
 ENTITY_TYPES = ("person", "place", "organization", "substance", "organism",
                 "concept", "event", "work", "other")
@@ -26,10 +26,12 @@ STANCES = ("supports", "contradicts", "qualifies", "duplicates")
 ROLES = ("subject", "object", "mentioned")
 DOC_KINDS = ("pdf", "image", "text", "note")
 PAGE_METHODS = ("text", "ocr", "none")
+INCLUSION_STATUSES = ("included", "excluded")
 
 # Tables whose writes must come through the gateway.
 PROTECTED = ("meta", "documents", "pages", "entities", "entity_aliases", "claims",
-             "claim_entities", "claim_links", "audit_log")
+             "claim_entities", "claim_links", "audit_log",
+             "questions", "question_aspects", "question_claims")
 
 
 def _in(values: tuple[str, ...]) -> str:
@@ -144,6 +146,38 @@ END;
 CREATE TRIGGER IF NOT EXISTS audit_log_no_update BEFORE UPDATE ON audit_log BEGIN
     SELECT RAISE(ABORT, 'audit_log is append-only');
 END;
+
+-- Phase 2: questions, aspects and the claims gathered under them.
+CREATE TABLE IF NOT EXISTS questions (
+    id           INTEGER PRIMARY KEY,
+    title        TEXT NOT NULL CHECK (length(trim(title)) > 0),
+    description  TEXT,
+    search_terms TEXT,
+    created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    created_by   TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS question_aspects (
+    id          INTEGER PRIMARY KEY,
+    question_id INTEGER NOT NULL REFERENCES questions(id),
+    label       TEXT NOT NULL CHECK (length(trim(label)) > 0),
+    description TEXT,
+    position    INTEGER NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX IF NOT EXISTS question_aspects_label ON question_aspects(question_id, label COLLATE NOCASE);
+
+CREATE TABLE IF NOT EXISTS question_claims (
+    question_id   INTEGER NOT NULL REFERENCES questions(id),
+    claim_id      INTEGER NOT NULL REFERENCES claims(id),
+    aspect_id     INTEGER REFERENCES question_aspects(id),
+    note          TEXT,
+    status        TEXT NOT NULL DEFAULT 'included' CHECK (status IN {_in(INCLUSION_STATUSES)}),
+    status_reason TEXT,
+    added_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    added_by      TEXT NOT NULL,
+    PRIMARY KEY (question_id, claim_id)
+);
+CREATE INDEX IF NOT EXISTS question_claims_claim ON question_claims(claim_id);
 """
 
 
@@ -203,20 +237,56 @@ def connect(path: Path | str | None = None, *, readonly: bool = False) -> sqlite
     return conn
 
 
+def schema_version(conn: sqlite3.Connection) -> int:
+    try:
+        row = conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
+    except sqlite3.OperationalError:
+        return 0
+    return int(row[0]) if row else 0
+
+
+def _apply_schema(conn: sqlite3.Connection) -> int:
+    """Create anything missing (all statements are IF NOT EXISTS) and record the version.
+    Returns the version the database was at before."""
+    before = schema_version(conn)
+    conn.executescript(SCHEMA + _guard_triggers())
+    with conn:
+        conn.execute("INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', ?)",
+                     (str(SCHEMA_VERSION),))
+        if before and before < SCHEMA_VERSION:
+            conn.execute("UPDATE meta SET value = ? WHERE key = 'schema_version'", (str(SCHEMA_VERSION),))
+            conn.execute("INSERT INTO audit_log(actor, action, target_table, payload) VALUES (?,?,?,?)",
+                         ("synoptic", "schema.migrate", "meta",
+                          f'{{"from": {before}, "to": {SCHEMA_VERSION}}}'))
+    return before
+
+
 def init_db(path: Path | str | None = None) -> Path:
-    """Create the database (idempotent) and the library folder."""
+    """Create the database (idempotent, migrates older versions) and the library folder."""
     path = Path(path) if path else db_path()
     conn = connect(path)
     try:
         conn.execute("PRAGMA journal_mode = WAL")
-        conn.executescript(SCHEMA + _guard_triggers())
-        with conn:
-            conn.execute("INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', ?)",
-                         (str(SCHEMA_VERSION),))
+        _apply_schema(conn)
     finally:
         conn.close()
     (path.parent / "library").mkdir(parents=True, exist_ok=True)
     return path
+
+
+def ensure_schema(path: Path | str | None = None) -> int | None:
+    """Migrate an existing database to the current schema. Returns the old version if it
+    migrated, else None."""
+    path = Path(path) if path else db_path()
+    if not path.exists():
+        return None
+    conn = connect(path)
+    try:
+        if schema_version(conn) >= SCHEMA_VERSION:
+            return None
+        return _apply_schema(conn)
+    finally:
+        conn.close()
 
 
 def is_initialized(path: Path | str | None = None) -> bool:

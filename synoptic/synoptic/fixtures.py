@@ -85,3 +85,72 @@ def make_scanned_pdf(path: Path, lines: list[str] = SCAN_LINES) -> Path:
     path = Path(path)
     _scan_image(lines).convert("RGB").save(path, "PDF", resolution=200)
     return path
+
+
+# ------------------------------------------------------------------ Phase 2 study
+
+PHARMACOLOGY_PAGES = [
+    ["A Modern Pharmacology of Mandrake.",
+     "Mandrake root contains scopolamine and hyoscyamine.",
+     "These alkaloids cause deep sedation and some analgesia",
+     "but only at high doses close to the toxic range."],
+]
+HERBAL_PAGES = [
+    ["Herbal Notes, undated manuscript.",
+     "Mandrake was gathered at night and traded at high prices.",
+     "Nothing is said here of its use in surgery."],
+]
+
+
+def build_study(conn, src: Path, actor: str = "check") -> dict:
+    """A three-source study on one question, used by tests and `syn check` (BRIEF.md section 11).
+
+    Sources: the Mandrake Ledger (1612), a modern pharmacology (1850), an undated herbal that
+    matches the search terms but contributes no claims, and an undated research note.
+    """
+    from . import gateway, library
+
+    src = Path(src)
+    led = library.ingest(conn, make_text_pdf(src / "ledger.pdf"), title="The Mandrake Ledger", year=1612,
+                         actor=actor).document_id
+    pha = library.ingest(conn, make_text_pdf(src / "pharmacology.pdf", PHARMACOLOGY_PAGES),
+                         title="A Modern Pharmacology of Mandrake", year=1850, actor=actor).document_id
+    herb = library.ingest(conn, make_text_pdf(src / "herbal.pdf", HERBAL_PAGES), title="Herbal Notes",
+                          actor=actor).document_id
+    note = library.add_note(conn, "Perhaps both accounts are right at different doses.", title="Dose idea",
+                            actor=actor).document_id
+
+    def claim(doc, page, quote, statement, kind="assertion", grade="C", ents=(("Mandrake", "organism", "subject"),)):
+        return gateway.add_claim(conn, statement=statement, kind=kind, grade=grade, document_id=doc, page_no=page,
+                                 quote=quote, entities=list(ents), actor=actor)
+
+    c = {
+        "anaesthetic": claim(led, 1, "mandrake root was given before surgery",
+                             "Mandrake root was used as a surgical anaesthetic.", grade="C"),
+        "sleep_only": claim(led, 2, "offered no relief from pain at all",
+                            "Mandrake induced sleep but gave no pain relief.", grade="D"),
+        "analgesia": claim(pha, 1, "deep sedation and some analgesia",
+                           "Mandrake alkaloids give sedation and some pain relief.", grade="B"),
+        "high_dose": claim(pha, 1, "only at high doses close to the toxic range",
+                           "The effect needs doses close to toxic.", grade="B"),
+        "dose_idea": claim(note, 1, "both accounts are right at different doses",
+                           "The two old accounts may describe different doses.", kind="hypothesis", grade="E"),
+        "retracted": claim(pha, 1, "Mandrake root contains scopolamine",
+                           "Mandrake contains scopolamine (duplicate wording).", grade="B"),
+    }
+    gateway.retract(conn, c["retracted"], "duplicate of a better-worded claim", actor=actor)
+    gateway.link_claims(conn, c["sleep_only"], c["anaesthetic"], "contradicts", actor=actor)
+    gateway.link_claims(conn, c["analgesia"], c["anaesthetic"], "supports", actor=actor)
+    gateway.link_claims(conn, c["analgesia"], c["sleep_only"], "contradicts", actor=actor)
+
+    q = gateway.add_question(conn, "Was mandrake used as a surgical anaesthetic?",
+                             description="What the sources say about mandrake and pain.",
+                             search_terms="mandrake", aspects=["Effect on pain", "Dose", "Who reported it"],
+                             actor=actor)
+    gateway.include_claim(conn, q, c["anaesthetic"], aspect="Effect on pain", actor=actor)
+    gateway.include_claim(conn, q, c["sleep_only"], aspect="Effect on pain", actor=actor)
+    gateway.include_claim(conn, q, c["analgesia"], aspect="Effect on pain", actor=actor)
+    gateway.include_claim(conn, q, c["high_dose"], aspect="Dose", note="the key qualifier", actor=actor)
+    gateway.include_claim(conn, q, c["dose_idea"], actor=actor)  # no aspect
+    return {"question": q, "docs": {"ledger": led, "pharmacology": pha, "herbal": herb, "note": note},
+            "claims": c}

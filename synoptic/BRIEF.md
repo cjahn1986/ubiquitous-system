@@ -179,11 +179,80 @@ Served by `syn serve`, read-only in Phase 1. It is plain HTML, works offline, an
 
 ## 10. Later phases (not built in Phase 1)
 
-- **Phase 2 — Synopsis:** "questions" that gather claims across sources into a side-by-side
-  view: agreement and contradiction matrices, a timeline, a gap finder (what no source covers),
-  and writing from the dashboard through the gateway.
+- **Phase 2 — Synopsis:** specified in section 11.
 - **Phase 3 — Pattern engine bridge:** export the entity–claim graph to the Ubiquitous System
   (`scripts/patterns.py network`, `analogy.py`). Citation/provenance export (BibTeX, CSL-JSON),
   and optional lookups of outside metadata (DOI/OpenAlex/PubMed) with the owner's OK.
 - **Phase 4 — Assisted extraction:** Claude proposes claims from a document. Each one is
   quote-checked and stays pending until the owner accepts it.
+
+## 11. Phase 2 — Synopsis (specification)
+
+*Drafted by Claude on 2026-12-08 when the owner started Phase 2.*
+
+### Concepts
+- **Question:** a research question with a title, a description and optional search terms
+  (an FTS query the gap finder uses to look for unused documents).
+- **Aspect:** one facet of a question (for example "effect", "dose", "who reported it"). Each
+  question has zero or more aspects, in order.
+- **Inclusion:** a claim pulled into a question, optionally under one aspect, with a note.
+  Inclusions are never deleted: a claim is *excluded* with a reason and can be included again.
+  Only active claims can be included. A superseded claim points to its replacement.
+
+### Schema (v2, migrated automatically from v1)
+- `questions`: id, title, description, search_terms, created_at, created_by
+- `question_aspects`: id, question_id, label (unique per question, ignoring case), description, position
+- `question_claims`: question_id, claim_id, aspect_id, note, status (included/excluded),
+  status_reason, added_at, added_by. PK (question_id, claim_id)
+- The same protections as Phase 1 apply: writes only through the gateway, no DELETE, audited.
+
+### Views
+1. **Synopsis grid:** aspects (rows, plus an "unassigned" row) × sources (columns, ordered by
+   year). Each cell lists that source's claims on that aspect, with kind, grade and stance marks.
+2. **Agreement/contradiction matrix:** source × source. Each cell counts the supports /
+   contradicts / qualifies / duplicates links between the two sources' claims in the question.
+3. **Timeline:** included claims grouped by source year (undated sources last).
+4. **Gap finder** lists:
+   - aspects with no claims;
+   - aspects resting on a single source;
+   - aspects with no claim graded A–C;
+   - aspects with no assertion (only interpretations or hypotheses);
+   - aspects with claims from two or more sources but no links between them (not yet compared);
+   - recorded contradictions between active claims;
+   - included claims with no aspect;
+   - library documents that match the search terms but contribute no claims.
+
+### `syn` commands
+| Command | Does |
+|---|---|
+| `syn question add "TITLE" [--description] [--terms "fts query"] [--aspect LABEL]…` | open a question |
+| `syn question aspect Q LABEL [--description]` | add an aspect |
+| `syn question include Q CLAIM… [--aspect LABEL] [--note]` | include claims (or move them to an aspect, or re-include them) |
+| `syn question exclude Q CLAIM --reason` | exclude a claim (it stays on record) |
+| `syn questions` / `syn question show Q` / `syn question gaps Q` | list questions / grid, matrix and timeline / gap report |
+
+### Dashboard writing
+- New screens: **Questions** (list + new-question form) and **Question** (grid, matrix,
+  timeline, gaps, and forms for aspects, inclusions and exclusions).
+- The page viewer gets an **Add claim** form. Selecting text on the page fills the quote. The
+  claim can be included in a question straight away.
+- The claims and entity screens get forms to link, supersede and retract claims, and to add entities.
+- Every write goes through the gateway, under the actor `$SYNOPTIC_ACTOR` / username or `syn serve --actor`.
+- **Safety:** every request must carry a local `Host` header (this blocks DNS rebinding), and every
+  POST must carry the server's random per-session token (this blocks cross-site forms).
+  `syn serve --read-only` hides the forms and refuses every POST.
+- A write the gateway rejects (for example a fabricated quote) shows an error page with the
+  submitted values, and nothing is written.
+
+### Phase 2 check (`syn check`, steps 4a–4h)
+a. a Phase 1 (v1) database migrates to v2 with its data intact;
+b. a question with aspects is created; active claims are included; including a retracted claim is
+   rejected; exclusion keeps the row and can be undone;
+c. the grid puts every claim in the right aspect × source cell;
+d. the matrix counts the contradiction between the two sources;
+e. the timeline orders sources by year, undated last;
+f. the gap finder reports an empty aspect, a single-source aspect and an unused matching document;
+g. dashboard writes: a POST with the token adds an audited claim; a POST without the token or
+   with a foreign Host is refused (403); a fabricated quote gets 400 and nothing is written; a
+   read-only server refuses POSTs;
+h. the question screen shows the grid, matrix, timeline and gaps.

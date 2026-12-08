@@ -77,3 +77,34 @@ def test_argument_validation(home, capsys):
     with pytest.raises(SystemExit):
         cli.main(["claim", "add", "--doc", "1", "--page", "1", "--quote", "q", "--statement", "s",
                   "--kind", "rumour", "--grade", "A"])
+
+
+def test_question_commands(home, src, capsys):
+    from synoptic import db, fixtures
+    conn = db.connect()
+    st = fixtures.build_study(conn, src)
+    conn.close()
+    c = st["claims"]
+    code, out, _ = syn(capsys, "question", "add", "Did mandrake travel?", "--terms", "traded", "--aspect", "Trade")
+    assert code == 0 and "question 2" in out
+    code, out, _ = syn(capsys, "question", "include", "2", str(c["anaesthetic"]), str(c["analgesia"]),
+                       "--aspect", "Trade")
+    assert code == 0 and out.count("included under 'Trade'") == 2
+    code, _, err = syn(capsys, "question", "include", "2", str(c["retracted"]))
+    assert code == 2 and "retracted" in err
+    assert syn(capsys, "question", "aspect", "2", "Routes")[0] == 0
+    assert syn(capsys, "question", "exclude", "2", str(c["analgesia"]), "--reason", "off topic")[0] == 0
+    code, out, _ = syn(capsys, "questions")
+    assert "Did mandrake travel?" in out and "Was mandrake used" in out
+    code, out, _ = syn(capsys, "question", "show", "1")
+    assert "SYNOPSIS" in out and "▸ Effect on pain" in out and "AGREEMENT" in out and "TIMELINE" in out
+    assert "1 supports, 1 contradicts" in out
+    code, out, _ = syn(capsys, "question", "show", "1", "--json")
+    data = json.loads(out)
+    assert [y["year"] for y in data["timeline"]] == [1612, 1850, None]
+    code, out, _ = syn(capsys, "question", "gaps", "1")
+    assert "Single source" in out and "Herbal Notes matches" in out
+    code, out, _ = syn(capsys, "question", "gaps", "1", "--json")
+    assert {g["kind"] for g in json.loads(out)} >= {"empty", "single_source", "unused_source", "contradiction"}
+    code, _, err = syn(capsys, "question", "show", "99")
+    assert code == 2 and "no question 99" in err

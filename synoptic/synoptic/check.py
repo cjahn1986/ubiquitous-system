@@ -1,4 +1,4 @@
-"""The Phase 1 check (BRIEF.md section 9). Run with `syn check`.
+"""The Phase 1 and Phase 2 checks (BRIEF.md sections 9 and 11). Run with `syn check`.
 
 Everything runs in a throwaway SYNOPTIC_HOME, so your real library is never touched.
 """
@@ -17,7 +17,7 @@ import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import db, fixtures, gateway, library, ocr, queries
+from . import db, fixtures, gateway, library, ocr, queries, synopsis
 
 PROJECT = Path(__file__).resolve().parents[1]
 HOOK = PROJECT / "hooks" / "guard_db_write.py"
@@ -254,12 +254,158 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
         step("3h Dashboard screens", h_dashboard)
         conn.close()
 
+    # 4. Phase 2 — Synopsis (BRIEF.md section 11), in a fresh temporary SYNOPTIC_HOME
+    with temp_home() as home:
+        src = home / "_fixtures"
+        src.mkdir()
+
+        def a_migrate():
+            db.init_db()
+            c = db.connect()
+            v1_pages = [["A Phase One document.", "This claim about the archive survives the migration intact."],
+                        ["Second page of the Phase One document.", "Nothing else of note is written here."]]
+            doc = library.ingest(c, fixtures.make_text_pdf(src / "v1.pdf", v1_pages), title="v1 doc",
+                                 actor="check").document_id
+            gateway.add_claim(c, statement="survives", kind="assertion", grade="C", document_id=doc, page_no=1,
+                              quote="survives the migration intact", actor="check")
+            for t in ("question_claims", "question_aspects", "questions"):  # make it a Phase 1 database
+                c.execute(f"DROP TABLE {t}")
+            with c:
+                c.execute("UPDATE meta SET value = '1' WHERE key = 'schema_version'")
+            c.close()
+            old = db.ensure_schema()
+            c = db.connect()
+            try:
+                expect(old == 1 and db.schema_version(c) == db.SCHEMA_VERSION, f"migration from {old} failed")
+                expect(c.execute("SELECT statement FROM claims").fetchone()[0] == "survives", "claim lost")
+                expect(c.execute("SELECT count(*) FROM pages").fetchone()[0] == 2, "pages lost")
+            finally:
+                c.close()
+            return f"v1 → v{db.SCHEMA_VERSION}, documents, pages and claims intact"
+        step("4a Schema migration v1 → v2", a_migrate)
+
+        conn = db.connect()
+        st: dict = {}
+
+        def b_questions():
+            st.update(fixtures.build_study(conn, src, actor="check"))
+            q, c = st["question"], st["claims"]
+            try:
+                gateway.include_claim(conn, q, c["retracted"], actor="check")
+                raise Fail("a retracted claim was included")
+            except gateway.GatewayError:
+                pass
+            gateway.exclude_claim(conn, q, c["sleep_only"], "check", actor="check")
+            row = conn.execute("SELECT status FROM question_claims WHERE claim_id = ?", (c["sleep_only"],)).fetchone()
+            expect(row and row[0] == "excluded", "exclusion did not keep the row")
+            expect(gateway.include_claim(conn, q, c["sleep_only"], actor="check") == "re-included", "re-include failed")
+            n = len(synopsis.members(conn, q))
+            expect(n == 5, f"expected 5 included claims, got {n}")
+            return f"question {q}: 3 aspects, 5 claims from 3 sources; retracted claim refused; exclude/re-include ok"
+        step("4b Questions & inclusions", b_questions)
+
+        def c_grid():
+            g = synopsis.grid(conn, st["question"])
+            aid = {a["label"]: a["id"] for a in g.aspects}
+            d, c = st["docs"], st["claims"]
+            cell = lambda a, doc: [r["id"] for r in g.cells.get((aid[a], doc), [])]
+            expect(cell("Effect on pain", d["ledger"]) == [c["anaesthetic"], c["sleep_only"]], "ledger cell wrong")
+            expect(cell("Effect on pain", d["pharmacology"]) == [c["analgesia"]], "pharmacology cell wrong")
+            expect(cell("Dose", d["pharmacology"]) == [c["high_dose"]], "dose cell wrong")
+            expect(cell("(unassigned)", d["note"]) == [c["dose_idea"]], "unassigned cell wrong")
+            return f"{len(g.aspects)} aspect rows × {len(g.sources)} sources, every claim in its cell"
+        step("4c Synopsis grid", c_grid)
+
+        def d_matrix():
+            m = synopsis.matrix(conn, st["question"])
+            cell = m.get(st["docs"]["ledger"], st["docs"]["pharmacology"])
+            expect(cell.get("contradicts") == 1 and cell.get("supports") == 1, f"matrix cell {cell}")
+            return "ledger ↔ pharmacology: 1 supports, 1 contradicts"
+        step("4d Agreement/contradiction matrix", d_matrix)
+
+        def e_timeline():
+            years = [y["year"] for y in synopsis.timeline(conn, st["question"])]
+            expect(years == [1612, 1850, None], f"timeline order {years}")
+            return "1612 → 1850 → undated"
+        step("4e Timeline", e_timeline)
+
+        def f_gaps():
+            gs = synopsis.gaps(conn, st["question"])
+            kinds = {(g.kind, g.aspect) for g in gs}
+            expect(("empty", "Who reported it") in kinds, "empty aspect not reported")
+            expect(("single_source", "Dose") in kinds, "single-source aspect not reported")
+            unused = [g.refs.get("document_id") for g in gs if g.kind == "unused_source"]
+            expect(unused == [st["docs"]["herbal"]], f"unused sources {unused}")
+            return f"{len(gs)} gaps incl. empty aspect, single source, unused 'Herbal Notes'"
+        step("4f Gap finder", f_gaps)
+
+        def g_dashboard_writes():
+            import http.client
+            import urllib.parse
+
+            from .web.server import make_server
+            srv = make_server("127.0.0.1", 0, db.db_path(), actor="check-dashboard")
+            ro = make_server("127.0.0.1", 0, db.db_path(), read_only=True)
+            for s in (srv, ro):
+                threading.Thread(target=s.serve_forever, daemon=True).start()
+
+            def post(s, path, fields, token=None, host=None):
+                c = http.client.HTTPConnection("127.0.0.1", s.server_address[1], timeout=10)
+                body = urllib.parse.urlencode({**fields, **({"csrf": token} if token else {})})
+                hdrs = {"Content-Type": "application/x-www-form-urlencoded"}
+                if host:
+                    hdrs["Host"] = host
+                c.request("POST", path, body, hdrs)
+                r = c.getresponse()
+                r.read()
+                c.close()
+                return r.status
+
+            try:
+                herb = st["docs"]["herbal"]
+                ok = {"doc": herb, "page": 1, "quote": "gathered at night", "statement": "Harvested at night.",
+                      "kind": "assertion", "grade": "D", "back": "/library"}
+                expect(post(srv, "/claims/new", ok, srv.token) == 303, "valid POST was not accepted")
+                last = conn.execute("SELECT actor, action FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+                expect(tuple(last) == ("check-dashboard", "claim.add"), f"not audited: {tuple(last)}")
+                before = conn.execute("SELECT count(*) FROM claims").fetchone()[0]
+                expect(post(srv, "/claims/new", ok) == 403, "POST without token not refused")
+                expect(post(srv, "/claims/new", ok, srv.token, host="evil.example") == 403, "foreign Host not refused")
+                fake = dict(ok, quote="mandrake cured the plague")
+                expect(post(srv, "/claims/new", fake, srv.token) == 400, "fabricated quote not rejected")
+                expect(post(ro, "/claims/new", ok, ro.token) == 405, "read-only server accepted a POST")
+                after = conn.execute("SELECT count(*) FROM claims").fetchone()[0]
+                expect(after == before, f"refused requests wrote {after - before} claim(s)")
+            finally:
+                for s in (srv, ro):
+                    s.shutdown()
+                    s.server_close()
+            return "token POST audited; no token/foreign Host → 403; fake quote → 400; read-only → 405"
+        step("4g Dashboard writes", g_dashboard_writes)
+
+        def h_question_screen():
+            from .web.server import make_server
+            srv = make_server("127.0.0.1", 0, db.db_path())
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                url = f"http://127.0.0.1:{srv.server_address[1]}/question/{st['question']}"
+                with urllib.request.urlopen(url, timeout=10) as resp:
+                    body = resp.read().decode("utf-8")
+                for needle in ("Synopsis", "class=matrix", "class=timeline", "Single source", "Effect on pain"):
+                    expect(needle in body, f"question screen lacks {needle!r}")
+            finally:
+                srv.shutdown()
+                srv.server_close()
+            return "grid, matrix, timeline and gaps rendered"
+        step("4h Question screen", h_question_screen)
+        conn.close()
+
     # 4. Report
     width = max(len(r[0]) for r in results)
-    print("\nSynoptic — Phase 1 check\n" + "=" * 24)
+    print("\nSynoptic — Phase 1 + Phase 2 check\n" + "=" * 34)
     for name, status, detail in results:
         print(f"{status:<4}  {name:<{width}}  {detail}")
     failed = [r for r in results if r[1] == "FAIL"]
-    print("-" * 24)
+    print("-" * 34)
     print("RESULT: " + ("PASS" if not failed else f"FAIL ({len(failed)} step(s))"))
     return not failed

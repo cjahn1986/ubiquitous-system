@@ -7,7 +7,7 @@ import sqlite3
 import sys
 import textwrap
 
-from . import __version__, db, gateway, library, queries
+from . import __version__, db, gateway, library, queries, synopsis
 from .db import CLAIM_KINDS, ENTITY_TYPES, GRADES, STANCES, STATUSES
 
 PASSIVE = {"supports": "supported by", "contradicts": "contradicted by",
@@ -17,6 +17,9 @@ PASSIVE = {"supports": "supported by", "contradicts": "contradicted by",
 def _conn(readonly: bool = False) -> sqlite3.Connection:
     if not db.is_initialized():
         raise gateway.GatewayError(f"no database at {db.db_path()}; run `syn init` first")
+    old = db.ensure_schema()
+    if old is not None:
+        print(f"(database migrated from schema v{old} to v{db.SCHEMA_VERSION})", file=sys.stderr)
     return db.connect(readonly=readonly)
 
 
@@ -223,10 +226,124 @@ def cmd_log(args):
     _out(args, _rows(rows), "\n".join(lines) if rows else "Audit log is empty.")
 
 
+# --------------------------------------------------------------- questions
+
+def cmd_question_add(args):
+    qid = gateway.add_question(_conn(), args.title, description=args.description, search_terms=args.terms,
+                               aspects=args.aspect or [], actor=args.actor)
+    _out(args, {"question_id": qid}, f"+ question {qid}: {args.title}")
+
+
+def cmd_question_aspect(args):
+    aid = gateway.add_aspect(_conn(), args.q, args.label, description=args.description, actor=args.actor)
+    _out(args, {"aspect_id": aid}, f"+ aspect {args.label!r} on question {args.q}")
+
+
+def cmd_question_include(args):
+    conn = _conn()
+    results = {}
+    for cid in args.claims:
+        results[cid] = gateway.include_claim(conn, args.q, cid, aspect=args.aspect, note=args.note,
+                                             actor=args.actor)
+    _out(args, results, "\n".join(f"{'+' if r != 'unchanged' else '='} claim {c} {r}"
+                                  + (f" under {args.aspect!r}" if args.aspect and r != "unchanged" else "")
+                                  for c, r in results.items()))
+
+
+def cmd_question_exclude(args):
+    gateway.exclude_claim(_conn(), args.q, args.claim, args.reason, actor=args.actor)
+    _out(args, {"excluded": args.claim}, f"~ claim {args.claim} excluded from question {args.q} (kept on record)")
+
+
+def cmd_questions(args):
+    rows = synopsis.questions(_conn(True))
+    lines = [f"{r['id']:>4}  {r['claim_count']:>3} claim(s)  {r['source_count']:>2} source(s)  "
+             f"{r['aspect_count']:>2} aspect(s)  {r['title']}" for r in rows]
+    _out(args, _rows(rows), "\n".join(lines) if rows else "No questions yet. Open one with `syn question add`.")
+
+
+def _question_or_fail(conn, qid):
+    q = synopsis.question(conn, qid)
+    if q is None:
+        raise gateway.GatewayError(f"no question {qid}")
+    return q
+
+
+def _src_label(s: dict) -> str:
+    return f"[{s['id']}] {s['title']}" + (f" ({s['year']})" if s["year"] else "")
+
+
+def cmd_question_show(args):
+    conn = _conn(True)
+    q = _question_or_fail(conn, args.q)
+    g = synopsis.grid(conn, args.q)
+    m = synopsis.matrix(conn, args.q)
+    t = synopsis.timeline(conn, args.q)
+    if args.json:
+        cells = [{"aspect_id": a, "document_id": d, "claims": [r["id"] for r in rows]}
+                 for (a, d), rows in g.cells.items()]
+        print(json.dumps({"question": dict(q), "aspects": g.aspects, "sources": g.sources, "grid": cells,
+                          "matrix": [{"a": a, "b": b, **c} for (a, b), c in m.cells.items()],
+                          "links": m.links,
+                          "timeline": [{"year": y["year"], "sources": [{"document_id": s["source"]["id"],
+                                        "claims": [r["id"] for r in s["claims"]]} for s in y["sources"]]}
+                                       for y in t]}, ensure_ascii=False, indent=2, default=str))
+        return
+    lines = [f"Question {q['id']}: {q['title']}"]
+    if q["description"]:
+        lines.append(_wrap(q["description"], "  "))
+    if q["search_terms"]:
+        lines.append(f"  search terms: {q['search_terms']}")
+    lines.append(f"\nSYNOPSIS — {sum(len(v) for v in g.cells.values())} claim(s) from {len(g.sources)} source(s)")
+    for a in g.aspects:
+        lines.append(f"\n  ▸ {a['label']}")
+        empty = True
+        for s in g.sources:
+            cell = g.cells.get((a["id"], s["id"]), [])
+            if cell:
+                empty = False
+                lines.append(f"    {_src_label(s)}")
+            for r in cell:
+                marks = "".join({"contradicts": " ⚡", "supports": " ✓", "qualifies": " ~",
+                                 "duplicates": " ="}[x] for x in sorted(g.stances.get(r["id"], ())))
+                lines.append(f"      #{r['id']} [{r['kind'][:5]} {r['grade']}]{marks} {r['statement']}")
+        if empty:
+            lines.append("    (no claims)")
+    if len(m.sources) > 1:
+        lines.append("\nAGREEMENT / CONTRADICTION (links between sources' claims)")
+        any_pair = False
+        for i, a in enumerate(m.sources):
+            for b in m.sources[i + 1:]:
+                c = m.get(a["id"], b["id"])
+                if any(c.values()):
+                    any_pair = True
+                    counts = ", ".join(f"{v} {k}" for k, v in c.items() if v)
+                    lines.append(f"  {_src_label(a)}  ↔  {_src_label(b)}: {counts}")
+        if not any_pair:
+            lines.append("  (no links between different sources yet)")
+    lines.append("\nTIMELINE")
+    for y in t:
+        lines.append(f"  {y['year'] if y['year'] is not None else 'undated'}")
+        for s in y["sources"]:
+            lines.append(f"    {s['source']['title']}: " + ", ".join(f"#{r['id']}" for r in s["claims"]))
+    if not t:
+        lines.append("  (no claims yet)")
+    _out(args, None, "\n".join(lines))
+
+
+def cmd_question_gaps(args):
+    conn = _conn(True)
+    _question_or_fail(conn, args.q)
+    gs = synopsis.gaps(conn, args.q)
+    lines = [f"{synopsis.GAP_KINDS[g.kind]:<24} {g.message}" for g in gs]
+    _out(args, [g.__dict__ for g in gs], "\n".join(lines) if gs else "No gaps found.")
+
+
 def cmd_serve(args):
     from .web.server import serve
     _conn(True).close()
-    serve(host=args.host, port=args.port, open_browser=args.open)
+    serve(host=args.host, port=args.port, open_browser=args.open, read_only=args.read_only,
+          actor=args.actor)
 
 
 def cmd_check(args):
@@ -300,11 +417,31 @@ def build_parser() -> argparse.ArgumentParser:
     sp = add("entities", cmd_entities, "list entities")
     sp.add_argument("--type", choices=ENTITY_TYPES)
 
+    qp = sub.add_parser("question", help="open a research question and gather claims under it")
+    qsub = qp.add_subparsers(dest="question_cmd", required=True, metavar="ACTION")
+    sp = add("add", cmd_question_add, "open a question", qsub)
+    sp.add_argument("title"); sp.add_argument("--description")
+    sp.add_argument("--terms", help="full-text query used to find unused sources")
+    sp.add_argument("--aspect", action="append", help="aspect label; repeatable")
+    sp = add("aspect", cmd_question_aspect, "add an aspect to a question", qsub)
+    sp.add_argument("q", type=int); sp.add_argument("label"); sp.add_argument("--description")
+    sp = add("include", cmd_question_include, "include claims (or move them to an aspect)", qsub)
+    sp.add_argument("q", type=int); sp.add_argument("claims", type=int, nargs="+")
+    sp.add_argument("--aspect"); sp.add_argument("--note")
+    sp = add("exclude", cmd_question_exclude, "exclude a claim (it stays on record)", qsub)
+    sp.add_argument("q", type=int); sp.add_argument("claim", type=int); sp.add_argument("--reason", required=True)
+    sp = add("show", cmd_question_show, "synopsis grid, agreement matrix and timeline", qsub)
+    sp.add_argument("q", type=int)
+    sp = add("gaps", cmd_question_gaps, "what the sources do not (yet) cover", qsub)
+    sp.add_argument("q", type=int)
+    add("questions", cmd_questions, "list questions")
+
     sp = add("log", cmd_log, "show the audit log"); sp.add_argument("--limit", type=int, default=30)
     sp = add("serve", cmd_serve, "start the dashboard (local only)")
     sp.add_argument("--host", default="127.0.0.1"); sp.add_argument("--port", type=int, default=8765)
     sp.add_argument("--open", action="store_true", help="open it in your browser")
-    sp = add("check", cmd_check, "run the Phase 1 check (BRIEF.md section 9)")
+    sp.add_argument("--read-only", action="store_true", help="hide the forms and refuse all writes")
+    sp = add("check", cmd_check, "run the Phase 1 + Phase 2 checks (BRIEF.md sections 9 and 11)")
     sp.add_argument("--skip-tests", action="store_true", help="skip the pytest suite")
     sp.add_argument("-v", "--verbose", action="store_true")
     return p

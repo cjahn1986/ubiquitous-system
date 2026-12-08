@@ -11,7 +11,7 @@ tools/               self-contained browser apps (no build, no deps, open in a b
 scripts/             Python helpers the agents run (need: numpy scipy pandas networkx
                      scikit-learn sympy rdkit pubchempy mendeleev biopython matplotlib)
 README.md            human-facing overview
-synoptic/            Synoptic research platform (own CLAUDE.md, BRIEF.md, tests; `syn` CLI)
+synoptic/            Synoptic research platform, Phases 1–2 (own CLAUDE.md, BRIEF.md, tests; `syn` CLI)
 ```
 
 ## Agents

@@ -282,3 +282,133 @@ def retract(conn: sqlite3.Connection, claim_id: int, reason: str, actor: str | N
         conn.execute("UPDATE claims SET status='retracted', status_reason=? WHERE id=?",
                      (reason.strip(), claim_id))
         _audit(conn, actor, "claim.retract", "claims", claim_id, {"reason": reason.strip()})
+
+
+# ------------------------------------------------------------ questions (Phase 2)
+
+def _question(conn, question_id: int) -> sqlite3.Row:
+    row = conn.execute("SELECT * FROM questions WHERE id = ?", (question_id,)).fetchone()
+    if row is None:
+        raise GatewayError(f"no question {question_id}")
+    return row
+
+
+def _validate_terms(conn, terms: str | None) -> str | None:
+    terms = (terms or "").strip() or None
+    if terms:
+        try:
+            conn.execute("SELECT 1 FROM pages_fts WHERE pages_fts MATCH ? LIMIT 1", (terms,)).fetchall()
+        except sqlite3.OperationalError as e:
+            raise GatewayError(f"search terms are not a valid full-text query ({e}); "
+                               'use plain words, "a phrase", OR, prefix*') from None
+    return terms
+
+
+def add_question(conn: sqlite3.Connection, title: str, *, description: str | None = None,
+                 search_terms: str | None = None, aspects: Iterable[str] = (),
+                 actor: str | None = None) -> int:
+    actor = resolve_actor(actor)
+    title = (title or "").strip()
+    if not title:
+        raise GatewayError("question title is required")
+    terms = _validate_terms(conn, search_terms)
+    labels = []
+    for a in aspects:
+        a = (a or "").strip()
+        if a and a.casefold() not in {x.casefold() for x in labels}:
+            labels.append(a)
+    with conn:
+        cur = conn.execute("INSERT INTO questions(title, description, search_terms, created_by) VALUES (?,?,?,?)",
+                           (title, description, terms, actor))
+        qid = cur.lastrowid
+        for i, label in enumerate(labels):
+            conn.execute("INSERT INTO question_aspects(question_id, label, position) VALUES (?,?,?)",
+                         (qid, label, i))
+        _audit(conn, actor, "question.add", "questions", qid,
+               {"title": title, "description": description, "search_terms": terms, "aspects": labels})
+    return qid
+
+
+def add_aspect(conn: sqlite3.Connection, question_id: int, label: str, *, description: str | None = None,
+               actor: str | None = None) -> int:
+    actor = resolve_actor(actor)
+    _question(conn, question_id)
+    label = (label or "").strip()
+    if not label:
+        raise GatewayError("aspect label is required")
+    if conn.execute("SELECT 1 FROM question_aspects WHERE question_id = ? AND label = ? COLLATE NOCASE",
+                    (question_id, label)).fetchone():
+        raise GatewayError(f"question {question_id} already has an aspect {label!r}")
+    pos = conn.execute("SELECT coalesce(max(position) + 1, 0) FROM question_aspects WHERE question_id = ?",
+                       (question_id,)).fetchone()[0]
+    with conn:
+        cur = conn.execute("INSERT INTO question_aspects(question_id, label, description, position) VALUES (?,?,?,?)",
+                           (question_id, label, description, pos))
+        _audit(conn, actor, "question.aspect", "question_aspects", cur.lastrowid,
+               {"question_id": question_id, "label": label, "description": description})
+    return cur.lastrowid
+
+
+def find_aspect(conn: sqlite3.Connection, question_id: int, label: str) -> int:
+    row = conn.execute("SELECT id FROM question_aspects WHERE question_id = ? AND label = ? COLLATE NOCASE",
+                       (question_id, (label or "").strip())).fetchone()
+    if row is None:
+        known = [r[0] for r in conn.execute(
+            "SELECT label FROM question_aspects WHERE question_id = ? ORDER BY position", (question_id,))]
+        raise GatewayError(f"question {question_id} has no aspect {label!r}"
+                           + (f" (aspects: {', '.join(known)})" if known else " (it has no aspects yet)"))
+    return row[0]
+
+
+def include_claim(conn: sqlite3.Connection, question_id: int, claim_id: int, *, aspect: str | None = None,
+                  note: str | None = None, actor: str | None = None) -> str:
+    """Include a claim in a question (or re-include it, or move it to an aspect).
+    Returns 'included', 're-included', 'moved' or 'unchanged'."""
+    actor = resolve_actor(actor)
+    _question(conn, question_id)
+    claim = _active_claim(conn, claim_id)
+    aspect_id = find_aspect(conn, question_id, aspect) if aspect else None
+    existing = conn.execute("SELECT * FROM question_claims WHERE question_id = ? AND claim_id = ?",
+                            (question_id, claim_id)).fetchone()
+    if claim["status"] != "active" and not (existing and existing["status"] == "included"):
+        hint = f"; include claim {claim['superseded_by']} instead" if claim["superseded_by"] else ""
+        raise GatewayError(f"claim {claim_id} is {claim['status']}{hint}")
+    note = (note or "").strip() or None
+    with conn:
+        if existing is None:
+            conn.execute("INSERT INTO question_claims(question_id, claim_id, aspect_id, note, added_by)"
+                         " VALUES (?,?,?,?,?)", (question_id, claim_id, aspect_id, note, actor))
+            result = "included"
+        else:
+            new_aspect = aspect_id if aspect else existing["aspect_id"]
+            new_note = note if note is not None else existing["note"]
+            if existing["status"] == "excluded":
+                result = "re-included"
+            elif new_aspect != existing["aspect_id"] or new_note != existing["note"]:
+                result = "moved" if new_aspect != existing["aspect_id"] else "noted"
+            else:
+                return "unchanged"
+            conn.execute("UPDATE question_claims SET status = 'included', status_reason = NULL, aspect_id = ?,"
+                         " note = ? WHERE question_id = ? AND claim_id = ?",
+                         (new_aspect, new_note, question_id, claim_id))
+        _audit(conn, actor, f"question.{result.replace('-', '')}", "question_claims", claim_id,
+               {"question_id": question_id, "claim_id": claim_id, "aspect": aspect, "note": note})
+    return result
+
+
+def exclude_claim(conn: sqlite3.Connection, question_id: int, claim_id: int, reason: str,
+                  actor: str | None = None) -> None:
+    actor = resolve_actor(actor)
+    if not reason or not reason.strip():
+        raise GatewayError("a reason is required to exclude a claim")
+    row = conn.execute("SELECT status FROM question_claims WHERE question_id = ? AND claim_id = ?",
+                       (question_id, claim_id)).fetchone()
+    if row is None:
+        raise GatewayError(f"claim {claim_id} is not in question {question_id}")
+    if row["status"] == "excluded":
+        raise GatewayError(f"claim {claim_id} is already excluded from question {question_id}")
+    with conn:
+        conn.execute("UPDATE question_claims SET status = 'excluded', status_reason = ?"
+                     " WHERE question_id = ? AND claim_id = ?", (reason.strip(), question_id, claim_id))
+        _audit(conn, actor, "question.exclude", "question_claims", claim_id,
+               {"question_id": question_id, "claim_id": claim_id, "reason": reason.strip()})
