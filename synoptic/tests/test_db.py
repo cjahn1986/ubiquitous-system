@@ -111,3 +111,28 @@ def test_v1_database_migrates_to_v2_without_data_loss(conn, pdf_doc, home):
             c.execute("DELETE FROM questions")
     assert db.ensure_schema() is None  # already current
     c.close()
+
+
+def test_v2_database_migrates_to_v3_without_data_loss(conn, src, home):
+    from synoptic import fixtures
+    st = fixtures.build_study(conn, src, actor="tester")
+    before = {t: conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+              for t in ("documents", "pages", "claims", "claim_links", "questions", "question_claims", "audit_log")}
+    fixtures.make_v2_database(conn)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(documents)")}
+    assert not cols & set(db.DOC_META_COLUMNS) and db.schema_version(conn) == 2
+    conn.close()
+    assert db.ensure_schema() == 2
+    c = db.connect()
+    assert db.schema_version(c) == 3
+    assert set(db.DOC_META_COLUMNS) <= {r[1] for r in c.execute("PRAGMA table_info(documents)")}
+    for t, n in before.items():
+        assert c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] == n + (1 if t == "audit_log" else 0), t
+    assert c.execute("SELECT title FROM documents WHERE id = ?", (st["docs"]["ledger"],)).fetchone()[0] \
+        == "The Mandrake Ledger"
+    # the new columns are gated like the rest, and the citekey index is in place
+    gateway.set_document_meta(c, st["docs"]["ledger"], {"citekey": "ledger"})
+    with pytest.raises(sqlite3.IntegrityError):
+        with c:
+            c.execute("UPDATE documents SET citekey = 'ledger' WHERE id = ?", (st["docs"]["herbal"],))
+    c.close()

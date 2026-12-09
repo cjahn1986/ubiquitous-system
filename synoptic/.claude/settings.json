@@ -11,5 +11,10 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "ask": [
+      "Bash(syn lookup:*)"
+    ]
   }
 }

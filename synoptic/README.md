@@ -5,9 +5,11 @@ library, extract their text (OCR for scans), and record **claims** anchored to v
 on specific pages, linked to **entities**. Everything runs on your machine. No accounts, no API keys.
 
 The design is in [`BRIEF.md`](BRIEF.md). The research ground rules are in [`CLAUDE.md`](CLAUDE.md).
-**Status: Phase 2.** Phase 1: library + OCR, claims, entities, `syn` gateway, write hook, dashboard.
+**Status: Phase 3.** Phase 1: library + OCR, claims, entities, `syn` gateway, write hook, dashboard.
 Phase 2: questions laid side by side (synopsis grid, agreement matrix, timeline, gap finder) and
-writing from the dashboard.
+writing from the dashboard. Phase 3: bibliographic metadata and citations (BibTeX, CSL-JSON),
+a provenance report per question, a bridge to the Ubiquitous System's pattern engine, and
+owner-approved metadata lookups.
 
 ## 1. Install the prerequisites
 
@@ -40,6 +42,12 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 ```
 
+Optional, for `syn patterns` (it runs the repo's `scripts/patterns.py` and `scripts/analogy.py`):
+
+```bash
+pip install -e ".[patterns]"
+```
+
 ```bash
 syn init
 ```
@@ -48,8 +56,9 @@ syn init
 syn check
 ```
 
-`syn check` runs the full Phase 1 and Phase 2 checks in a throwaway folder and prints a PASS/FAIL table.
-An existing Phase 1 database is upgraded automatically the next time you run any `syn` command.
+`syn check` runs the full Phase 1–3 checks in a throwaway folder and prints a PASS/FAIL table.
+A step that needs an optional package you have not installed (the pattern engine) shows SKIP, not FAIL.
+An existing Phase 1 or Phase 2 database is upgraded automatically the next time you run any `syn` command.
 Your real library lives in `synoptic/data/`. Set `SYNOPTIC_HOME` to keep it somewhere else.
 
 ## 3. Use it
@@ -80,6 +89,40 @@ syn question show 1     # synopsis grid, agreement/contradiction matrix, timelin
 syn question gaps 1     # empty or single-source aspects, weak evidence, uncompared sources, unused documents
 ```
 
+### Citations, provenance and the pattern engine (Phase 3)
+
+```bash
+syn doc set 1 --authors "Anon" --year 1612 --doi 10.1234/abcd --type manuscript --citekey ledger1612
+syn cite --question 1 -o refs.bib          # BibTeX (or --format csl-json); whole library if no --question/--doc
+syn provenance 1 -o report.md              # evidence profile, every claim with [@key, p. N] and its quote,
+                                           # gaps, sources used and NOT used, audit trail
+pandoc report.md --citeproc --bibliography refs.bib -o report.html
+syn export graph --of entities -o graph.txt                # edgelist for scripts/patterns.py
+syn export graph --question 1 --of sources --format graphml -o sources.graphml   # Gephi / yEd
+syn patterns network                       # hub test against a random-graph null (with small-sample caution)
+syn patterns analogy Mandrake              # rank entities that never share a claim with it (hypotheses only)
+```
+
+Authors are written `Family, Given; Family, Given`. A single word (`Dioscorides`) or a
+`{Braced Name}` stays whole. Citation keys are stable: one you set wins; otherwise
+author + year + first title word, with a/b suffixes when two documents would collide.
+The JSON graph is networkx node-link data with a `links` key (networkx 3.4+: `node_link_graph(data, edges="links")`).
+
+**Looking up metadata online** is the only thing Synoptic sends off your machine, and only when you run it:
+
+```bash
+syn lookup 2 --doi 10.7717/peerj.4375               # Crossref (falls back to OpenAlex); dry run
+syn lookup 2 --pmid 29456894 --fill-only --apply    # PubMed; only fill empty fields, then save
+syn lookup 2 --title "The state of OA"              # OpenAlex title search: lists candidates
+syn lookup 2 --title "The state of OA" --pick 1 --only doi,year --apply
+```
+
+Before sending, it prints the host and the exact identifier or title it will send. Nothing from
+your documents' text is sent. It shows the proposed changes against what is stored, and writes
+only with `--apply`, through the gateway, recording the source (`crossref`, `openalex`, `pubmed`)
+in the audit log. The User-Agent is generic. Set `SYNOPTIC_CONTACT` to an email address only if
+you want Crossref's "polite pool" and NCBI to be able to contact you.
+
 ## 4. The dashboard
 
 ```bash
@@ -87,17 +130,21 @@ syn serve --open
 ```
 
 This opens <http://127.0.0.1:8765/>, on your machine only. The screens are:
-- **Library**: documents, full-text search, a research-note form, and a page viewer that highlights
-  the quotes claims are anchored to. On a page, **select text** to fill the quote of the *Add a claim*
+- **Library**: documents, full-text search, a research-note form, BibTeX/CSL-JSON downloads for the
+  whole library, and a page viewer that highlights the quotes claims are anchored to. Each
+  document page shows its citation key and has an *Edit bibliographic metadata* form. On a page, **select text** to fill the quote of the *Add a claim*
   form; the gateway checks the quote before anything is saved.
 - **Claims**: filter by kind, grade, status, document or entity. Contradictions have a red edge.
   Click a claim number to link, include, supersede or retract it.
 - **Entities**: each entity with its claims grouped by kind and the entities it appears with; add entities and aliases.
 - **Questions**: open a question; its page shows the synopsis grid, the agreement/contradiction
-  matrix, the gaps and the timeline, with forms to add aspects, include candidate claims and exclude claims.
+  matrix, the gaps and the timeline, with forms to add aspects, include candidate claims and exclude claims,
+  and downloads: the provenance report (Markdown, JSON), the references (BibTeX, CSL-JSON) and the
+  entity, claim and source graphs (edgelist, JSON, GraphML).
 - **Audit log**: every write that went through the gateway.
 
 Writes from the dashboard are recorded under your username (or `syn serve --actor NAME`).
+Online lookups are not offered in the dashboard; they stay an explicit `syn lookup` command.
 Use `syn serve --read-only` for a view with no forms. Stop it with Ctrl+C.
 
 ## How the protocol is enforced
@@ -108,6 +155,7 @@ Use `syn serve --read-only` for a view with no forms. Stop it with Ctrl+C.
 | All writes go through `syn` | raw SQL writes fail (`no such function: syn_gateway`). The Claude Code hook in `hooks/` also blocks direct database writes |
 | Never erase | SQLite triggers refuse every DELETE and any change to a claim's content |
 | Everything is logged | an append-only `audit_log`, written in the same transaction as each change |
+| Nothing leaves the machine unasked | only `syn lookup` goes online, sends just the identifier or title, and says so first. In Claude Code, the hook makes Claude ask you before every `syn lookup` |
 | Dashboard writes are deliberate | each request must name this machine as its host, and each form carries a per-session token, so other websites cannot write to your library |
 
 ## Environment variables
@@ -118,3 +166,6 @@ Use `syn serve --read-only` for a view with no forms. Stop it with Ctrl+C.
 | `SYNOPTIC_ACTOR` | your username | who the audit log records (`--actor` overrides it) |
 | `SYNOPTIC_TESSERACT` | found on PATH | full path to the tesseract executable |
 | `SYNOPTIC_OCR_LANG` | `eng` | Tesseract language(s) |
+| `SYNOPTIC_SCRIPTS` | `../scripts` | where `patterns.py` and `analogy.py` live (for `syn patterns`) |
+| `SYNOPTIC_CONTACT` | unset | optional email sent with lookups (Crossref polite pool, NCBI) |
+| `SYNOPTIC_CROSSREF_URL`, `SYNOPTIC_OPENALEX_URL`, `SYNOPTIC_PUBMED_URL` | the public APIs | point lookups at a mirror or a local stand-in |

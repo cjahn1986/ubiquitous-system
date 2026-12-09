@@ -412,3 +412,83 @@ def exclude_claim(conn: sqlite3.Connection, question_id: int, claim_id: int, rea
                      " WHERE question_id = ? AND claim_id = ?", (reason.strip(), question_id, claim_id))
         _audit(conn, actor, "question.exclude", "question_claims", claim_id,
                {"question_id": question_id, "claim_id": claim_id, "reason": reason.strip()})
+
+
+# ------------------------------------------------------- document metadata (Phase 3)
+
+META_FIELDS = ("title", "authors", "year", "notes", "doi", "pmid", "url", "container", "publisher",
+               "volume", "issue", "page_range", "csl_type", "citekey")
+META_SOURCES = ("manual", "crossref", "openalex", "pubmed")
+DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
+CITEKEY_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_:.\-]*$")
+
+
+def normalize_doi(doi: str) -> str:
+    d = (doi or "").strip()
+    d = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", d, flags=re.IGNORECASE)
+    if not DOI_RE.match(d):
+        raise GatewayError(f"not a DOI: {doi!r} (expected 10.NNNN/…)")
+    if re.search(r"[{}\\]", d):
+        raise GatewayError(f"DOI {doi!r} contains braces or a backslash; percent-encode them")
+    return d.lower()
+
+
+def _clean_meta(conn, doc_id: int, field: str, value):
+    """Validate one metadata value. Empty strings clear a field (None)."""
+    if field not in META_FIELDS:
+        raise GatewayError(f"unknown metadata field {field!r}; known: {', '.join(META_FIELDS)}")
+    if value is None or (isinstance(value, str) and not value.strip()):
+        if field == "title":
+            raise GatewayError("a document must keep a title")
+        return None
+    v = value.strip() if isinstance(value, str) else value
+    if field == "year":
+        try:
+            v = int(v)
+        except (TypeError, ValueError):
+            raise GatewayError(f"year must be a whole number (got {value!r})") from None
+        if not -5000 <= v <= 3000:
+            raise GatewayError(f"implausible year {v}")
+    elif field == "doi":
+        v = normalize_doi(v)
+    elif field == "pmid":
+        if not re.fullmatch(r"\d{1,9}", v):
+            raise GatewayError(f"a PMID is digits only (got {value!r})")
+    elif field == "url":
+        if not re.match(r"^https?://\S+$", v):
+            raise GatewayError(f"URL must start with http:// or https:// (got {value!r})")
+        if re.search(r"[{}\\]", v):
+            raise GatewayError("URL contains braces or a backslash; percent-encode them")
+    elif field == "csl_type":
+        from .db import CSL_TYPES
+        _choice(v, CSL_TYPES, "CSL type")
+    elif field == "citekey":
+        if not CITEKEY_RE.match(v):
+            raise GatewayError(f"citekey {v!r} must start with a letter and use letters, digits, _ : . -")
+        other = conn.execute("SELECT id FROM documents WHERE citekey = ? AND id <> ?", (v, doc_id)).fetchone()
+        if other:
+            raise GatewayError(f"citekey {v!r} is already used by document {other[0]}")
+    return v
+
+
+def set_document_meta(conn: sqlite3.Connection, doc_id: int, fields: dict, *, source: str = "manual",
+                      actor: str | None = None) -> dict:
+    """Change a document's bibliographic metadata. Returns {field: [old, new]} for changed fields."""
+    actor = resolve_actor(actor)
+    _choice(source, META_SOURCES, "metadata source")
+    row = conn.execute("SELECT * FROM documents WHERE id = ?", (doc_id,)).fetchone()
+    if row is None:
+        raise GatewayError(f"no document {doc_id}")
+    changes = {}
+    for field, value in fields.items():
+        new = _clean_meta(conn, doc_id, field, value)
+        old = row[field]
+        if new != old:
+            changes[field] = [old, new]
+    if not changes:
+        return {}
+    with conn:
+        sets = ", ".join(f"{f} = ?" for f in changes)
+        conn.execute(f"UPDATE documents SET {sets} WHERE id = ?", [c[1] for c in changes.values()] + [doc_id])
+        _audit(conn, actor, "document.meta", "documents", doc_id, {"changes": changes, "source": source})
+    return changes

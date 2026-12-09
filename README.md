@@ -14,7 +14,7 @@ Claude Code subagents for chemistry, for botany / molecular biology / pharmacolo
 | `.claude/agents/botanist-pharmacologist.md` | The `botanist-pharmacologist` subagent: botany, ethnobotany, phytochemistry, molecular biology, pharmacology and toxicology |
 | `.claude/skills/chem-tools/SKILL.md` | The `chem-tools` skill: tells Claude when and how to use the toolkit |
 | `.claude/skills/chem-tools/chemtool.py` | The toolkit script |
-| `synoptic/` | **Synoptic**: a local research platform (document library with OCR, quote-anchored claims, entities, the `syn` gateway and a dashboard). See `synoptic/README.md` |
+| `synoptic/` | **Synoptic**: a local research platform (document library with OCR, quote-anchored claims, entities, research questions laid side by side, citations and provenance reports, a bridge to `scripts/patterns.py` and `analogy.py`, the `syn` gateway and a dashboard). See `synoptic/README.md` |
 
 ## Setup
 

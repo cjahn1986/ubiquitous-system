@@ -1,8 +1,9 @@
 """Library, document, claims, entities and audit screens (with write forms when writable)."""
 from __future__ import annotations
 
-from .. import queries, synopsis
-from ..db import CLAIM_KINDS, ENTITY_TYPES, GRADES, STANCES, STATUSES
+from .. import cite, queries, synopsis
+from ..db import CLAIM_KINDS, CSL_TYPES, ENTITY_TYPES, GRADES, STANCES, STATUSES
+from . import exports
 from .render import (PLURAL, Ctx, form, grade_badge, h, highlight, kind_badge, options, page_html, select)
 
 
@@ -49,6 +50,7 @@ def library(conn, ctx: Ctx) -> str:
                         f"<td class=n>{d['ocr_pages']}</td><td class=n><a href='/claims?doc={d['id']}'>"
                         f"{d['claim_count']}</a></td><td class='small muted'>{h(d['added_at'][:10])}</td></tr>")
         body.append("</table>")
+        body.append(exports.library_links())
     note_form = form(ctx, "/notes/new", (
         "<label>Title<input name=title required></label>"
         "<label>Note (becomes a one-page document you can anchor hypotheses to)"
@@ -77,6 +79,47 @@ def claim_form(conn, ctx: Ctx, doc_id: int, page_no: int) -> str:
                 back=f"/doc/{doc_id}?page={page_no}")
 
 
+META_INPUTS = (("title", "Title"), ("authors", "Authors (Family, Given; Family, Given)"), ("year", "Year"),
+               ("container", "Published in (journal, book, site)"), ("publisher", "Publisher"),
+               ("volume", "Volume"), ("issue", "Issue"), ("page_range", "Pages (e.g. 112-130)"),
+               ("doi", "DOI"), ("pmid", "PubMed ID"), ("url", "URL"))
+
+
+def bib_details(d, key: str) -> str:
+    """<dt>/<dd> rows for a document's citation key and bibliographic fields."""
+    rows = [("Cite as", f"<code>@{h(key)}</code>" + ("" if d["citekey"] else " <span class=muted>(generated)</span>"))]
+    if d["csl_type"]:
+        rows.append(("Type", h(d["csl_type"])))
+    where = ", ".join(x for x in (
+        h(d["container"]) if d["container"] else "",
+        ("vol. " + h(d["volume"])) if d["volume"] else "", ("no. " + h(d["issue"])) if d["issue"] else "",
+        ("pp. " + h(d["page_range"])) if d["page_range"] else "", h(d["publisher"]) if d["publisher"] else "") if x)
+    if where:
+        rows.append(("Published in", where))
+    if d["doi"]:
+        rows.append(("DOI", f"<a href='https://doi.org/{h(d['doi'])}' rel='noreferrer'>{h(d['doi'])}</a>"))
+    if d["pmid"]:
+        rows.append(("PubMed", f"<a href='https://pubmed.ncbi.nlm.nih.gov/{h(d['pmid'])}/' rel='noreferrer'>"
+                               f"{h(d['pmid'])}</a>"))
+    if d["url"] and d["url"].startswith(("http://", "https://")):
+        rows.append(("URL", f"<a href='{h(d['url'])}' rel='noreferrer'>{h(d['url'])}</a>"))
+    return "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows)
+
+
+def meta_form(ctx: Ctx, d, key: str) -> str:
+    val = lambda f: h(d[f]) if d[f] is not None else ""  # noqa: E731
+    inner = "".join(
+        f"<label>{label}<input name={f} value='{val(f)}'" + (" required" if f == "title" else "")
+        + (" size=60" if f in ("title", "authors", "url") else "") + "></label>" for f, label in META_INPUTS)
+    inner += (select("csl_type", CSL_TYPES, d["csl_type"], "Type (CSL)", blank="—")
+              + f"<label>Citation key<input name=citekey value='{val('citekey')}' placeholder='{h(key)}'></label>"
+              f"<label>Notes<textarea name=notes rows=2>{val('notes')}</textarea></label>"
+              "<p class='small muted'>An empty field is cleared. Every change is written to the audit log as "
+              "[old, new]. To fetch metadata by DOI, PMID or title, use <code>syn lookup</code> "
+              "(it shows what it will send before sending anything).</p>")
+    return form(ctx, f"/docs/{d['id']}/meta", inner, button="Save metadata", back=f"/doc/{d['id']}")
+
+
 def document(conn, doc_id: int, ctx: Ctx) -> str | None:
     d = queries.document(conn, doc_id)
     if d is None:
@@ -99,11 +142,16 @@ def document(conn, doc_id: int, ctx: Ctx) -> str | None:
         f"{'' if c['status'] == 'active' else ' <span class=badge>' + h(c['status']) + '</span>'}</div>"
         for c in cl) or "<p class='muted'>No claims anchored to this page.</p>"
     add = claim_form(conn, ctx, doc_id, pno) if p and p["text"].strip() else ""
+    key = cite.citekeys(conn).get(doc_id, "")
+    mform = meta_form(ctx, d, key)
+    mform = f"<details><summary>Edit bibliographic metadata</summary>{mform}</details>" if mform else ""
     body = f"""<p class=small><a href="/library">← Library</a></p><h1>{h(d['title'])}</h1>
 <dl class=small><dt>Authors</dt><dd>{h(d['authors']) or '—'}</dd><dt>Year</dt><dd>{h(d['year']) or '—'}</dd>
 <dt>Kind</dt><dd>{h(d['kind'])}, {d['pages']} page(s)</dd><dt>File</dt><dd><code>{h(d['stored_path'] or '(note)')}</code></dd>
 <dt>SHA-256</dt><dd><code>{h(d['sha256'])}</code></dd><dt>Added</dt><dd>{h(d['added_at'])}</dd>
+{bib_details(d, key)}
 {'<dt>Notes</dt><dd>' + h(d['notes']) + '</dd>' if d['notes'] else ''}</dl>
+{mform}
 <h2>Page {pno} <span class="small muted">— extracted via {h(method)}</span></h2>
 <div class=pager>{pager}</div>
 <div class=cols><div class=pagetext>{text or '<span class=muted>(no text on this page)</span>'}</div>

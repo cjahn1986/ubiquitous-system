@@ -180,9 +180,7 @@ Served by `syn serve`, read-only in Phase 1. It is plain HTML, works offline, an
 ## 10. Later phases (not built in Phase 1)
 
 - **Phase 2 — Synopsis:** specified in section 11.
-- **Phase 3 — Pattern engine bridge:** export the entity–claim graph to the Ubiquitous System
-  (`scripts/patterns.py network`, `analogy.py`). Citation/provenance export (BibTeX, CSL-JSON),
-  and optional lookups of outside metadata (DOI/OpenAlex/PubMed) with the owner's OK.
+- **Phase 3 — Bridge and provenance:** specified in section 12.
 - **Phase 4 — Assisted extraction:** Claude proposes claims from a document. Each one is
   quote-checked and stays pending until the owner accepts it.
 
@@ -256,3 +254,100 @@ g. dashboard writes: a POST with the token adds an audited claim; a POST without
    with a foreign Host is refused (403); a fabricated quote gets 400 and nothing is written; a
    read-only server refuses POSTs;
 h. the question screen shows the grid, matrix, timeline and gaps.
+
+## 12. Phase 3 — Bridge and provenance (specification)
+
+*Drafted by Claude on 2026-12-09 when the owner started Phase 3.*
+
+### Bibliographic metadata (schema v3, migrated automatically)
+- New `documents` columns: `doi`, `pmid`, `url`, `container` (journal/book/site), `publisher`,
+  `volume`, `issue`, `page_range`, `csl_type` (a CSL type such as `article-journal`, `book`,
+  `chapter`, `manuscript`), `citekey` (unique when set).
+- `syn doc set DOC --field value…` edits title, authors, year and the fields above through the
+  gateway. The DOI, URL, year, CSL type and citekey are validated. The audit log records every
+  change as `[old, new]`, plus where it came from (`manual`, `crossref`, `openalex`, `pubmed`).
+- Authors are written `Family, Given; Family, Given`. A single word (e.g. `Dioscorides`) or a
+  `{Braced Name}` is kept whole as a literal name.
+
+### Citations
+- **Citation keys** are stable. An explicitly set `citekey` wins. Otherwise the key is first-author
+  family + year + first significant title word (e.g. `anon1612mandrake`), ASCII-only, with
+  a/b/c suffixes in document order when two documents would collide.
+- `syn cite [--question Q | --doc D…] [--format bibtex|csl-json] [--include-notes] [-o FILE]`.
+  With no selection it exports the whole library. Research notes are left out unless asked.
+  BibTeX escapes special characters and protects title capitalization. CSL-JSON works with
+  Zotero, Pandoc and citeproc.
+
+### Provenance report ("nutrition label")
+- `syn provenance Q [--format md|json] [-o FILE]` covers one question:
+  - an evidence profile (claims by kind × grade; supports and contradicts link counts);
+  - every included claim grouped by aspect, with its statement, verbatim quote, kind, grade,
+    Pandoc citation `[@key, p. N]`, who added it and when, and its links;
+  - the open gaps (from the gap finder);
+  - the sources used, with full references;
+  - the library documents **not** used (ground rule 8);
+  - the audit trail of the claims and inclusions involved.
+
+### Pattern-engine bridge (to the Ubiquitous System's `scripts/`)
+- `syn export graph [--question Q] [--of entities|claims|sources] [--format edgelist|json|graphml]`:
+  - `entities`: entities as nodes, linked when they appear in the same active claim
+    (weight = shared claims);
+  - `claims`: claims as nodes, `claim_links` as edges with their stance;
+  - `sources`: documents as nodes, linked when their claims are linked (weights per stance).
+  - `edgelist` is what `patterns.py network` reads: one `E12 E40 weight` line per edge, with
+    `# E12 = Mandrake (organism)` legend comments. `json` is networkx node-link data (key `links`;
+    networkx 3.4+ reads it with `edges="links"`); `graphml` is for Gephi and yEd.
+- `syn patterns network|powerlaw [--question Q] [--of …]` runs the repo's `scripts/patterns.py`
+  on the export (the degree sequence, for `powerlaw`) and adds a caution when the graph is too
+  small for the null comparison to mean much (fewer than 30 nodes).
+- `syn patterns analogy ENTITY [--question Q] [--prop TEXT]` builds an `analogy.py` input:
+  - the concept is the entity;
+  - the mechanism is its assertions' wording, or `--prop`;
+  - the candidates are other entities that **never** share a claim with it.
+
+  The literature signals `analogy.py` expects are replaced by labelled local proxies:
+  - `oa_score` = word overlap between the two entities' claim statements;
+  - `oa_level` = 3 when the entity types differ, else 1;
+  - `sources` = the number of documents about the candidate.
+
+  The output is a ranked list of hypotheses to test, never findings.
+- `syn export analogy ENTITY` writes that JSON without running it. Scripts are found in
+  `../scripts` or `$SYNOPTIC_SCRIPTS`. A missing script or package is reported with the
+  install command and is not an error in `syn check` (it is skipped).
+
+### Outside metadata lookups (only with the owner's OK)
+- `syn lookup DOC (--doi X | --pmid N | --title "…") [--source crossref|openalex] [--pick N] [--apply]`
+  - It first prints the host and the exact identifier or title that will be sent. Nothing from the
+    documents' text is ever sent.
+  - It shows the proposed metadata as a diff against what is stored.
+  - It writes only with `--apply`, through the gateway, with the source recorded in the audit log.
+  - DOI → Crossref (or OpenAlex). PMID → PubMed E-utilities. Title → OpenAlex search, which
+    lists candidates; `--pick N` chooses one.
+  - The generic User-Agent carries no personal details. `SYNOPTIC_CONTACT` may add a contact
+    address for Crossref's polite pool if the owner sets it.
+- Lookups never run on their own. Claude runs `syn lookup` only after the owner says yes. As a
+  backstop, the Claude Code hook answers "ask" for any `syn lookup` command, so the owner sees a
+  permission prompt every time.
+
+### Dashboard
+- Document page: a metadata form (all fields above) and the document's citation key.
+- Question page: export links for the provenance report (Markdown), BibTeX, CSL-JSON and the
+  entity graph (edgelist, JSON, GraphML). Library page: BibTeX and CSL-JSON for the whole library.
+- Lookups stay in the CLI (an explicit owner action), not the dashboard.
+
+### Phase 3 check (`syn check`, steps 5a–5i)
+a. a v2 database migrates to v3 with its data intact;
+b. `syn doc set` changes metadata through the gateway with a `[old, new]` audit; a bad DOI and a
+   duplicate citekey are rejected;
+c. BibTeX: unique, stable keys; special characters escaped; notes excluded unless asked;
+   every entry parses back;
+d. CSL-JSON: valid JSON with id, type, title, author, issued and DOI where known;
+e. the provenance report lists every included claim with `[@key, p. N]` and its quote, the
+   evidence profile, gaps, sources used, unused documents and the audit trail;
+f. graph exports: the edgelist is in `patterns.py` format with a legend; JSON and GraphML parse;
+   node and edge counts are right;
+g. `patterns.py network` and `analogy.py` run on the exports (SKIP if the script or its packages
+   are missing), with the small-graph caution;
+h. lookups against a local stand-in for Crossref and PubMed: a dry run writes nothing; `--apply`
+   writes with the source audited; the server receives only the identifier;
+i. the dashboard serves the export downloads and saves the metadata form through the gateway.

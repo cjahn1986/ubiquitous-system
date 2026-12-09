@@ -6,10 +6,14 @@ import json
 import sqlite3
 import sys
 import textwrap
+from pathlib import Path
 
-from . import __version__, db, gateway, library, queries, synopsis
-from .db import CLAIM_KINDS, ENTITY_TYPES, GRADES, STANCES, STATUSES
+from . import __version__, bridge, cite, db, gateway, library, lookup, provenance, queries, synopsis
+from .db import CLAIM_KINDS, CSL_TYPES, ENTITY_TYPES, GRADES, STANCES, STATUSES
 
+BIB_LABELS = (("doi", "doi"), ("pmid", "pmid"), ("csl_type", "type"), ("container", "in"),
+              ("volume", "vol."), ("issue", "no."), ("page_range", "pp."), ("publisher", "publisher"),
+              ("url", "url"))
 PASSIVE = {"supports": "supported by", "contradicts": "contradicted by",
            "qualifies": "qualified by", "duplicates": "duplicated by"}
 
@@ -100,13 +104,19 @@ def cmd_show(args):
     lines = [f"Document {d['id']}: {d['title']}",
              f"  authors: {d['authors'] or '—'}   year: {d['year'] or '—'}   kind: {d['kind']}",
              f"  sha256:  {d['sha256']}", f"  file:    {d['stored_path'] or '(note)'}   added {d['added_at']}"]
+    key = cite.citekeys(conn).get(d["id"])
+    lines.append(f"  cite as: @{key}" + ("" if d["citekey"] else "  (generated; set one with `syn doc set "
+                                                                f"{d['id']} --citekey KEY`)"))
+    bib = [f"{label}: {d[f]}" for f, label in BIB_LABELS if d[f]]
+    if bib:
+        lines.append("  " + " · ".join(bib))
     if d["notes"]:
         lines.append(f"  notes:   {d['notes']}")
     lines.append("  pages:")
     for p in pages:
         preview = " ".join(p["text"].split())[:70]
         lines.append(f"    {p['page_no']:>3} [{p['method']:<4}] {p['claim_count']} claim(s)  {preview}")
-    _out(args, {"document": dict(d), "pages": _rows(pages)}, "\n".join(lines))
+    _out(args, {"document": {**dict(d), "cite_key": key}, "pages": _rows(pages)}, "\n".join(lines))
 
 
 def cmd_search(args):
@@ -339,6 +349,130 @@ def cmd_question_gaps(args):
     _out(args, [g.__dict__ for g in gs], "\n".join(lines) if gs else "No gaps found.")
 
 
+# --------------------------------------------------- Phase 3: metadata, citations, bridge
+
+META_OPTS = (("title", "title"), ("authors", "authors"), ("year", "year"), ("doi", "doi"), ("pmid", "pmid"),
+             ("url", "url"), ("container", "container"), ("publisher", "publisher"), ("volume", "volume"),
+             ("issue", "issue"), ("pages", "page_range"), ("type", "csl_type"), ("citekey", "citekey"),
+             ("notes", "notes"))
+
+
+def _emit(args, text: str, what: str) -> None:
+    """Write an export to -o FILE, or print it."""
+    text = text if text.endswith("\n") else text + "\n"
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+        print(f"wrote {what} to {args.output}", file=sys.stderr)
+    else:
+        sys.stdout.write(text)
+
+
+def _show(v) -> str:
+    return "(empty)" if v in (None, "") else repr(v)
+
+
+def cmd_doc_set(args):
+    fields = {f: getattr(args, opt) for opt, f in META_OPTS if getattr(args, opt) is not None}
+    if not fields:
+        raise gateway.GatewayError("nothing to change: give at least one field option (see `syn doc set -h`)")
+    changes = gateway.set_document_meta(_conn(), args.doc, fields, source="manual", actor=args.actor)
+    lines = [f"~ document {args.doc}: {f} {_show(o)} → {_show(n)}" for f, (o, n) in changes.items()]
+    _out(args, {"document_id": args.doc, "changes": changes}, "\n".join(lines) or f"= document {args.doc}: no change")
+
+
+def cmd_cite(args):
+    conn = _conn(True)
+    if args.question is not None:
+        _question_or_fail(conn, args.question)
+    docs = cite.select_docs(conn, question=args.question, docs=args.doc,
+                            include_notes=args.include_notes or bool(args.doc))
+    missing = sorted(set(args.doc or []) - {d["id"] for d in docs})
+    if missing:
+        raise gateway.GatewayError(f"no document {', '.join(map(str, missing))}")
+    if not docs:
+        raise gateway.GatewayError("nothing to cite" + (" (the question has no included claims yet)"
+                                                        if args.question is not None else ""))
+    fmt = "csl-json" if args.json else args.format
+    text = cite.bibtex(conn, docs) if fmt == "bibtex" else cite.csl_json(conn, docs)
+    _emit(args, text, f"{len(docs)} reference(s) as {fmt}")
+
+
+def cmd_provenance(args):
+    conn = _conn(True)
+    rep = provenance.build(conn, args.q)
+    if rep is None:
+        raise gateway.GatewayError(f"no question {args.q}")
+    fmt = "json" if args.json else args.format
+    _emit(args, provenance.markdown(rep) if fmt == "md" else provenance.as_json(rep),
+          f"provenance report for question {args.q}")
+
+
+def cmd_export_graph(args):
+    g = bridge.build_graph(_conn(True), args.of, args.question)
+    _emit(args, bridge.render(g, "json" if args.json else args.format),
+          f"{args.of} graph ({len(g.nodes)} nodes, {len(g.edges)} edges)")
+
+
+def _spec(args) -> dict:
+    return bridge.analogy_spec(_conn(True), args.entity, question=args.question, prop=args.prop,
+                               include_neighbours=args.include_neighbours)
+
+
+def cmd_export_analogy(args):
+    spec = _spec(args)
+    _emit(args, json.dumps(spec, ensure_ascii=False, indent=2), f"analogy.py input for {spec['concept']!r}")
+
+
+def cmd_patterns_graph(args):
+    print(bridge.run_patterns(_conn(True), args.pcmd, of=args.of, question=args.question), end="")
+
+
+def cmd_patterns_analogy(args):
+    spec = _spec(args)
+    if not spec["candidates"]:
+        raise gateway.GatewayError(f"no candidates: every other entity in scope shares a claim with "
+                                   f"{spec['concept']!r} (try --include-neighbours)")
+    print(bridge.run_analogy(spec), end="")
+
+
+def cmd_lookup(args):
+    conn = _conn(readonly=not args.apply)
+    doc = queries.document(conn, args.doc)
+    if doc is None:
+        raise gateway.GatewayError(f"no document {args.doc}")
+    kind, value = (("doi", args.doi) if args.doi else ("pmid", args.pmid) if args.pmid else ("title", args.title))
+    plan = lookup.plan(kind, value, args.source)
+    print(plan.describe(), file=sys.stderr, flush=True)
+    cands = lookup.run(plan)
+    if kind == "title":
+        if args.pick is None:
+            lines = [f"{i:>2}. {c.summary()}" for i, c in enumerate(cands, 1)]
+            lines.append("Nothing written. Run again with --pick N to see the changes candidate N would make.")
+            _out(args, [{"pick": i, **c.fields} for i, c in enumerate(cands, 1)], "\n".join(lines))
+            return
+        if not 1 <= args.pick <= len(cands):
+            raise gateway.GatewayError(f"--pick must be between 1 and {len(cands)}")
+        chosen = cands[args.pick - 1]
+    else:
+        chosen = cands[0]
+    only = [f.strip() for f in args.only.split(",") if f.strip()] if args.only else None
+    changes = lookup.diff(doc, chosen.fields, only=only, fill_only=args.fill_only)
+    lines = [f"Proposed by {chosen.source} for document {doc['id']} ({doc['title']}):"]
+    lines += [f"  {f:<10} {_show(o)}  →  {_show(n)}" for f, (o, n) in changes.items()]
+    applied = {}
+    if not changes:
+        lines.append("  nothing to change: the stored metadata already matches")
+    elif args.apply:
+        applied = lookup.apply(conn, doc["id"], changes, chosen.source, actor=args.actor)
+        lines.append(f"Applied {len(applied)} change(s) through the gateway; the audit log records "
+                     f"source={chosen.source}.")
+    else:
+        lines.append("Dry run: nothing written. Add --apply to save these changes "
+                     "(--only FIELDS or --fill-only to save fewer).")
+    _out(args, {"source": chosen.source, "sent": {"kind": plan.kind, "value": plan.value, "hosts": plan.hosts()},
+                "proposed": changes, "applied": applied, "found": chosen.fields}, "\n".join(lines))
+
+
 def cmd_serve(args):
     from .web.server import serve
     _conn(True).close()
@@ -436,12 +570,65 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("q", type=int)
     add("questions", cmd_questions, "list questions")
 
+    dp = sub.add_parser("doc", help="edit a document's bibliographic metadata")
+    dsub = dp.add_subparsers(dest="doc_cmd", required=True, metavar="ACTION")
+    sp = add("set", cmd_doc_set, "set a document's title, authors, year, DOI, citekey… (an empty value clears)", dsub)
+    sp.add_argument("doc", type=int)
+    meta_help = {"authors": "'Family, Given; Family, Given' (one word or {Braced Name} stays whole)",
+                 "pages": "page range in the container, e.g. 112-130", "type": "CSL type: " + ", ".join(CSL_TYPES),
+                 "citekey": "citation key (unique; letters, digits, _ : . -)", "doi": "10.NNNN/… or a doi.org URL"}
+    for opt, _f in META_OPTS:
+        sp.add_argument(f"--{opt}", metavar="TEXT", help=meta_help.get(opt))
+    sp = add("cite", cmd_cite, "export citations (BibTeX or CSL-JSON) for the library, a question or documents")
+    sp.add_argument("--question", type=int); sp.add_argument("--doc", type=int, action="append")
+    sp.add_argument("--format", choices=("bibtex", "csl-json"), default="bibtex")
+    sp.add_argument("--include-notes", action="store_true", help="also cite research notes")
+    sp.add_argument("-o", "--output", metavar="FILE")
+    sp = add("provenance", cmd_provenance, "provenance report (evidence profile, claims, gaps, sources, audit)")
+    sp.add_argument("q", type=int); sp.add_argument("--format", choices=("md", "json"), default="md")
+    sp.add_argument("-o", "--output", metavar="FILE")
+
+    ep = sub.add_parser("export", help="export the library's structure for the pattern engine")
+    xsub = ep.add_subparsers(dest="export_cmd", required=True, metavar="WHAT")
+    sp = add("graph", cmd_export_graph, "entity, claim or source graph (edgelist for patterns.py, JSON, GraphML)", xsub)
+    sp.add_argument("--question", type=int); sp.add_argument("--of", choices=bridge.GRAPH_KINDS, default="entities")
+    sp.add_argument("--format", choices=bridge.FORMATS, default="edgelist")
+    sp.add_argument("-o", "--output", metavar="FILE")
+    sp = add("analogy", cmd_export_analogy, "analogy.py input for an entity (labelled local proxies)", xsub)
+
+    def analogy_args(sp):
+        sp.add_argument("entity", help="entity name, alias or id")
+        sp.add_argument("--question", type=int); sp.add_argument("--prop", help="mechanism text (default: its assertions)")
+        sp.add_argument("--include-neighbours", action="store_true",
+                        help="also score entities that already share a claim with it")
+    analogy_args(sp); sp.add_argument("-o", "--output", metavar="FILE")
+
+    pp = sub.add_parser("patterns", help="run the repo's scripts/patterns.py or analogy.py on the library")
+    psub = pp.add_subparsers(dest="pcmd", required=True, metavar="TEST")
+    for name, what in (("network", "hub test of the graph against a random-graph null"),
+                       ("powerlaw", "power-law test of the graph's degree sequence")):
+        sp = add(name, cmd_patterns_graph, what, psub)
+        sp.add_argument("--question", type=int); sp.add_argument("--of", choices=bridge.GRAPH_KINDS, default="entities")
+    sp = add("analogy", cmd_patterns_analogy, "rank cross-domain analogy candidates for an entity (hypotheses)", psub)
+    analogy_args(sp)
+
+    sp = add("lookup", cmd_lookup, "fetch metadata for a document from Crossref, OpenAlex or PubMed "
+                                   "(sends only the identifier; writes only with --apply)")
+    sp.add_argument("doc", type=int)
+    g = sp.add_mutually_exclusive_group(required=True)
+    g.add_argument("--doi"); g.add_argument("--pmid"); g.add_argument("--title", help="search OpenAlex by title")
+    sp.add_argument("--source", choices=lookup.SOURCES, help="force a service (default: by identifier)")
+    sp.add_argument("--pick", type=int, metavar="N", help="choose candidate N of a title search")
+    sp.add_argument("--only", metavar="FIELDS", help="comma-separated fields to take, e.g. doi,year")
+    sp.add_argument("--fill-only", action="store_true", help="only fill fields that are empty now")
+    sp.add_argument("--apply", action="store_true", help="write the changes (otherwise a dry run)")
+
     sp = add("log", cmd_log, "show the audit log"); sp.add_argument("--limit", type=int, default=30)
     sp = add("serve", cmd_serve, "start the dashboard (local only)")
     sp.add_argument("--host", default="127.0.0.1"); sp.add_argument("--port", type=int, default=8765)
     sp.add_argument("--open", action="store_true", help="open it in your browser")
     sp.add_argument("--read-only", action="store_true", help="hide the forms and refuse all writes")
-    sp = add("check", cmd_check, "run the Phase 1 + Phase 2 checks (BRIEF.md sections 9 and 11)")
+    sp = add("check", cmd_check, "run the acceptance checks for Phases 1-3 (BRIEF.md sections 9, 11 and 12)")
     sp.add_argument("--skip-tests", action="store_true", help="skip the pytest suite")
     sp.add_argument("-v", "--verbose", action="store_true")
     return p
@@ -457,7 +644,16 @@ def main(argv: list[str] | None = None) -> int:
     except sqlite3.DatabaseError as e:
         print(f"syn: database refused: {e}", file=sys.stderr)
         return 2
-    except FileNotFoundError as e:
+    except lookup.LookupFailed as e:
+        print(f"syn: lookup failed: {e}", file=sys.stderr)
+        return 2
+    except bridge.BridgeUnavailable as e:
+        print(f"syn: pattern engine unavailable: {e}", file=sys.stderr)
+        return 2
+    except bridge.BridgeError as e:
+        print(f"syn: pattern engine error: {e}", file=sys.stderr)
+        return 2
+    except (FileNotFoundError, IsADirectoryError, PermissionError) as e:
         print(f"syn: {e}", file=sys.stderr)
         return 2
     return 0

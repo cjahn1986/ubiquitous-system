@@ -91,3 +91,26 @@ def test_settings_register_the_hook():
         entry = cfg["hooks"]["PreToolUse"][0]
         assert "Bash" in entry["matcher"] and "Write" in entry["matcher"]
         assert expected in entry["hooks"][0]["command"]
+
+
+@pytest.mark.parametrize("command", [
+    "syn lookup 3 --doi 10.7717/peerj.4375",
+    ".venv/bin/syn lookup 3 --pmid 29456894 --apply",
+    "cd synoptic && syn lookup 2 --title 'The state of OA'",
+    "python -m synoptic lookup 2 --doi 10.1000/x",
+    "python3 -m synoptic.cli lookup 2 --doi 10.1000/x",
+])
+def test_lookup_asks_the_owner(command):
+    proc = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(
+        {"tool_name": "Bash", "tool_input": {"command": command}}), capture_output=True, text=True)
+    assert proc.returncode == 0
+    out = json.loads(proc.stdout)["hookSpecificOutput"]
+    assert out["permissionDecision"] == "ask" and "owner approves" in out["permissionDecisionReason"]
+
+
+@pytest.mark.parametrize("command", ["syn claims --json", "syn cite --question 1", "syn show 2",
+                                     "syn provenance 1 -o lookup-notes.md"])
+def test_other_syn_commands_are_not_asked(command):
+    proc = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(
+        {"tool_name": "Bash", "tool_input": {"command": command}}), capture_output=True, text=True)
+    assert proc.returncode == 0 and proc.stdout.strip() == ""

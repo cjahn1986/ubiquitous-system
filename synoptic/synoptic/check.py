@@ -1,9 +1,10 @@
-"""The Phase 1 and Phase 2 checks (BRIEF.md sections 9 and 11). Run with `syn check`.
+"""The acceptance checks for Phases 1-3 (BRIEF.md sections 9, 11 and 12). Run with `syn check`.
 
 Everything runs in a throwaway SYNOPTIC_HOME, so your real library is never touched.
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import platform
@@ -14,10 +15,11 @@ import tempfile
 import threading
 import traceback
 import urllib.request
-from contextlib import contextmanager
+import xml.etree.ElementTree as ET
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from . import db, fixtures, gateway, library, ocr, queries, synopsis
+from . import bridge, cite, db, fixtures, gateway, library, ocr, provenance, queries, synopsis
 
 PROJECT = Path(__file__).resolve().parents[1]
 HOOK = PROJECT / "hooks" / "guard_db_write.py"
@@ -26,6 +28,10 @@ TESTS = PROJECT / "tests"
 
 class Fail(AssertionError):
     pass
+
+
+class Skip(Exception):
+    """A step that cannot run here (e.g. an optional package is missing). Not a failure."""
 
 
 def expect(cond, msg: str):
@@ -47,6 +53,39 @@ def temp_home():
                 os.environ["SYNOPTIC_HOME"] = old
 
 
+@contextmanager
+def env_vars(**values):
+    """Set (or, with None, remove) environment variables for the duration of a block."""
+    old = {k: os.environ.get(k) for k in values}
+    try:
+        for k, v in values.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        yield
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
+def run_cli(argv: list[str]) -> tuple[int, str, str]:
+    """Run a `syn` command in-process and capture what it prints."""
+    from . import cli
+    out, err = io.StringIO(), io.StringIO()
+    with redirect_stdout(out), redirect_stderr(err):
+        code = cli.main(argv)
+    return code, out.getvalue(), err.getvalue()
+
+
+def get(url: str) -> tuple[int, dict, str]:
+    with urllib.request.urlopen(url, timeout=10) as resp:
+        return resp.status, dict(resp.headers), resp.read().decode("utf-8")
+
+
 def run_hook(payload: dict, env_home: Path) -> int:
     env = dict(os.environ, SYNOPTIC_HOME=str(env_home))
     proc = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload), text=True,
@@ -61,6 +100,8 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
         try:
             detail = fn() or ""
             results.append((name, "PASS", detail))
+        except Skip as e:
+            results.append((name, "SKIP", str(e)))
         except Exception as e:  # noqa: BLE001 - report every failure, keep going
             detail = str(e) if isinstance(e, (Fail, gateway.GatewayError)) else f"{type(e).__name__}: {e}"
             if verbose:
@@ -282,7 +323,7 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
             finally:
                 c.close()
             return f"v1 → v{db.SCHEMA_VERSION}, documents, pages and claims intact"
-        step("4a Schema migration v1 → v2", a_migrate)
+        step("4a Schema migration from v1", a_migrate)
 
         conn = db.connect()
         st: dict = {}
@@ -400,12 +441,233 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
         step("4h Question screen", h_question_screen)
         conn.close()
 
-    # 4. Report
+    # 5. Phase 3 — Bridge and provenance (BRIEF.md section 12), in a fresh temporary SYNOPTIC_HOME
+    with temp_home() as home:
+        src = home / "_fixtures"
+        src.mkdir()
+        db.init_db()
+        p3: dict = {}
+
+        def a_migrate_v3():
+            c = db.connect()
+            p3.update(fixtures.build_study(c, src, actor="check"))
+            tables = ("documents", "pages", "claims", "claim_links", "questions", "question_claims")
+            before = {t: c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables}
+            if sqlite3.sqlite_version_info < (3, 35, 0):
+                c.close()
+                raise Skip(f"SQLite {sqlite3.sqlite_version} cannot drop columns, so no v2 database can be built here")
+            fixtures.make_v2_database(c)
+            c.close()
+            old = db.ensure_schema()
+            c = db.connect()
+            try:
+                expect(old == 2 and db.schema_version(c) == 3, f"migration from {old} failed")
+                cols = {r[1] for r in c.execute("PRAGMA table_info(documents)")}
+                expect(set(db.DOC_META_COLUMNS) <= cols, f"missing columns {set(db.DOC_META_COLUMNS) - cols}")
+                after = {t: c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables}
+                expect(after == before, f"row counts changed: {before} → {after}")
+            finally:
+                c.close()
+            return "v2 → v3: 10 metadata columns added; documents, pages, claims, links, questions intact"
+        step("5a Schema migration v2 → v3", a_migrate_v3)
+
+        db.ensure_schema()
+        conn = db.connect()
+        if not p3:  # 5a failed before building the study
+            p3.update(fixtures.build_study(conn, src, actor="check"))
+        d, q = p3["docs"], p3["question"]
+
+        def b_doc_set():
+            code, out, err = run_cli(["doc", "set", str(d["ledger"]), "--authors", "Anon", "--doi",
+                                      "https://doi.org/10.5555/Ledger", "--type", "manuscript", "--actor", "check"])
+            expect(code == 0, f"syn doc set failed: {err.strip()}")
+            row = conn.execute("SELECT actor, action, payload FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+            payload = json.loads(row["payload"])
+            expect(row["action"] == "document.meta" and payload["source"] == "manual", f"audit row {tuple(row)}")
+            expect(payload["changes"]["doi"] == [None, "10.5555/ledger"], f"audit changes {payload['changes']}")
+            code, _, err = run_cli(["doc", "set", str(d["ledger"]), "--doi", "not-a-doi"])
+            expect(code == 2 and "not a DOI" in err, "a bad DOI was not rejected")
+            expect(run_cli(["doc", "set", str(d["pharmacology"]), "--citekey", "pharm1850"])[0] == 0, "citekey not set")
+            code, _, err = run_cli(["doc", "set", str(d["herbal"]), "--citekey", "pharm1850"])
+            expect(code == 2 and "already used" in err, "a duplicate citekey was not rejected")
+            doi = conn.execute("SELECT doi FROM documents WHERE id = ?", (d["ledger"],)).fetchone()[0]
+            expect(doi == "10.5555/ledger", f"a rejected change was written (doi = {doi})")
+            return "authors/DOI/type saved with [old, new] + source=manual; bad DOI and duplicate citekey rejected"
+        step("5b Metadata via syn doc set", b_doc_set)
+
+        def c_bibtex():
+            gateway.set_document_meta(conn, d["herbal"], {"title": "Herbal Notes & Remedies: 100% {raw}_draft",
+                                                          "authors": "Culpeper, Nicholas"}, actor="check")
+            for season in ("Spring", "Autumn"):  # same author, year and first title word → suffixed keys
+                f = src / f"{season.lower()}.txt"
+                f.write_text(f"Mandrake in {season}, a short almanac entry about mandrake roots.\n", encoding="utf-8")
+                library.ingest(conn, f, title=f"Mandrake in {season}", authors="Anon", year=1700, actor="check")
+            keys = cite.citekeys(conn)
+            text = cite.bibtex(conn, cite.select_docs(conn))
+            parsed = cite.parse_bibtex_keys(text)  # raises on unbalanced braces or duplicate keys
+            got = {k for _t, k in parsed}
+            expect(r"Herbal Notes \& Remedies: 100\% \{raw\}\_draft" in text, "special characters not escaped")
+            expect({"anon1700mandrakea", "anon1700mandrakeb"} <= got, f"colliding keys not suffixed: {sorted(got)}")
+            expect(keys[d["note"]] not in got, "a research note was exported without --include-notes")
+            with_notes = {k for _t, k in cite.parse_bibtex_keys(cite.bibtex(conn, cite.select_docs(conn, include_notes=True)))}
+            expect(keys[d["note"]] in with_notes, "--include-notes did not add the note")
+            expect(cite.citekeys(conn) == keys and cite.bibtex(conn, cite.select_docs(conn)) == text, "keys not stable")
+            return f"{len(parsed)} entries parse back; keys unique, stable, a/b-suffixed; escaping ok; note only on request"
+        step("5c BibTeX export", c_bibtex)
+
+        def d_csl():
+            items = json.loads(cite.csl_json(conn, cite.select_docs(conn)))
+            keys = cite.citekeys(conn)
+            for it in items:
+                expect({"id", "type", "title"} <= set(it), f"item lacks id/type/title: {it}")
+                expect(it["type"] in db.CSL_TYPES, f"invalid CSL type {it['type']}")
+            led = next(i for i in items if i["id"] == keys[d["ledger"]])
+            expect(led["author"] == [{"literal": "Anon"}] and led["issued"] == {"date-parts": [[1612]]}
+                   and led["DOI"] == "10.5555/ledger" and led["type"] == "manuscript", f"ledger item {led}")
+            herb = next(i for i in items if i["id"] == keys[d["herbal"]])
+            expect(herb["author"] == [{"family": "Culpeper", "given": "Nicholas"}] and "issued" not in herb,
+                   f"herbal item {herb}")
+            return f"{len(items)} items; id = citekey; author, issued and DOI present where known"
+        step("5d CSL-JSON export", d_csl)
+
+        def e_provenance():
+            rep = provenance.build(conn, q)
+            md = provenance.markdown(rep)
+            keys = cite.citekeys(conn)
+            members = synopsis.members(conn, q)
+            for m in members:
+                expect(f"[@{keys[m['document_id']]}, p. {m['page_no']}]" in md, f"claim {m['id']} has no citation")
+                expect(" ".join(m["quote"].split()) in md, f"claim {m['id']} has no quote")
+            for heading in ("## Evidence profile", "## Claims", "## Open gaps", "## Sources used",
+                            "## Library documents not used", "## Audit trail"):
+                expect(heading in md, f"report lacks {heading!r}")
+            unused = {x["document_id"]: x for x in rep["not_used"]}
+            expect(d["herbal"] in unused and unused[d["herbal"]]["matches_search_terms"], "unused herbal not flagged")
+            actions = {a["action"] for a in rep["audit_trail"]}
+            expect({"claim.add", "question.add", "question.included"} <= actions, f"audit trail {actions}")
+            expect(json.loads(provenance.as_json(rep))["question"]["id"] == q, "JSON report broken")
+            return (f"{len(members)} claims with [@key, p. N] + quote; profile; {len(rep['gaps'])} gaps; "
+                    f"{len(rep['sources_used'])} sources used, {len(rep['not_used'])} not used; "
+                    f"{len(rep['audit_trail'])} audit rows")
+        step("5e Provenance report", e_provenance)
+
+        def f_graphs():
+            fixtures.add_entity_web(conn, src, actor="check")
+            g = bridge.build_graph(conn, "entities")
+            exp = fixtures.WEB_EXPECTED
+            expect((len(g.nodes), len(g.edges)) == (exp["nodes"], exp["edges"]),
+                   f"entity graph {len(g.nodes)} nodes / {len(g.edges)} edges, expected {exp['nodes']}/{exp['edges']}")
+            text = bridge.render(g, "edgelist")
+            legend = {ln.split(" = ")[0][2:] for ln in text.splitlines() if ln.startswith("# E")}
+            edges = [ln.split() for ln in text.splitlines() if ln and not ln.startswith("#")]
+            expect(legend == set(g.nodes), "edgelist legend does not name every node")
+            expect(len(edges) == exp["edges"] and all(len(e) == 3 and e[2].isdigit() and {e[0], e[1]} <= legend
+                                                      for e in edges), "edgelist lines are not 'u v weight'")
+            data = json.loads(bridge.render(g, "json"))
+            expect(len(data["nodes"]) == exp["nodes"] and len(data["links"]) == exp["edges"], "JSON counts wrong")
+            root = ET.fromstring(bridge.render(g, "graphml"))
+            ns = {"g": "http://graphml.graphdrawing.org/xmlns"}
+            expect(len(root.findall(".//g:node", ns)) == exp["nodes"] and len(root.findall(".//g:edge", ns))
+                   == exp["edges"], "GraphML counts wrong")
+            sg = bridge.build_graph(conn, "sources", q)
+            expect(len(sg.nodes) == 3 and [a["weight"] for a in sg.edges.values()] == [2], "question source graph wrong")
+            return (f"entities {exp['nodes']} nodes / {exp['edges']} edges (1 isolated); edgelist with legend; "
+                    "JSON + GraphML parse; question's source graph 3 nodes / 1 edge")
+        step("5f Graph exports", f_graphs)
+
+        def g_patterns():
+            try:
+                net = bridge.run_patterns(conn, "network")
+                ana = bridge.run_analogy(bridge.analogy_spec(conn, "Mandrake"))
+            except bridge.BridgeUnavailable as e:
+                raise Skip(f"{e} (bridge to scripts/ not tested)") from None
+            expect("CAUTION: only 8 nodes" in net and "VERDICT" in net, "network run lacks the caution or verdict")
+            ranked = [n for n in fixtures.WEB_EXPECTED["analogy_candidates"] if n in ana]
+            expect(len(ranked) == 4 and "NOT true" in ana and "Proxies:" in ana, "analogy output incomplete")
+            verdict = next(ln for ln in net.splitlines() if ln.startswith("VERDICT"))
+            return f"patterns.py network ran with the small-graph caution ({verdict[9:60]}…); analogy.py ranked 4 non-neighbours"
+        step("5g Pattern engine (scripts/)", g_patterns)
+
+        def h_lookup():
+            pha = d["pharmacology"]
+            with fixtures.FakeBiblio() as fb, env_vars(**fb.env(), SYNOPTIC_CONTACT=None):
+                n = conn.execute("SELECT count(*) FROM audit_log").fetchone()[0]
+                code, out, err = run_cli(["lookup", str(pha), "--doi", fixtures.FAKE_DOI])
+                expect(code == 0 and "Will send the DOI" in err and "Dry run" in out, f"dry run failed: {err.strip()}")
+                expect(conn.execute("SELECT count(*) FROM audit_log").fetchone()[0] == n, "the dry run wrote to the log")
+                expect(conn.execute("SELECT doi FROM documents WHERE id = ?", (pha,)).fetchone()[0] is None,
+                       "the dry run wrote metadata")
+                code, out, err = run_cli(["lookup", str(pha), "--pmid", fixtures.FAKE_PMID, "--only", "doi,pmid",
+                                          "--apply", "--actor", "check"])
+                expect(code == 0 and "Applied 2 change(s)" in out, f"--apply failed: {err.strip() or out}")
+                row = conn.execute("SELECT payload FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+                expect(json.loads(row[0])["source"] == "pubmed", "the audit log does not record source=pubmed")
+                paths = [r["path"] for r in fb.requests]
+                expect(paths == [f"/crossref/works/{fixtures.FAKE_DOI}", "/pubmed/esummary.fcgi"], f"requests {paths}")
+                expect(fb.requests[1]["query"]["id"] == [fixtures.FAKE_PMID], "PubMed got more than the PMID")
+                sent = fb.everything_sent()
+                for secret in ("Mandrake root contains", "Pharmacology", str(home)):
+                    expect(secret not in sent, f"the stand-in received library content: {secret!r}")
+                expect(all(r["body_length"] == 0 for r in fb.requests), "a request carried a body")
+                expect("@" not in fb.requests[0]["headers"].get("User-Agent", ""), "User-Agent carries a contact")
+            return "dry run wrote nothing; --apply audited source=pubmed; the stand-in saw only the DOI and PMID"
+        step("5h Metadata lookups (local stand-in)", h_lookup)
+
+        def i_dashboard():
+            import http.client
+            import urllib.parse
+
+            from .web.server import make_server
+            srv = make_server("127.0.0.1", 0, db.db_path(), actor="check-dashboard")
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            try:
+                files = {f"/question/{q}/export/provenance.md": "## Evidence profile",
+                         f"/question/{q}/export/references.bib": "@",
+                         f"/question/{q}/export/references.csl.json": '"id"',
+                         f"/question/{q}/export/graph-entities.edgelist": "# Legend:",
+                         f"/question/{q}/export/graph-sources.graphml": "<graphml",
+                         "/library/export/references.bib": "anon1700mandrakea"}
+                for path, needle in files.items():
+                    status, headers, body = get(base + path)
+                    expect(status == 200 and headers.get("Content-Disposition", "").startswith("attachment"),
+                           f"{path}: {status}, {headers.get('Content-Disposition')}")
+                    expect(needle in body, f"{path} lacks {needle!r}")
+                _, _, page = get(f"{base}/doc/{d['herbal']}")
+                expect(f'action="/docs/{d["herbal"]}/meta"' in page, "document page has no metadata form")
+
+                def post(fields):
+                    c = http.client.HTTPConnection("127.0.0.1", srv.server_address[1], timeout=10)
+                    c.request("POST", f"/docs/{d['herbal']}/meta", urllib.parse.urlencode(fields),
+                              {"Content-Type": "application/x-www-form-urlencoded"})
+                    r = c.getresponse()
+                    r.read()
+                    c.close()
+                    return r.status
+
+                form = {"title": "Herbal Notes", "year": "1652", "csl_type": "book", "back": f"/doc/{d['herbal']}"}
+                expect(post(form) == 403, "metadata POST without the token was not refused")
+                expect(post({**form, "csrf": srv.token}) == 303, "metadata form was not accepted")
+                row = conn.execute("SELECT title, year, csl_type FROM documents WHERE id = ?", (d["herbal"],)).fetchone()
+                expect(tuple(row) == ("Herbal Notes", 1652, "book"), f"saved {tuple(row)}")
+                last = conn.execute("SELECT actor, action FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+                expect(tuple(last) == ("check-dashboard", "document.meta"), f"not audited: {tuple(last)}")
+            finally:
+                srv.shutdown()
+                srv.server_close()
+            return f"{len(files)} downloads served as attachments; metadata form saved via the gateway; no token → 403"
+        step("5i Dashboard exports & metadata form", i_dashboard)
+        conn.close()
+
+    # Report
     width = max(len(r[0]) for r in results)
-    print("\nSynoptic — Phase 1 + Phase 2 check\n" + "=" * 34)
+    title = "Synoptic — acceptance check, Phases 1-3"
+    print(f"\n{title}\n" + "=" * len(title))
     for name, status, detail in results:
         print(f"{status:<4}  {name:<{width}}  {detail}")
     failed = [r for r in results if r[1] == "FAIL"]
-    print("-" * 34)
-    print("RESULT: " + ("PASS" if not failed else f"FAIL ({len(failed)} step(s))"))
+    skipped = [r for r in results if r[1] == "SKIP"]
+    print("-" * len(title))
+    print("RESULT: " + ("PASS" if not failed else f"FAIL ({len(failed)} step(s))")
+          + (f" — {len(skipped)} step(s) skipped" if skipped else ""))
     return not failed

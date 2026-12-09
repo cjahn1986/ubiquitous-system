@@ -108,3 +108,101 @@ def test_question_commands(home, src, capsys):
     assert {g["kind"] for g in json.loads(out)} >= {"empty", "single_source", "unused_source", "contradiction"}
     code, _, err = syn(capsys, "question", "show", "99")
     assert code == 2 and "no question 99" in err
+
+
+# ------------------------------------------------------------------ Phase 3
+
+def test_doc_set_cite_and_show(home, src, capsys, tmp_path):
+    from synoptic import cite, db
+    st = fixtures.build_study(db.connect(), src, actor="tester")
+    led = str(st["docs"]["ledger"])
+    code, out, _ = syn(capsys, "doc", "set", led, "--authors", "Anon", "--doi", "https://doi.org/10.1000/A",
+                       "--type", "manuscript", "--pages", "1-2", "--citekey", "ledger1612")
+    assert code == 0 and "doi (empty) → '10.1000/a'" in out and "citekey (empty) → 'ledger1612'" in out
+    code, _, err = syn(capsys, "doc", "set", led, "--doi", "bad")
+    assert code == 2 and "not a DOI" in err
+    code, _, err = syn(capsys, "doc", "set", str(st["docs"]["herbal"]), "--citekey", "ledger1612")
+    assert code == 2 and "already used" in err
+    code, _, err = syn(capsys, "doc", "set", led)
+    assert code == 2 and "nothing to change" in err
+    code, out, _ = syn(capsys, "show", led)
+    assert "cite as: @ledger1612" in out and "doi: 10.1000/a" in out and "pp.: 1-2" in out
+    code, out, _ = syn(capsys, "cite")
+    assert code == 0 and "@unpublished{ledger1612," in out and len(cite.parse_bibtex_keys(out)) == 3
+    code, out, _ = syn(capsys, "cite", "--question", str(st["question"]), "--format", "csl-json")
+    assert {i["id"] for i in json.loads(out)} == {"ledger1612", "modern1850"}
+    target = tmp_path / "refs.bib"
+    code, out, err = syn(capsys, "cite", "--doc", str(st["docs"]["note"]), "-o", str(target))
+    assert code == 0 and out == "" and "wrote 1 reference" in err and "research note" in target.read_text()
+    code, _, err = syn(capsys, "cite", "--doc", "99")
+    assert code == 2 and "no document 99" in err
+
+
+def test_provenance_and_exports(home, src, capsys, tmp_path):
+    from synoptic import db
+    conn = db.connect()
+    st = fixtures.build_study(conn, src, actor="tester")
+    fixtures.add_entity_web(conn, src, actor="tester")
+    q = str(st["question"])
+    code, out, _ = syn(capsys, "provenance", q)
+    assert code == 0 and out.startswith("# Provenance:") and "[@mandrake1612, p. 1]" in out
+    code, out, _ = syn(capsys, "provenance", q, "--json")
+    assert json.loads(out)["question"]["id"] == st["question"]
+    code, _, err = syn(capsys, "provenance", "99")
+    assert code == 2 and "no question" in err
+    code, out, _ = syn(capsys, "export", "graph")
+    assert "# E1 = Mandrake (organism)" in out and "9 nodes, 8 edges" in out
+    code, out, _ = syn(capsys, "export", "graph", "--question", q, "--of", "sources", "--format", "graphml")
+    assert out.startswith("<?xml") and out.count("<node ") == 3
+    f = tmp_path / "spec.json"
+    code, _, err = syn(capsys, "export", "analogy", "Mandrake", "-o", str(f))
+    assert code == 0 and json.loads(f.read_text())["concept"] == "Mandrake"
+    code, _, err = syn(capsys, "export", "analogy", "Unicorn")
+    assert code == 2 and "no entity" in err
+
+
+def test_patterns_commands(home, src, capsys, monkeypatch, tmp_path):
+    from synoptic import db
+    conn = db.connect()
+    fixtures.build_study(conn, src, actor="tester")
+    fixtures.add_entity_web(conn, src, actor="tester")
+    code, out, err = syn(capsys, "patterns", "network")
+    if code == 2 and "unavailable" in err:
+        pytest.skip(err)
+    assert code == 0 and "CAUTION" in out and "VERDICT" in out
+    code, out, _ = syn(capsys, "patterns", "analogy", "Mandrake")
+    assert code == 0 and "Theodoric" in out and "hypothesis" in out
+    monkeypatch.setenv("SYNOPTIC_SCRIPTS", str(tmp_path / "missing"))
+    code, _, err = syn(capsys, "patterns", "powerlaw")
+    assert code == 2 and "pattern engine unavailable" in err
+
+
+def test_lookup_command(home, src, capsys, monkeypatch):
+    from synoptic import db
+    st = fixtures.build_study(db.connect(), src, actor="tester")
+    doc = str(st["docs"]["pharmacology"])
+    with fixtures.FakeBiblio() as fb:
+        for k, v in fb.env().items():
+            monkeypatch.setenv(k, v)
+        code, out, err = syn(capsys, "lookup", doc, "--doi", fixtures.FAKE_DOI)
+        assert code == 0 and "Will send the DOI" in err and "Dry run: nothing written" in out
+        assert db.connect().execute("SELECT doi FROM documents WHERE id = ?", (doc,)).fetchone()[0] is None
+        code, out, err = syn(capsys, "lookup", doc, "--title", "Mandrake alkaloids")
+        assert code == 0 and " 2. " in out and "--pick N" in out
+        code, out, _ = syn(capsys, "lookup", doc, "--title", "Mandrake alkaloids", "--pick", "1",
+                           "--only", "doi,year", "--apply", "--actor", "owner")
+        assert code == 0 and "Applied 2 change(s)" in out and "source=openalex" in out
+        c = db.connect()
+        assert tuple(c.execute("SELECT doi, year FROM documents WHERE id = ?", (doc,)).fetchone()) == \
+            (fixtures.FAKE_DOI, 1999)
+        row = c.execute("SELECT actor, payload FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+        assert row["actor"] == "owner" and json.loads(row["payload"])["source"] == "openalex"
+        code, out, _ = syn(capsys, "lookup", doc, "--pmid", fixtures.FAKE_PMID, "--json")
+        assert json.loads(out)["sent"] == {"kind": "pmid", "value": fixtures.FAKE_PMID,
+                                           "hosts": [fb.base.split("//")[1]]}
+        code, _, err = syn(capsys, "lookup", doc, "--title", "Mandrake alkaloids", "--pick", "7")
+        assert code == 2 and "between 1 and 2" in err
+        code, _, err = syn(capsys, "lookup", doc, "--doi", "10.5555/none")
+        assert code == 2 and "lookup failed" in err
+        code, _, err = syn(capsys, "lookup", "99", "--doi", fixtures.FAKE_DOI)
+        assert code == 2 and "no document 99" in err

@@ -1,6 +1,7 @@
 """The Synoptic dashboard: a local web server (standard library only).
 
 Screens: Library (+ page viewer), Claims, Entities, Questions (+ synopsis), Audit log.
+Downloads (Phase 3): references (BibTeX, CSL-JSON), provenance reports and graph exports.
 Reads use a read-only database connection. Writes (Phase 2) are POSTs that go through the
 gateway, exactly like `syn` commands, and are refused unless:
   * the Host header is local (blocks DNS-rebinding attacks from web pages), and
@@ -19,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, parse_qsl, quote, urlencode, urlparse
 
 from .. import __version__, db, gateway, library
+from . import exports
 from . import questions as qscreens
 from . import screens
 from .render import APP_JS, Ctx, h, highlight, page_html  # noqa: F401  (highlight re-exported)
@@ -145,6 +147,15 @@ def act_question_include_from_claim(conn, f, actor, _m):
     return _include(conn, _required_int(f, "question"), f, actor)
 
 
+def act_document_meta(conn, f, actor, m):
+    doc_id = int(m.group(1))
+    fields = {k: f[k] for k in gateway.META_FIELDS if isinstance(f.get(k), str)}
+    changes = gateway.set_document_meta(conn, doc_id, fields, source="manual", actor=actor)
+    if not changes:
+        return f"Document #{doc_id}: nothing changed."
+    return f"Document #{doc_id}: saved {', '.join(changes)}."
+
+
 def act_question_exclude(conn, f, actor, m):
     qid, cid = int(m.group(1)), _required_int(f, "claim")
     gateway.exclude_claim(conn, qid, cid, f.get("reason", ""), actor=actor)
@@ -159,6 +170,7 @@ POST_ROUTES = [
     (r"/entities/new", act_entity_new),
     (r"/entities/(\d+)/alias", act_entity_alias),
     (r"/notes/new", act_note_new),
+    (r"/docs/(\d+)/meta", act_document_meta),
     (r"/questions/new", act_question_new),
     (r"/questions/include", act_question_include_from_claim),
     (r"/questions/(\d+)/aspect", act_question_aspect),
@@ -240,6 +252,11 @@ class Handler(BaseHTTPRequestHandler):
         except FileNotFoundError as e:
             return self._send(500, page_html("No database", "", f"<h1>No database</h1><p>{h(e)}</p>"))
         try:
+            download = self.download(conn, path)
+            if download is not None:
+                name, ctype, body = download
+                return self._send(200, body, ctype, headers={
+                    "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
             html = self.route(conn, path, self._ctx(qs, self.path))
         except sqlite3.Error as e:
             return self._send(500, page_html("Error", "", f"<h1>Database error</h1><p>{h(e)}</p>"))
@@ -248,6 +265,15 @@ class Handler(BaseHTTPRequestHandler):
         if html is None:
             return self._send(404, page_html("Not found", "", "<h1>Not found</h1><p><a href='/library'>Library</a></p>"))
         self._send(200, html)
+
+    def download(self, conn, path):
+        m = re.fullmatch(r"/library/export/([\w.-]+)", path)
+        if m:
+            return exports.library_file(conn, m.group(1))
+        m = re.fullmatch(r"/question/(\d+)/export/([\w.-]+)", path)
+        if m:
+            return exports.question_file(conn, int(m.group(1)), m.group(2))
+        return None
 
     def route(self, conn, path, ctx):
         simple = {"/library": screens.library, "/claims": screens.claims, "/entities": screens.entities,

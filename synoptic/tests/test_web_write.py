@@ -164,3 +164,74 @@ def test_static_js_and_csp(app):
     with urllib.request.urlopen(base + "/library", timeout=10) as r:
         csp = r.headers["Content-Security-Policy"]
     assert "script-src 'self'" in csp and "frame-ancestors 'none'" in csp
+
+
+# ------------------------------------------------------------------ Phase 3
+
+def download(url):
+    with urllib.request.urlopen(url, timeout=10) as r:
+        return r.status, r.headers, r.read().decode()
+
+
+def test_export_downloads(app):
+    base, srv, st, conn = app
+    q = st["question"]
+    from synoptic import cite
+    status, headers, body = download(f"{base}/question/{q}/export/provenance.md")
+    assert status == 200 and headers["Content-Type"].startswith("text/markdown")
+    assert headers["Content-Disposition"] == f'attachment; filename="synoptic-q{q}-provenance.md"'
+    assert "## Evidence profile" in body
+    _, headers, body = download(f"{base}/question/{q}/export/references.bib")
+    assert headers["Content-Type"].startswith("application/x-bibtex") and len(cite.parse_bibtex_keys(body)) == 2
+    _, _, body = download(f"{base}/question/{q}/export/references.csl.json")
+    assert len(json.loads(body)) == 2
+    _, _, body = download(f"{base}/question/{q}/export/graph-sources.edgelist")
+    assert body.startswith("# Synoptic sources graph") and "D1 D2 2" in body
+    _, _, body = download(f"{base}/question/{q}/export/graph-claims.json")
+    assert len(json.loads(body)["links"]) == 3
+    _, headers, body = download(f"{base}/question/{q}/export/graph-entities.graphml")
+    assert headers["Content-Type"].startswith("application/graphml+xml") and "<graphml" in body
+    _, _, body = download(f"{base}/library/export/references.bib")
+    assert len(cite.parse_bibtex_keys(body)) == 3  # research note left out
+    page = get(f"{base}/question/{q}")
+    assert f"/question/{q}/export/provenance.md" in page and "graph-entities.graphml" in page
+    assert "/library/export/references.csl.json" in get(f"{base}/library")
+    for bad in (f"/question/{q}/export/secrets.txt", "/question/99/export/provenance.md",
+                "/library/export/provenance.md", f"/question/{q}/export/graph-words.json"):
+        with pytest.raises(urllib.error.HTTPError) as e:
+            download(base + bad)
+        assert e.value.code == 404, bad
+
+
+def test_metadata_form_saves_through_the_gateway(app):
+    base, srv, st, conn = app
+    doc = st["docs"]["pharmacology"]
+    page = get(f"{base}/doc/{doc}")
+    assert f'action="/docs/{doc}/meta"' in page and "Cite as" in page and "(generated)" in page
+    fields = {"title": "A Modern Pharmacology of Mandrake", "authors": "Root, Ada", "year": "1850",
+              "csl_type": "book", "container": "", "publisher": "Imaginary Press", "volume": "", "issue": "",
+              "page_range": "", "doi": "doi:10.5555/X", "pmid": "", "url": "", "citekey": "root1850", "notes": "",
+              "back": f"/doc/{doc}"}
+    status, headers, _ = post(base, f"/docs/{doc}/meta", fields, srv.token)
+    assert status == 303 and "saved" in urllib.parse.unquote(headers["Location"])
+    row = conn.execute("SELECT * FROM documents WHERE id = ?", (doc,)).fetchone()
+    assert (row["authors"], row["csl_type"], row["doi"], row["citekey"]) == ("Root, Ada", "book", "10.5555/x", "root1850")
+    log = conn.execute("SELECT actor, action, payload FROM audit_log ORDER BY id DESC LIMIT 1").fetchone()
+    assert log["actor"] == "dashboard-user" and log["action"] == "document.meta"
+    assert json.loads(log["payload"])["changes"]["citekey"] == [None, "root1850"]
+    page = get(f"{base}/doc/{doc}")
+    assert "@root1850" in page and "https://doi.org/10.5555/x" in page and "Imaginary Press" in page
+    # same form again: nothing changes, nothing is logged
+    n = conn.execute("SELECT count(*) FROM audit_log").fetchone()[0]
+    status, headers, _ = post(base, f"/docs/{doc}/meta", fields, srv.token)
+    assert "nothing changed" in urllib.parse.unquote(headers["Location"])
+    assert conn.execute("SELECT count(*) FROM audit_log").fetchone()[0] == n
+    # invalid input is rejected with the reason; nothing written
+    status, _, body = post(base, f"/docs/{doc}/meta", {**fields, "doi": "not-a-doi"}, srv.token)
+    assert status == 400 and "not a DOI" in body
+    status, _, body = post(base, f"/docs/{st['docs']['ledger']}/meta", {**fields, "title": "x"}, srv.token)
+    assert status == 400 and "already used" in body
+    # and the form needs the token like every other write
+    status, _, _ = post(base, f"/docs/{doc}/meta", {**fields, "year": "1851"}, "wrong-token")
+    assert status == 403
+    assert conn.execute("SELECT year FROM documents WHERE id = ?", (doc,)).fetchone()[0] == 1850

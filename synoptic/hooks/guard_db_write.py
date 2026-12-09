@@ -7,8 +7,12 @@ All writes must go through the `syn` gateway (BRIEF.md ground rule 7). This hook
     a script, or remove/move/overwrite/redirect onto the file.
 Read-only `sqlite3 synoptic.db "SELECT ..."` and every `syn ...` command are allowed.
 
+It also makes Claude Code ASK the owner before any `syn lookup` runs (BRIEF.md section 12):
+a lookup sends a DOI, PMID or title to an outside service, so the owner approves each one.
+
 Protocol: reads the hook JSON on stdin; exit 0 = allow, exit 2 = block (reason on stderr,
-which Claude Code shows to Claude). This is a guard rail for an assistant, not a security
+which Claude Code shows to Claude); exit 0 with a JSON `permissionDecision: "ask"` on stdout =
+show the owner a permission prompt. This is a guard rail for an assistant, not a security
 boundary; the database's own triggers are the second layer.
 """
 from __future__ import annotations
@@ -30,6 +34,10 @@ SQL_WRITE_RE = re.compile(
 DESTRUCTIVE_RE = re.compile(r"\b(rm|unlink|shred|truncate|mv)\b[^;&|]*synoptic\.db", re.IGNORECASE)
 REDIRECT_RE = re.compile(r">>?\s*['\"]?[^\s;&|'\"]*synoptic\.db", re.IGNORECASE)
 COPY_CMDS = ("cp", "install", "rsync", "scp", "ln")
+# `syn lookup`, `.venv/bin/syn lookup`, `python -m synoptic lookup`, `python -m synoptic.cli lookup`
+LOOKUP_RE = re.compile(r"(?:\bsyn(?:\.exe)?|-m\s+synoptic(?:\.cli)?)\s+lookup\b", re.IGNORECASE)
+ASK_LOOKUP = ("Synoptic: `syn lookup` sends a DOI, PMID or title to an outside service (Crossref, OpenAlex "
+              "or PubMed). Nothing from the documents' text is sent. The owner approves each lookup.")
 
 HELP = ("Synoptic ground rule 7: all database writes go through the `syn` gateway "
         "(e.g. `syn add`, `syn claim add`, `syn claim supersede`, `syn entity add`). "
@@ -118,6 +126,13 @@ def decide(payload: dict) -> str | None:
     return None
 
 
+def needs_owner(payload: dict) -> str | None:
+    """A reason to ask the owner first (an outside lookup), or None."""
+    if payload.get("tool_name") == "Bash" and LOOKUP_RE.search((payload.get("tool_input") or {}).get("command", "")):
+        return ASK_LOOKUP
+    return None
+
+
 def main() -> int:
     try:
         payload = json.load(sys.stdin)
@@ -127,6 +142,10 @@ def main() -> int:
     if reason:
         print(f"Blocked by Synoptic database-write hook: {reason}. {HELP}", file=sys.stderr)
         return 2
+    ask = needs_owner(payload)
+    if ask:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
+                                                 "permissionDecisionReason": ask}}))
     return 0
 
 

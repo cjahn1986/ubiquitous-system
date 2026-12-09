@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from .. import synopsis
+from . import exports
 from .render import STANCE_MARK, Ctx, form, grade_badge, h, kind_badge, options, page_html, select, stance_marks
 
 
@@ -138,6 +139,7 @@ def question(conn, qid: int, ctx: Ctx) -> str | None:
     parts.append("<h2>Agreement &amp; contradiction</h2>" + matrix_html(m))
     parts.append("<h2>Gaps</h2>" + gaps_html(gs))
     parts.append("<h2>Timeline</h2>" + timeline_html(t))
+    parts.append("<h2>Export</h2>" + exports.question_links(qid))
 
     if ctx.writable:
         parts.append("<h2>Work on this question</h2><div class=cols><div>")

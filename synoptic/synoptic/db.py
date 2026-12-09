@@ -15,7 +15,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 2  # 1 = Phase 1; 2 = Phase 2 (questions, aspects, inclusions)
+SCHEMA_VERSION = 3  # 1 = Phase 1; 2 = Phase 2 (questions); 3 = Phase 3 (bibliographic metadata)
 
 ENTITY_TYPES = ("person", "place", "organization", "substance", "organism",
                 "concept", "event", "work", "other")
@@ -27,6 +27,16 @@ ROLES = ("subject", "object", "mentioned")
 DOC_KINDS = ("pdf", "image", "text", "note")
 PAGE_METHODS = ("text", "ocr", "none")
 INCLUSION_STATUSES = ("included", "excluded")
+# CSL item types (https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types)
+CSL_TYPES = ("article", "article-journal", "article-magazine", "article-newspaper", "bill", "book",
+             "broadcast", "chapter", "dataset", "entry", "entry-dictionary", "entry-encyclopedia",
+             "figure", "graphic", "interview", "legal_case", "legislation", "manuscript", "map",
+             "motion_picture", "musical_score", "pamphlet", "paper-conference", "patent",
+             "personal_communication", "post", "post-weblog", "report", "review", "review-book",
+             "song", "speech", "thesis", "treaty", "webpage", "document")
+# Phase 3: bibliographic columns added to `documents` (ALTER TABLE, so older databases gain them).
+DOC_META_COLUMNS = ("doi", "pmid", "url", "container", "publisher", "volume", "issue", "page_range",
+                    "csl_type", "citekey")
 
 # Tables whose writes must come through the gateway.
 PROTECTED = ("meta", "documents", "pages", "entities", "entity_aliases", "claims",
@@ -250,6 +260,13 @@ def _apply_schema(conn: sqlite3.Connection) -> int:
     Returns the version the database was at before."""
     before = schema_version(conn)
     conn.executescript(SCHEMA + _guard_triggers())
+    have = {r[1] for r in conn.execute("PRAGMA table_info(documents)")}
+    for col in DOC_META_COLUMNS:
+        if col not in have:
+            conn.execute(f"ALTER TABLE documents ADD COLUMN {col} TEXT")
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS documents_citekey ON documents(citekey) "
+                 "WHERE citekey IS NOT NULL")
+    conn.commit()
     with conn:
         conn.execute("INSERT OR IGNORE INTO meta(key, value) VALUES ('schema_version', ?)",
                      (str(SCHEMA_VERSION),))
