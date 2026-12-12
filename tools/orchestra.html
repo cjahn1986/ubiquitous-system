@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f0f12">
+<link rel="icon" href="icon.svg">
+<script>if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<title>The Orchestra — ask the agent team</title>
+<style>
+  :root{ color-scheme:dark; --bg:#0f0f12; --card:#17171c; --ink:#ececf0; --muted:#9a9aa6; --line:#2a2a33; --bg2:#1c1c22; --accent:#6b93ff; --good:#3ac08a; --warn:#eaa14b; --bad:#f06a6a; --con:#a18cff; --chem:#38bdf8; --bot:#4ade80; --vis:#fb7185; --pat:#fbbf24;}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px 16px 60px}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  h1{font-size:23px;margin:0} .sub{color:var(--muted);margin:4px 0 16px;font-size:14px;max-width:760px}
+  .muted{color:var(--muted)} .small{font-size:12.5px}
+  button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  button:hover{border-color:var(--con)} button.go{background:var(--con);border-color:var(--con);color:#0f0f12}
+  button.sm{padding:5px 10px;font-size:12.5px;border-radius:8px}
+  .ask{display:flex;gap:8px;align-items:stretch} .ask button{white-space:nowrap}
+  textarea{font:inherit;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:11px 13px;font-size:15px;resize:vertical}
+  .ask textarea{min-height:48px;height:48px}
+  .examples{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+  .ex{font-size:12.5px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;color:var(--ink)}
+  .ex:hover{border-color:var(--con)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin:14px 0 6px}
+  .lbl:first-child{margin-top:0}
+
+  /* ---------- stage ---------- */
+  .stage-card{position:relative;overflow:hidden;padding:10px 12px 12px;
+    background:radial-gradient(ellipse at 50% 108%,color-mix(in srgb,var(--con) 16%,transparent),transparent 62%),var(--card)}
+  #stage{width:100%;height:auto;display:block}
+  .seatarc{fill:none;stroke:var(--line);stroke-dasharray:2 7}
+  .route{fill:none;stroke-linecap:round;opacity:0;transition:stroke-dashoffset 1s ease,opacity .5s,stroke-width .6s}
+  .route.on{opacity:.8} .route.off{opacity:.13;stroke-dashoffset:0!important}
+  .ag{cursor:pointer;transition:opacity .45s} .ag.off{opacity:.38} .ag:focus{outline:none}
+  .ag .seat{fill:var(--card);stroke-width:2.5} .ag:focus-visible .seat{stroke-width:5}
+  .ag .track{fill:none;stroke:var(--line);stroke-width:4}
+  .ag .ring{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+  .ag .spin,.ag .halo,.con .podium,.wave{transform-box:fill-box;transform-origin:center}
+  .ag.busy .spin{animation:spin 1.5s linear infinite}
+  .ag .halo{opacity:0} .ag.busy .halo{animation:halo 1.3s ease-out infinite}
+  .ag.done .seat{fill:color-mix(in srgb,var(--c) 14%,var(--card))}
+  .glyph{font-size:25px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+  .nm{font:600 12.5px system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+  .rl{font:700 11px system-ui,sans-serif;text-anchor:middle}
+  .mark{font:700 13px system-ui,sans-serif;text-anchor:middle}
+  .baton{stroke:var(--ink);stroke-width:3;stroke-linecap:round;transform-box:view-box;transform-origin:380px 236px}
+  .stage.listening .baton,.stage.routing .baton{animation:baton .55s ease-in-out infinite alternate}
+  .wave{fill:none;stroke:var(--con);stroke-width:2;opacity:0}
+  .stage.listening .wave{animation:wave 1.8s ease-out infinite}
+  .stage.listening .wave.w2{animation-delay:.6s} .stage.listening .wave.w3{animation-delay:1.2s}
+  .con.beat .podium{animation:beat .32s ease}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes halo{0%{transform:scale(.85);opacity:.35}100%{transform:scale(1.55);opacity:0}}
+  @keyframes baton{from{transform:rotate(-32deg)}to{transform:rotate(18deg)}}
+  @keyframes wave{0%{transform:scale(.7);opacity:.55}100%{transform:scale(3.2);opacity:0}}
+  @keyframes beat{50%{transform:scale(1.13)}}
+  .stage-msg{text-align:center;font-size:13.5px;color:var(--muted);min-height:20px;margin-top:2px}
+  .legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:4px}
+  .focus{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+  .fchip{font-size:12.5px;padding:3px 10px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);animation:pop .4s ease both}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+  /* ---------- routing ---------- */
+  .routing{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  @media(max-width:820px){.routing{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.routing{grid-template-columns:1fr}}
+  .rrow{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:10px 11px;font-size:12.5px;transition:opacity .4s}
+  .rrow.off{opacity:.55}
+  .rrow .h{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;font-size:13.5px}
+  .rbar{height:6px;background:var(--bg2);border-radius:4px;margin:7px 0 5px;overflow:hidden}
+  .rbar i{display:block;height:100%;width:0;background:var(--c);border-radius:4px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .cues{color:var(--muted);min-height:18px}
+  .tog{font-size:11.5px;padding:3px 8px;border-radius:7px}
+  .tog.on{background:var(--c);border-color:var(--c);color:#0f0f12}
+
+  /* ---------- score + parts ---------- */
+  .score{border:2px solid var(--con);margin-bottom:14px;animation:rise .5s ease both}
+  .score h2{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .shead{display:flex;gap:14px;align-items:flex-start}
+  .shead img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none;background:var(--bg2)}
+  .why{margin:0;padding-left:0;list-style:none} .why li{margin:4px 0;padding-left:26px;text-indent:-26px}
+  .steps{margin:0;padding-left:22px} .steps li{margin:5px 0}
+  .sure{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid;white-space:nowrap}
+  .sure.solid{color:var(--good);border-color:var(--good)} .sure.debated{color:var(--warn);border-color:var(--warn)}
+  .sure.guess{color:var(--muted);border-color:var(--muted)} .sure.dream{color:var(--con);border-color:var(--con)}
+  .parts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:780px){.parts{grid-template-columns:1fr}}
+  .part{border-top:4px solid var(--c);animation:rise .5s ease both}
+  .part.rest{opacity:.75}
+  @keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .part h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .srcs{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 10px;min-height:20px}
+  .src{font-size:11px;padding:1px 8px;border-radius:20px;border:1px solid var(--line);color:var(--muted);display:flex;gap:5px;align-items:center;animation:pop .3s ease both}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--good)} .src.off .dot{background:var(--bad)}
+  .skel{height:12px;border-radius:6px;margin:8px 0;background:linear-gradient(90deg,var(--bg2),var(--line),var(--bg2));background-size:200% 100%;animation:shim 1.2s linear infinite}
+  @keyframes shim{to{background-position:-200% 0}}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+
+  /* chemist */
+  .chem{display:flex;gap:12px;align-items:flex-start}
+  .mol{flex:none;width:132px;height:132px;background:#101014;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}
+  .mol img{width:124px;height:124px;opacity:0;transform:scale(.85) rotate(-8deg);transition:opacity .6s,transform .8s cubic-bezier(.2,.8,.2,1);filter:invert(.94) hue-rotate(180deg) saturate(1.4)}
+  .mol img.in{opacity:1;transform:none}
+  .formula{font-size:20px;font-weight:700;letter-spacing:.02em}
+  .atoms{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+  .atom{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;padding:1px 7px 1px 2px;border-radius:20px;background:var(--bg2);border:1px solid var(--line);animation:pop .35s ease both}
+  .atom b{width:17px;height:17px;border-radius:50%;display:inline-grid;place-items:center;font-size:9.5px;color:#111;border:1px solid rgba(0,0,0,.25)}
+  .mass{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bg2);margin-top:6px}
+  .mass i{display:block;height:100%;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .gauges{margin-top:10px;display:grid;gap:7px}
+  .gauge{display:grid;grid-template-columns:112px 1fr 52px;gap:8px;align-items:center;font-size:12px}
+  .track2{position:relative;height:8px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--good) 30%,transparent) 0 50%,color-mix(in srgb,var(--warn) 30%,transparent) 50% 100%)}
+  .track2 .lim{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--muted)}
+  .track2 .mk{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);transition:left 1.1s cubic-bezier(.2,.8,.2,1)}
+  .gv{text-align:right;font-weight:700}
+
+  /* botanist */
+  .ladder{display:grid;gap:6px}
+  .rung{display:grid;grid-template-columns:1fr 66px;gap:8px;align-items:center;font-size:12.5px}
+  .rung .bar{height:20px;background:var(--bg2);border-radius:6px;position:relative;overflow:hidden}
+  .rung .bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--bot) 70%,transparent);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .rung .bar span{position:relative;padding:0 8px;line-height:20px;white-space:nowrap}
+  .rung .n{text-align:right;font-weight:700}
+  .grade{margin:8px 0 2px;font-size:13px}
+  .lineage{position:relative;margin:6px 0 4px 6px;padding-left:16px}
+  .lineage::before{content:"";position:absolute;left:3px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--bot);transform-origin:top;animation:grow 1.2s ease both}
+  @keyframes grow{from{transform:scaleY(0)}to{transform:none}}
+  .lineage div{font-size:12.5px;position:relative;animation:rise .4s ease both}
+  .lineage div::before{content:"";position:absolute;left:-17px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--card);border:2px solid var(--bot)}
+  .lineage div.leaf::before{background:var(--bot)}
+  .lineage em{color:var(--muted);font-style:normal;display:inline-block;width:62px}
+  .mech{background:var(--bg2);border-radius:9px;padding:8px 10px;margin:8px 0;font-size:13px}
+
+  /* visionary */
+  .tl{position:relative;margin:6px 0 4px;padding-left:18px}
+  .tl::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--vis);transform-origin:top;animation:grow 1.4s ease both}
+  .tl div{position:relative;font-size:12.5px;margin:5px 0;animation:rise .45s ease both}
+  .tl div::before{content:"";position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--vis)}
+  .tl b{display:inline-block;min-width:86px}
+  .spark{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin:8px 0;display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;font-size:13px;animation:rise .45s ease both}
+  .spark .meta{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .nov{text-align:center;font-size:10.5px;color:var(--muted);line-height:1.2}
+  .nov svg{width:88px;height:50px;display:block;margin:0 auto}
+  .needle{transform-box:view-box;transform-origin:50px 48px;transition:transform 1.3s cubic-bezier(.3,1.4,.5,1)}
+  .rel{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+  .rel span{font-size:11.5px;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,var(--vis) 12%,var(--card));border:1px solid color-mix(in srgb,var(--vis) 35%,var(--line))}
+
+  /* pattern */
+  .pat{display:grid;grid-template-columns:236px 1fr;gap:12px;align-items:start}
+  @media(max-width:480px){.pat{grid-template-columns:1fr}}
+  .radar{width:236px;height:200px}
+  .radar .shape{transform-box:view-box;transform-origin:100px 100px;transform:scale(0);transition:transform 1.1s cubic-bezier(.2,1.3,.4,1)}
+  .radar text{font:10px system-ui,sans-serif;fill:var(--muted)}
+  .lens{background:var(--bg2);border-radius:9px;padding:8px 10px;margin-bottom:7px;font-size:12.5px;animation:rise .45s ease both}
+  .lens b{font-size:13px}
+  canvas.null{width:100%;height:120px;display:block;background:var(--bg2);border-radius:9px;margin-top:6px}
+  .verdict{font-size:13px;margin-top:6px}
+
+  /* handoff + journal */
+  .two{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-top:14px}
+  @media(max-width:820px){.two{grid-template-columns:1fr}}
+  pre.brief{white-space:pre-wrap;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;max-height:260px;overflow:auto;margin:6px 0}
+  code{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
+  .jitem{border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}
+  .jitem:last-child{border-bottom:0}
+  .jitem .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .jitem .ans{white-space:pre-wrap;background:var(--bg2);border-radius:8px;padding:8px;margin-top:6px;font-size:12.5px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:13px;transition:.3s;pointer-events:none}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  footer{color:var(--muted);font-size:12.5px;margin-top:18px;line-height:1.55} footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🎼 The Orchestra</h1><a href="index.html" class="small">← back to the workshop</a></div>
+  <p class="sub">Ask one question. The <b>conductor</b> listens, picks the specialists who should play, and each one does a real lookup on open data. Then it hands the whole score to the full agent team in Claude Code.</p>
+
+  <div class="ask">
+    <textarea id="q" rows="1" placeholder="Ask anything: a molecule, a plant, a pattern in your data, a wild idea…" aria-label="Your question"></textarea>
+    <button class="go" id="go">Perform ▸</button>
+  </div>
+  <div class="examples" id="examples"></div>
+
+  <section class="card stage-card" aria-label="The orchestra stage">
+    <svg id="stage" class="stage" viewBox="0 0 760 290" role="group" aria-label="Agents on stage; click one to add or rest it"></svg>
+    <div class="stage-msg" id="msg" aria-live="polite">The orchestra is tuning up. Ask something.</div>
+    <div class="focus" id="focus"></div>
+    <div class="legend"><span>line thickness = how relevant</span><span>ring = sources that answered</span><span>moving dots = findings coming back</span><span>click an agent to add or rest it</span></div>
+  </section>
+
+  <div class="routing" id="routing"></div>
+
+  <section class="card score" id="score" hidden></section>
+  <div class="parts" id="parts"></div>
+
+  <div class="two" id="after">
+    <section class="card" id="handoff" hidden>
+      <div class="lbl">Take it to the full team (Claude Code)</div>
+      <p class="small muted" style="margin:0">In this browser, the agents are quick <b>twins</b>: they fetch and count, but they don't read or judge. The real agents do. Copy this brief, open the repo in Claude Code (or run <code>claude --agent conductor</code>), and paste it in.</p>
+      <pre class="brief" id="brief"></pre>
+      <button class="sm" id="copy">📋 Copy brief</button> <button class="sm" id="dlb">⤓ Save as .md</button>
+      <div class="lbl">Paste the team's answer back (optional)</div>
+      <textarea id="answer" rows="3" placeholder="Paste what the conductor said, so it stays with this question in your journal."></textarea>
+      <button class="sm" id="saveAns" style="margin-top:6px">Save to journal</button>
+    </section>
+    <section class="card">
+      <div class="lbl">Journal — past performances</div>
+      <div id="journal"></div>
+      <div style="margin-top:8px"><button class="sm" id="expJ">⤓ Export journal</button> <button class="sm" id="clrJ">Clear</button></div>
+    </section>
+  </div>
+
+  <footer>
+    <b>What's real here:</b> every number comes live from open, keyless sources: PubChem, ChEMBL, GBIF, Europe PMC, ClinicalTrials.gov and Wikipedia. The browser twins <i>count and fetch</i>; they don't read papers or judge them. "1,000 studies" tells you how much has been studied, not what the studies found. Ideas from the visionary are labeled <i>a dream worth testing</i>. Pattern verdicts are tested against shuffled data, never just eyeballed.<br>
+    <b>Privacy:</b> runs in your browser. Your question only goes to the public APIs above. Your journal stays in this browser; export it anytime.
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=encodeURIComponent;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const NS='http://www.w3.org/2000/svg';
+const cssv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800);}
+
+// Open APIs are shared by everyone: at most 5 requests in flight, and a busy server (429/502/503) gets two polite retries.
+let inflight=0;const waiting=[];
+const slot=()=>new Promise(r=>{if(inflight<5){inflight++;r();}else waiting.push(r);});
+const release=()=>{const n=waiting.shift();if(n)n();else inflight--;};
+async function jget(url,ms=12000){
+  await slot();
+  try{for(let k=0;;k++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+    try{const r=await fetch(url,{signal:c.signal,headers:{Accept:'application/json'}});
+      if([429,502,503].includes(r.status)&&k<3){await new Promise(z=>setTimeout(z,800*(k+1)+Math.random()*400));continue;}
+      if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();}
+    finally{clearTimeout(t);}}}
+  finally{release();}
+}
+// PubChem asks for at most ~5 requests/second; queue its calls politely.
+let pcChain=Promise.resolve();
+function pcget(url){const p=pcChain.then(()=>jget(url));pcChain=p.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,220)));return p;}
+
+const PUG='https://pubchem.ncbi.nlm.nih.gov/rest/pug/';
+const PCAUTO='https://pubchem.ncbi.nlm.nih.gov/rest/autocomplete/compound/';
+const GBIF='https://api.gbif.org/v1/';
+const CHEMBL='https://www.ebi.ac.uk/chembl/api/data/';
+const EPMC='https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=1&resultType=idlist&query=';
+const epmcCount=q=>jget(EPMC+enc(q)).then(d=>+d.hitCount||0);
+const epmcLink=q=>'https://europepmc.org/search?query='+enc(q);
+
+// ---------- language helpers ----------
+const STOP=new Set(('a an the of in on at to for from by with and or but if then than so as is are was were be been being am do does did '+
+ 'doing done have has had having i me my mine we our you your he she it its they them their this that these those there here what which '+
+ 'who whom whose why how when where whether can could would should will shall may might must not no yes any some all each every more most '+
+ 'less least much many very really just also too about into over under between among through during before after above below up down out '+
+ 'off again once only own same such both few other another vs versus tell explain show give get make makes made let lets please know think '+
+ 'want need like way ways thing things something anything everything use used using uses help helps helped work works working cause causes '+
+ 'caused affect affects effect effects real true actually evidence proof study studies research common happen happens difference '+
+ 'different good bad best new old big small lot lots kind sort type idea ideas wild story whole part parts one two grow grows growing '+
+ 'mean means something anyone people person happens happen does doing question me why trend cyclical cycle pattern patterns data '+
+ 'meets meet mix mixed mixing add added adding put turn turns become becomes come comes go goes take takes keep stop start feel feels '+
+ 'look looks seem seems say says said see find found try tried when while').split(' '));
+const words=q=>q.match(/[A-Za-z][A-Za-z0-9'-]*/g)||[];
+function candidates(q){
+  const ws=words(q), runs=[]; let cur=[];
+  ws.forEach(w=>{const lw=w.toLowerCase().replace(/'s$/,'');
+    if(STOP.has(lw)||(lw.length<3&&!/^[A-Z0-9]{2,}$/.test(w))){if(cur.length)runs.push(cur);cur=[];}else cur.push(w.replace(/'s$/,''));});
+  if(cur.length)runs.push(cur);
+  const out=[];
+  [2,1,3].forEach(n=>runs.forEach(r=>{for(let i=0;i+n<=r.length;i++)out.push(r.slice(i,i+n).join(' '));}));
+  return [...new Set(out)].slice(0,10);
+}
+const contentWords=q=>words(q).map(w=>w.toLowerCase()).filter(w=>!STOP.has(w)&&w.length>=3);
+function singular(w){if(/ies$/.test(w))return w.slice(0,-3)+'y';if(/(ses|xes|ches|shes)$/.test(w))return w.slice(0,-2);
+  if(/s$/.test(w)&&!/(ss|us|is)$/.test(w))return w.slice(0,-1);return w;}
+const numbers=q=>(q.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+const firstSentences=(t,n)=>{const m=String(t||'').match(/[^.!?]+[.!?]+(\s|$)/g);return m?m.slice(0,n).join('').trim():String(t||'');};
+function hash(s){let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0;}
+const cue=s=>s.trim().split(/\s+/).map(x=>{const[k,w]=x.split(':');return[k.replace(/_/g,' '),+w||1];});
+function textKey(t){const low=' '+String(t).toLowerCase().replace(/[^a-z0-9\s'-]/g,' ').replace(/\s+/g,' ')+' ';return{low,toks:low.trim().split(' ')};}
+function hits(K,stems){const out=[];stems.forEach(([st,w])=>{const word=st[0]==='='?(K.toks.includes(st.slice(1))?st.slice(1):null)
+  :st.includes(' ')?(K.low.includes(' '+st)?st:null):K.toks.find(t=>t.startsWith(st));if(word)out.push([st,w,word]);});return out;}
+
+// ---------- tracker data (shared with Pattern Tracker) ----------
+function trackerData(){try{const d=JSON.parse(localStorage.getItem('ube.tracker'));return d&&d.entries&&d.entries.length?d:null;}catch(e){return null;}}
+const mbase=m=>m.replace(/\(.*?\)/g,'').trim();
+
+// ---------- stats ----------
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function pear(a,b){const ma=mean(a),mb=mean(b);let n=0,da=0,db=0;for(let i=0;i<a.length;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2;}return da&&db?n/Math.sqrt(da*db):0;}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function autoc(y,lag){const m=mean(y);let n=0,d=0;for(let i=0;i<y.length;i++)d+=(y[i]-m)**2;for(let i=0;i<y.length-lag;i++)n+=(y[i]-m)*(y[i+lag]-m);return d?n/d:0;}
+function bestLag(y){let b={lag:0,ac:-2};for(let l=2;l<=Math.floor(y.length/2);l++){const a=autoc(y,l);if(a>b.ac)b={lag:l,ac:a};}return b;}
+const extreme=(D,v,obs)=>D.two?Math.abs(v)>=Math.abs(obs)-1e-12:v>=obs-1e-12;
+function nullTest(D,N=1000){const obs=D.stat(D.y),nul=new Float32Array(N);let k=0;
+  for(let t=0;t<N;t++){nul[t]=D.stat(shuffle(D.y));if(extreme(D,nul[t],obs))k++;}
+  return{obs,nul,k,N,p:(k+1)/(N+1)};}
+
+// ---------- chemistry helpers ----------
+const AW={H:1.008,He:4.0026,Li:6.94,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Na:22.99,Mg:24.305,Al:26.982,Si:28.085,P:30.974,
+  S:32.06,Cl:35.45,K:39.098,Ca:40.078,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,Se:78.971,Br:79.904,Ag:107.87,
+  Sn:118.71,I:126.9,Au:196.97,Hg:200.59,Pb:207.2};
+const CPK={H:'#f2f2f2',C:'#909090',N:'#3050f8',O:'#ff0d0d',F:'#90e050',Cl:'#1ff01f',Br:'#a62929',I:'#940094',S:'#ffff30',P:'#ff8000',
+  Na:'#ab5cf2',K:'#8f40d4',Mg:'#8aff00',Ca:'#3dff00',Fe:'#e06633',Cu:'#c88033',Zn:'#7d80b0',Si:'#f0c8a0',B:'#ffb5b5',Li:'#cc80ff'};
+function parseFormula(f){const out={};String(f).replace(/[+-]\d*$/,'').replace(/([A-Z][a-z]?)(\d*)/g,(_,el,n)=>{out[el]=(out[el]||0)+(n?+n:1);});return out;}
+const fmtFormula=f=>esc(f).replace(/(\d+)/g,'<sub>$1</sub>');
+const ALIAS={'baking soda':'sodium bicarbonate','table salt':'sodium chloride','salt':'sodium chloride','vinegar':'acetic acid',
+  'sugar':'sucrose','table sugar':'sucrose','vitamin c':'ascorbic acid','vitamin d':'cholecalciferol','bleach':'sodium hypochlorite',
+  'chalk':'calcium carbonate','lye':'sodium hydroxide','dry ice':'carbon dioxide','epsom salt':'magnesium sulfate','alcohol':'ethanol',
+  'rust':'iron(III) oxide','msg':'monosodium glutamate','limestone':'calcium carbonate','cbd':'cannabidiol','thc':'tetrahydrocannabinol'};
+const NOTCHEM=new Set(['DNA','RNA','USA','UK','EU','AI','OK','TV','PC','ID','IQ','CEO','FAQ','PDF','ADHD','IBS']);
+const PROPS='Title,MolecularFormula,MolecularWeight,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,InChIKey,IUPACName';
+
+const aliasHits=q=>{const K=textKey(q);return Object.keys(ALIAS).filter(k=>K.low.includes(' '+k+' ')).sort((a,b)=>b.length-a.length);};
+async function resolveCompounds(cands,q){
+  const used=new Set(),picks=[];let failed=false;
+  const take=(c,name,strict)=>{const ws=c.toLowerCase().split(' ');if(ws.some(w=>used.has(w)))return;ws.forEach(w=>used.add(w));picks.push({c,name,strict});};
+  aliasHits(q).forEach(k=>take(k,ALIAS[k]));
+  words(q).filter(w=>/^[A-Z0-9-]{2,7}$/.test(w)&&/[A-Z]{2}/.test(w)&&!NOTCHEM.has(w)).forEach(w=>take(w,w));
+  const tries=cands.filter(c=>c.length>=4&&!c.toLowerCase().split(' ').some(w=>used.has(w))).slice(0,6);
+  const checks=await Promise.all(tries.map(async c=>{const low=c.toLowerCase();
+    try{const d=await pcget(PCAUTO+enc(low)+'/json?limit=8');
+      return(d.dictionary_terms?.compound||[]).map(x=>x.toLowerCase()).includes(low)?{c,name:low}:null;}
+    catch(e){return{c,name:low,strict:true};}}));     // autocomplete down: accept only an exact title match below
+  checks.forEach(k=>k&&take(k.c,k.name,k.strict));
+  const got=await Promise.all(picks.slice(0,4).map(p=>pcget(PUG+'compound/name/'+enc(p.name)+'/property/'+PROPS+'/JSON')
+    .then(d=>{const m=d.PropertyTable.Properties[0];if(p.strict&&String(m.Title).toLowerCase()!==p.c.toLowerCase())return null;return{...m,asked:p.c};})
+    .catch(e=>{if(!/HTTP 404/.test(e.message))failed=true;return null;})));
+  const out=got.filter(Boolean).slice(0,2).map(m=>{
+    const r={cid:m.CID,title:m.Title||m.asked,asked:m.asked,formula:m.MolecularFormula,mw:+m.MolecularWeight,xlogp:m.XLogP??null,
+      tpsa:m.TPSA??null,hbd:m.HBondDonorCount??0,hba:m.HBondAcceptorCount??0,inchikey:m.InChIKey,iupac:m.IUPACName||''};
+    const rules=[r.mw<=500,r.xlogp==null?null:r.xlogp<=5,r.hbd<=5,r.hba<=10];
+    r.lip={pass:rules.filter(x=>x===true).length,known:rules.filter(x=>x!==null).length};
+    return r;});
+  out.failed=failed&&!out.length;return out;
+}
+async function resolveTaxon(cands){
+  const tries=cands.filter(c=>c.length>=4).slice(0,5);
+  const found=await Promise.all(tries.map(async c=>{
+    const lw=c.toLowerCase(),forms=[...new Set([lw,singular(lw),lw+'s'])];
+    try{const d=await jget(GBIF+'species/search?qField=VERNACULAR&status=ACCEPTED&limit=12&q='+enc(singular(lw)));
+      for(const r of d.results||[]){
+        const vn=(r.vernacularNames||[]).filter(v=>!v.language||/^en/.test(v.language)).map(v=>String(v.vernacularName).toLowerCase());
+        if(forms.some(f=>vn.includes(f))&&(r.nubKey||r.key))return{key:r.nubKey||r.key,asked:c,vernacular:singular(lw)};}
+    }catch(e){}
+    if(/^[A-Z][a-z]+( [a-z]+)?$/.test(c)){
+      try{const m=await jget(GBIF+'species/match?strict=true&name='+enc(c));
+        if(m.matchType==='EXACT'&&['Plantae','Fungi','Protozoa','Chromista'].includes(m.kingdom))return{key:m.usageKey,asked:c};}catch(e){}}
+    return null;}));
+  const hit=found.find(Boolean);if(!hit)return null;
+  const t=await jget(GBIF+'species/'+hit.key);
+  return{key:t.key,canonicalName:t.canonicalName||t.scientificName,sci:t.scientificName,rank:t.rank,kingdom:t.kingdom,phylum:t.phylum,
+    cls:t['class'],order:t.order,family:t.family,genus:t.genus,species:t.species,vernacular:hit.vernacular||t.vernacularName||'',asked:hit.asked};
+}
+async function resolveWiki(c){
+  let title=c.compounds[0]?.title||c.taxon?.canonicalName;
+  if(!title){const terms=contentWords(c.q).join(' ');if(!terms)return null;
+    const s=await jget('https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&origin=*&srsearch='+enc(terms));
+    title=s?.query?.search?.[0]?.title;if(!title)return null;}
+  const d=await jget('https://en.wikipedia.org/api/rest_v1/page/summary/'+enc(title.replace(/ /g,'_')));
+  return{title:d.title,desc:d.description||'',extract:d.extract||'',url:d.content_urls?.desktop?.page||'',thumb:d.thumbnail?.source||''};
+}
+
+// ---------- pattern lenses (shared by the pattern-theorist and the visionary) ----------
+const LENSES=[
+ {k:'cycle',name:'Cycle / rhythm',plain:'it repeats on a schedule',qt:'rhythm',
+  cues:cue('cycl:1 rhythm:1 daily:1 =day:.6 night:.8 sleep:1 circadian:1.5 season:1 week:.8 month:.6 annual:.8 tide:1 oscillat:1 repeat:1 period:.6 wave:.6 clock:1 bloom:.8 moon:.8 migrat:.8'),
+  twins:['circadian clocks','predator–prey swings','business cycles','tides'],nul:'Shuffle the order. A real cycle disappears when the sequence is scrambled.',tool:['pattern-tracker.html','Pattern Tracker']},
+ {k:'network',name:'Network',plain:'many parts linked, and a few hubs matter most',qt:'network',
+  cues:cue('network:1.5 connect:1 link:.6 =web:.8 hub:1 node:1 graph:.8 =map:.8 route:1 subway:1.2 transit:1.2 internet:1 social:.8 spread:.5 mycel:1.2 neuron:1 brain:.6 trade:.8 supply:.6 rail:1 road:.6'),
+  twins:['mycorrhizal fungal webs','airline hub maps','the brain’s wiring','the internet'],nul:'Compare it with a random network that has the same number of links.',tool:['node-explorer.html','Node Explorer']},
+ {k:'scaling',name:'Scaling / power law',plain:'a few giants and many small ones',qt:'scaling',
+  cues:cue('scale:.8 scaling:1.2 size:.8 city:1 cities:1 wealth:1 income:.8 earthquake:1 rank:.8 popular:.6 metabol:1 allometr:1.5 zipf:1.5 pareto:1.5 power_law:1.5 giant:.6'),
+  twins:['city sizes','word frequencies','earthquake sizes'],nul:'Check it against a lognormal. Most claimed "power laws" fail that test.',tool:['pattern-tracker.html','Pattern Tracker']},
+ {k:'feedback',name:'Feedback loop',plain:'the output loops back and changes the input',qt:'feedback',
+  cues:cue('feedback:1.5 loop:1 regulat:1 balance:.8 homeosta:1.5 control:.6 tolerance:1 addict:1 habit:1 thermostat:1.2 hormone:1 insulin:1 adapt:.8 compensat:.8 reinforc:1 spiral:.6 caffeine:.6 adenosine:.8'),
+  twins:['a thermostat','blood-sugar control','habit loops'],nul:'Look for the delay: push the input, then watch the output come back.',tool:['pattern-tracker.html','Pattern Tracker']},
+ {k:'threshold',name:'Threshold / tipping point',plain:'nothing, nothing, then sudden change',qt:'tipping point',
+  cues:cue('threshold:1.5 tipping:1.5 sudden:1 collapse:1 trigger:1 dose:.8 toxic:.6 limit:.6 critical:.8 boil:1 melt:.8 freez:.8 avalanche:1 outbreak:1 epidem:1 crash:.8 germinat:1 fizz:.6'),
+  twins:['water coming to a boil','an epidemic taking off','a lake flipping to green'],nul:'Watch for "critical slowing down": recovery gets sluggish near the edge.',tool:['pattern-tracker.html','Pattern Tracker']},
+ {k:'emergence',name:'Self-organization',plain:'order appears with no one in charge',qt:'self-organization',
+  cues:cue('swarm:1.5 flock:1.2 colony:1 =ant:1 ants:1 bee:1 slime:1.5 mold:.6 mould:.6 self-organ:1.5 emergen:1.5 crowd:1 market:.6 collective:1 cooperat:.8 termite:1 decentral:1.2'),
+  twins:['ant colonies','slime-mold foraging','traffic jams'],nul:'Take away the simple local rule in a simulation. Does the order still appear?',tool:['node-explorer.html','Node Explorer']},
+ {k:'branching',name:'Branching / fractal',plain:'the same shape at every zoom level',qt:'fractal',
+  cues:cue('branch:1.2 fractal:1.5 tree:.6 river:1 lung:1 vein:.8 vessel:.8 lightning:1 coast:.8 fern:1 =root:.6 roots:.6 crack:.6 delta:.6 snowflake:1'),
+  twins:['river deltas','lungs','lightning'],nul:'Box-count the shape: a true fractal keeps the same slope across scales.',tool:['node-explorer.html','Node Explorer']},
+ {k:'diffusion',name:'Diffusion / gradient',plain:'things spread from more to less',qt:'diffusion',
+  cues:cue('diffus:1.5 gradient:1.2 spread:.8 absor:1 dissolv:1 smell:.6 heat:.6 concentrat:.8 osmo:1 leak:.6 soak:.6 membrane:1 pollut:.6 invasive:.8 seed:.4 dispers:1'),
+  twins:['perfume filling a room','nutrients moving through soil','a rumor spreading'],nul:'Pure diffusion spreads with the square root of time. Check the curve.',tool:['pattern-tracker.html','Pattern Tracker']},
+ {k:'competition',name:'Competition / arms race',plain:'two sides push each other to escalate',qt:'arms race',
+  cues:cue('predator:1.2 prey:1.2 compet:1 arms_race:1.5 defen:1 insect:.8 pest:.8 herbivor:1 parasit:1 resist:1 antibiot:1 immune:.8 virus:.6 evol:.8 battle:.6 war:.4 poison:.8 toxin:1 alkaloid:1 nicotine:.6'),
+  twins:['predator and prey','bacteria vs antibiotics','plants vs insects'],nul:'Look for two linked cycles, offset in time (Lotka–Volterra).',tool:['pattern-tracker.html','Pattern Tracker']},
+];
+function lensScores(c){
+  const Kq=textKey(c.q),Kx=textKey([c.wiki?.extract,c.wiki?.desc,c.taxon?.family,c.compounds.map(m=>m.title).join(' ')].join(' '));
+  return LENSES.map(L=>{const a=hits(Kq,L.cues),b=hits(Kx,L.cues);
+    return{L,s:a.reduce((x,[,w])=>x+2*w,0)+b.reduce((x,[,w])=>x+w,0)};}).sort((x,y)=>y.s-x.s);
+}
+
+// ---------- the plant-visionary's three lineages (curated, offline; history, ecology & culture) ----------
+const LINEAGES={
+ poppy:{fam:'Papaveraceae',sci:'Papaver',title:'The poppy family (Papaveraceae)',
+  cues:cue('poppy:1 poppies:1 papaver:1 opium:1 papaveraceae:1 bloodroot:1 celandine:1'),
+  relatives:['opium poppy · Papaver somniferum','corn poppy · P. rhoeas','California poppy · Eschscholzia','bloodroot · Sanguinaria','greater celandine · Chelidonium'],
+  timeline:[['c. 5600 BCE','Poppy seeds at Neolithic lakeside villages in Europe, e.g. La Marmotta, Italy','solid'],
+   ['c. 1804','Sertürner isolates morphine — the first alkaloid ever purified from a plant','solid'],
+   ['1839–42','First Opium War: one plant reshapes trade, empire and law','solid'],
+   ['1915–21','"In Flanders Fields": red corn poppies on WWI battlefields become the symbol of remembrance','solid'],
+   ['2018','The opium poppy genome is sequenced; key alkaloid genes sit together in a cluster','solid']],
+  sparks:[['Corn poppies flood churned soil, from battlefields to roadsides. What if their long-lived seed bank could guide how we restore damaged land?','seed bank'],
+   ['Breadseed poppy is already a food crop. What if it were bred as a cold-climate oilseed crop?','oilseed'],
+   ['Poppy latex runs through a network of special tubes (laticifers). What could self-healing materials borrow from that plumbing?','laticifer'],
+   ['Why did one red flower become a symbol across many cultures? What if symbols spread the way seeds disperse?','symbolism']]},
+ cannabis:{fam:'Cannabaceae',sci:'Cannabis',title:'Cannabis & its family (Cannabaceae)',
+  cues:cue('cannabis:1 hemp:1 marijuana:1 =cbd:1 =thc:1 cannabinoid:1 hops:1 humulus:1 cannabaceae:1'),
+  relatives:['hemp & drug types · Cannabis sativa','hops · Humulus lupulus','Japanese hops · H. japonicus','hackberries · Celtis'],
+  timeline:[['~12,000 yrs ago','Domesticated in East Asia, according to a 2021 genome study','debated'],
+   ['~500 BCE','Burned cannabis residue in wooden braziers at Jirzankal Cemetery, Pamir Mountains','solid'],
+   ['1964','Gaoni & Mechoulam work out the structure of Δ9-THC','solid'],
+   ['1990','The CB1 cannabinoid receptor is cloned: the body has its own cannabinoid system','solid'],
+   ['1992','Anandamide is discovered: one of the body’s own cannabinoids','solid']],
+  sparks:[['Hemp fibre plus lime makes "hempcrete", which stores carbon. What if it replaced part of the concrete in homes?','hempcrete'],
+   ['Hemp can pull heavy metals out of soil. What if polluted land were cleaned by a crop that also pays its way?','phytoremediation'],
+   ['Hops and cannabis are close cousins. Which traits did they split, and why did one end up flavoring beer?','Humulus'],
+   ['The endocannabinoid system is a signalling network inside us. What else in everyday life gently tunes it?','endocannabinoid']]},
+ tobacco:{fam:'Solanaceae',sci:'Nicotiana',title:'Tobacco & the nightshade family (Solanaceae)',
+  cues:cue('tobacco:1 nicotian:1 nicotine:1 solanac:1 nightshade:1 datura:1 mandrake:1 belladonna:1 tomato:1 potato:1 petunia:1 eggplant:1 chili:1'),
+  relatives:['tobacco · Nicotiana tabacum','lab workhorse · N. benthamiana','tomato','potato','chili pepper','petunia'],
+  timeline:[['~12,300 yrs ago','Charred tobacco seeds at the Wishbone site, Utah: the oldest known human use','solid'],
+   ['1560','Jean Nicot sends tobacco to the French court, giving us "Nicotiana" and "nicotine"','solid'],
+   ['1828','Posselt & Reimann isolate nicotine','solid'],
+   ['1892–98','Studies of tobacco mosaic disease lead to the discovery of viruses','solid'],
+   ['1950','Doll & Hill (and Wynder & Graham) link smoking to lung cancer','solid']],
+  sparks:[['Nicotiana benthamiana is used as a living factory for vaccines and antibodies. What if small regions could grow their own?','molecular farming'],
+   ['Tobacco mosaic virus was the first virus discovered. What if harmless plant viruses became nano-scale building blocks?','virus nanoparticle'],
+   ['Nicotine is the plant’s own insecticide, switched on when the plant is bitten. What if crops raised defenses only when attacked?','jasmonate'],
+   ['Tomato, potato, pepper and tobacco are one family. What if a useful trait could be carried across all four?','Solanaceae']]},
+};
+const LIN_BY_FAM={Papaveraceae:'poppy',Cannabaceae:'cannabis',Solanaceae:'tobacco'};
+const relQ=(c,t)=>{const lt=String(t).toLowerCase();return contentWords(c.q).map(singular).filter(w=>w.length>=4&&lt.includes(w)).length;};
+function lineageOf(c){
+  if(c.taxon&&LIN_BY_FAM[c.taxon.family])return LIN_BY_FAM[c.taxon.family];
+  const K=textKey(c.q);let best=null,bs=0;
+  for(const[k,L]of Object.entries(LINEAGES)){const s=hits(K,L.cues).length;if(s>bs){bs=s;best=k;}}
+  return best;
+}
+
+// ---------- the agents (browser twins of the Claude Code team) ----------
+const AGENTS=[
+ {id:'chemist',short:'chemist',glyph:'🔬',col:'--chem',x:118,y:150,role:'molecules, formulas, numbers',
+  cues:cue('molecul:1 compound:1 chemi:1 reaction:1 react:.6 formula:1 bond:.6 acid:.7 =ph:.5 solvent:.8 synthes:.6 element:.7 atom:.8 =ion:.5 ions:.5 oxid:.7 polymer:.8 crystal:.6 boil:.6 melt:.6 dissolv:.8 concentrat:.5 molar:1 fizz:.8 burn:.4 smell:.4 flavor:.3 colour:.3 color:.3 stable:.4 salt:.5 vitamin:.5 toxic:.3'),
+  bonus:c=>c.compounds.length?c.compounds.map(m=>[1.8,`“${m.asked}” is a compound in PubChem`]):c.aliases.map(k=>[1.2,`“${k}” is an everyday chemical`])},
+ {id:'botanist-pharmacologist',short:'botanist',glyph:'🌿',col:'--bot',x:272,y:78,role:'plants, genes, how compounds act in the body',
+  cues:cue('plant:1 herb:1 leaf:.7 leaves:.7 =root:.6 roots:.6 seed:.6 flower:.6 tree:.5 fung:.7 mushroom:.7 gene:1 =dna:1 =rna:1 protein:.8 cell:.6 enzyme:.8 receptor:1 drug:1 dose:.8 medic:.9 treat:.7 therap:.8 health:.6 body:.5 brain:.6 liver:.6 sleep:.5 anxi:.6 pain:.6 side_effect:.9 interact:.6 evidence:.9 studies:.5 study:.5 trial:.8 effect:.5 affect:.4 safe:.6 species:.8 grow:.5 garden:.6 photosynth:.8 poison:.6 inflamm:.6 immun:.6 diet:.5 food:.4'),
+  bonus:c=>{const b=[];if(c.taxon)b.push([1.8,`“${c.taxon.asked}” is ${c.taxon.canonicalName} (GBIF)`]);if(c.compounds.length)b.push([.5,'a compound can act on the body']);return b;}},
+ {id:'plant-visionary',short:'visionary',glyph:'🌺',col:'--vis',x:488,y:78,role:'poppy, cannabis, tobacco; history; bold ideas',
+  cues:cue('poppy:2 poppies:2 papaver:2 opium:1.5 cannabis:2 hemp:2 marijuana:2 =cbd:1.5 =thc:1.5 cannabinoid:1.5 hops:1.2 humulus:1.5 tobacco:2 nicotian:2 nicotine:1.5 solanac:1.5 nightshade:1.2 datura:1.2 mandrake:1.2 belladonna:1.2 history:.8 ancient:.8 culture:.6 ritual:.7 myth:.6 story:.6 future:.7 what_if:1.2 imagine:1 hypothes:.8 invent:.6 dream:.6 wild:.6 in_common:.7'),
+  bonus:c=>{const f=c.taxon?.family;return LIN_BY_FAM[f]?[[2,`${c.taxon.canonicalName} belongs to ${f}`]]:[];}},
+ {id:'pattern-theorist',short:'pattern',glyph:'🧩',col:'--pat',x:642,y:150,role:'the structure under things: real, or a fluke?',
+  cues:cue('pattern:1.2 cycl:1.2 rhythm:1 trend:1 network:1 scaling:.8 fractal:1.2 chaos:1 feedback:1 loop:.6 emergen:1 self-organ:1.2 power_law:1.2 correlat:1 random:.7 chance:.7 coincidence:.8 predict:.8 data:.8 track:.6 in_common:1.2 analog:1 similar:.7 structure:.5 system:.6 spread:.6 swarm:1 tipping:1 oscillat:1 season:.6 fluke:1 =my:.2'),
+  bonus:c=>{const b=[];if(c.nums.length>=8)b.push([1.6,`${c.nums.length} numbers to test`]);if(c.trackerHit)b.push([1.2,'your Pattern Tracker data']);return b;}},
+];
+const A=id=>AGENTS.find(a=>a.id===id);
+const CON={x:380,y:236};
+
+// ---------- stage drawing ----------
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function buildStage(){
+  const s=$('stage');s.innerHTML='';
+  [110,190,270].forEach(r=>el('path',{class:'seatarc',d:`M ${CON.x-r*1.45} ${CON.y} A ${r*1.45} ${r} 0 0 1 ${CON.x+r*1.45} ${CON.y}`},s));
+  AGENTS.forEach(a=>{
+    const mx=(CON.x+a.x)/2,my=Math.min(CON.y,a.y)-10;
+    const p=el('path',{class:'route',id:'r-'+a.id,d:`M ${CON.x} ${CON.y-30} Q ${mx} ${my} ${a.x} ${a.y+34}`,stroke:`var(${a.col})`,'stroke-width':2},s);
+    const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;a.L=L;});
+  const cg=el('g',{class:'con',id:'n-con'},s);
+  [1,2,3].forEach(i=>el('circle',{class:'wave w'+i,cx:CON.x,cy:CON.y,r:30},cg));
+  const pod=el('g',{class:'podium'},cg);
+  el('circle',{cx:CON.x,cy:CON.y,r:30,fill:'var(--con)'},pod);
+  el('text',{x:CON.x,y:CON.y,class:'glyph'},pod).textContent='🎼';
+  el('line',{class:'baton',x1:CON.x+18,y1:CON.y-18,x2:CON.x+46,y2:CON.y-46},cg);
+  el('text',{x:CON.x,y:CON.y+48,class:'nm'},cg).textContent='conductor';
+  const C=2*Math.PI*38;
+  AGENTS.forEach(a=>{
+    const g=el('g',{class:'ag off',id:'n-'+a.id,transform:`translate(${a.x} ${a.y})`,tabindex:0,role:'button',style:`--c:var(${a.col})`},s);
+    g.setAttribute('aria-label',`${a.id}: ${a.role}. Press to add or rest.`);
+    el('circle',{class:'halo',r:40,fill:`var(${a.col})`},g);
+    el('circle',{class:'track',r:38},g);
+    const sp=el('g',{class:'spin'},g);
+    const ring=el('circle',{class:'ring',r:38,stroke:`var(${a.col})`,transform:'rotate(-90)'},sp);
+    ring.style.strokeDasharray=C;ring.style.strokeDashoffset=C;
+    el('circle',{class:'seat',r:31,stroke:`var(${a.col})`},g);
+    el('text',{class:'glyph',y:0},g).textContent=a.glyph;
+    el('text',{class:'nm',y:56},g).textContent=a.short;
+    el('text',{class:'rl',y:-46,fill:`var(${a.col})`,id:'rl-'+a.id},g).textContent='';
+    el('text',{class:'mark',x:28,y:-26,id:'mk-'+a.id},g).textContent='';
+    const t=()=>toggleAgent(a.id);g.addEventListener('click',t);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
+  });
+}
+function setStage(state,msg){const s=$('stage');s.classList.remove('listening','routing','playing','done');if(state)s.classList.add(state);if(msg!=null)$('msg').innerHTML=msg;}
+function setNode(id,state,prog){
+  const g=$('n-'+id);if(!g)return;g.classList.remove('busy','done','rest','off','on');
+  state.split(' ').forEach(s=>s&&g.classList.add(s));
+  const ring=g.querySelector('.ring'),C=2*Math.PI*38;
+  if(prog!=null)ring.style.strokeDashoffset=C*(1-Math.max(0,Math.min(1,prog)));
+  $('mk-'+id).textContent=state.includes('done')?'✓':state.includes('rest')?'–':'';
+  $('mk-'+id).setAttribute('fill',state.includes('done')?'var(--good)':'var(--muted)');
+}
+function drawRoutes(routing){
+  AGENTS.forEach(a=>{const p=$('r-'+a.id),R=routing[a.id];
+    p.setAttribute('stroke-width',(1.5+6*R.r).toFixed(1));
+    p.classList.toggle('on',R.on);p.classList.toggle('off',!R.on);
+    p.style.strokeDashoffset=R.on?0:a.L;
+    $('rl-'+a.id).textContent=Math.round(R.r*100)+'%';
+    const g=$('n-'+a.id);if(!g.classList.contains('done')&&!g.classList.contains('busy'))setNode(a.id,R.on?'on':'off',0);});
+}
+function sendNote(a){
+  if(RM)return;const p=$('r-'+a.id),L=p.getTotalLength(),dot=el('circle',{r:4.5,fill:`var(${a.col})`},$('stage'));
+  const t0=performance.now(),dur=750+Math.random()*250;
+  (function step(now){const t=Math.min(1,(now-t0)/dur),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,pt=p.getPointAtLength(L*(1-e));
+    dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
+    if(t<1)requestAnimationFrame(step);else{dot.remove();const c=$('n-con');c.classList.remove('beat');void c.getBBox();c.classList.add('beat');}})(t0);
+}
+
+// ---------- routing ----------
+let ctx=null,overrides={},results={},runId=0,journalId=null;
+function route(c){
+  const K=textKey(c.q),out={};
+  AGENTS.forEach(a=>{let s=0;const why=[];
+    hits(K,a.cues).forEach(([,w,word])=>{s+=w;if(!why.includes(word))why.push(word);});
+    a.bonus(c).forEach(([w,t])=>{s+=w;why.push(t);});
+    out[a.id]={s,r:1-Math.exp(-s/1.6),why,auto:false};out[a.id].auto=out[a.id].r>=0.33;});
+  if(!AGENTS.some(a=>out[a.id].auto)){const best=[...AGENTS].sort((x,y)=>out[y.id].s-out[x.id].s)[0];if(out[best.id].s>0)out[best.id].auto=true;}
+  AGENTS.forEach(a=>{const o=overrides[a.id];out[a.id].on=o===undefined?out[a.id].auto:o;});
+  return out;
+}
+function renderRouting(R){
+  $('routing').innerHTML=AGENTS.map(a=>{const r=R?R[a.id]:{r:0,on:!!overrides[a.id],why:[]},who=r.on?'click to rest':'click to bring in';
+    return `<div class="rrow ${r.on?'':'off'}" style="--c:var(${a.col})"><div class="h"><span>${a.glyph} ${esc(a.short)}</span>
+      <button class="sm tog ${r.on?'on':''}" data-a="${a.id}" title="${who}">${r.on?'playing':'resting'}</button></div>
+      <div class="rbar"><i data-w="${Math.round(r.r*100)}"></i></div>
+      <div class="cues">${r.why.length?'heard: '+r.why.slice(0,4).map(esc).join(' · '):esc(a.role)}</div></div>`;}).join('');
+  $('routing').querySelectorAll('.tog').forEach(b=>b.onclick=()=>toggleAgent(b.dataset.a));
+  animateIn($('routing'));
+}
+function animateIn(root){requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  root.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%');
+  root.querySelectorAll('[data-x]').forEach(e=>e.style.left=e.dataset.x+'%');
+  root.querySelectorAll('[data-rot]').forEach(e=>e.style.transform=`rotate(${e.dataset.rot}deg)`);
+  root.querySelectorAll('[data-scale]').forEach(e=>e.style.transform='scale(1)');}));}
+async function toggleAgent(id){
+  if(!ctx){overrides[id]=!overrides[id];renderRouting(null);setNode(id,overrides[id]?'on':'off',0);return;}
+  const cur=ctx.routing[id].on;
+  ctx.routing[id].on=!cur;renderRouting(ctx.routing);drawRoutes(ctx.routing);
+  if(!cur){const my=runId;setStage('playing',`Bringing in the ${A(id).short}…`);await playAgent(A(id),my);if(my!==runId)return;setStage('done');}
+  else{delete results[id];document.querySelector(`.part[data-a="${id}"]`)?.remove();setNode(id,'off',0);}
+  synthesize();
+}
+
+// ---------- performance ----------
+async function listen(q){
+  const T=trackerData(),K=textKey(q);
+  const c={q,cands:candidates(q),compounds:[],taxon:null,wiki:null,nums:numbers(q),tracker:T,trackerHit:false};
+  if(T&&T.entries.length>=8)c.trackerHit=/\b(my|data|tracked|tracker|logged|log)\b/i.test(q)||T.metrics.some(m=>K.low.includes(' '+mbase(m).toLowerCase()));
+  const [comps,tax]=await Promise.all([resolveCompounds(c.cands,q).catch(()=>Object.assign([],{failed:true})),resolveTaxon(c.cands).catch(()=>null)]);
+  c.compounds=comps;c.taxon=tax;c.pcFailed=!!comps.failed;c.aliases=aliasHits(q);
+  c.wiki=await resolveWiki(c).catch(()=>null);
+  c.focus=comps[0]?.title||tax?.canonicalName||c.wiki?.title||c.cands[0]||'';
+  c.focusLabel=comps[0]?.title||(tax?(tax.vernacular?`${tax.vernacular} (${tax.canonicalName})`:tax.canonicalName):'')||c.wiki?.title||c.cands[0]||'';
+  return c;
+}
+function renderFocus(c){
+  const f=[];
+  c.compounds.forEach(m=>f.push(`🧪 ${esc(m.title)} · PubChem ${m.cid}`));
+  if(c.taxon)f.push(`🌱 ${esc(c.taxon.vernacular||c.taxon.canonicalName)} · <i>${esc(c.taxon.canonicalName)}</i>`);
+  if(c.wiki)f.push(`📖 ${esc(c.wiki.title)}`);
+  if(c.nums.length>=8)f.push(`🔢 ${c.nums.length} numbers`);
+  if(c.trackerHit)f.push(`📈 your tracker data`);
+  if(!f.length)f.push('nothing specific recognized; the team will try anyway');
+  $('focus').innerHTML=f.map((x,i)=>`<span class="fchip" style="animation-delay:${i*90}ms">${x}</span>`).join('');
+}
+async function perform(){
+  const q=$('q').value.trim();if(!q){$('q').focus();return;}
+  const my=++runId;results={};journalId=null;ctx=null;
+  $('parts').innerHTML='';$('score').hidden=true;$('handoff').hidden=true;$('focus').innerHTML='';
+  AGENTS.forEach(a=>{setNode(a.id,'off',0);const p=$('r-'+a.id);p.classList.remove('on','off');p.style.strokeDashoffset=a.L;$('rl-'+a.id).textContent='';});
+  setStage('listening','Listening: working out what your question is about…');
+  ctx=await listen(q);if(my!==runId)return;
+  renderFocus(ctx);
+  setStage('routing','Choosing who plays…');
+  ctx.routing=route(ctx);overrides={};renderRouting(ctx.routing);drawRoutes(ctx.routing);
+  await wait(950);if(my!==runId)return;
+  const on=AGENTS.filter(a=>ctx.routing[a.id].on);
+  setStage('playing',on.length?`${on.map(a=>a.glyph+' '+a.short).join(', ')} ${on.length>1?'are':'is'} playing. Each ring fills as its sources answer.`:'No specialist matched, so the conductor answers alone.');
+  await Promise.all(on.map(a=>playAgent(a,my)));
+  if(my!==runId)return;
+  setStage('done');synthesize();
+  try{const k='ube.concepts',s=new Set(JSON.parse(localStorage.getItem(k)||'[]'));if(ctx.focus){s.add(ctx.focus);localStorage.setItem(k,JSON.stringify([...s]));}}catch(e){}
+}
+function partShell(a){
+  const d=document.createElement('section');d.className='card part';d.dataset.a=a.id;d.style.setProperty('--c',`var(${a.col})`);
+  d.innerHTML=`<h3><span>${a.glyph} ${esc(a.id)} <span class="muted small" style="font-weight:400">· browser twin</span></span><span class="pill"></span></h3>
+    <div class="srcs"></div><div class="body"><div class="skel" style="width:80%"></div><div class="skel" style="width:60%"></div><div class="skel" style="width:70%"></div></div>`;
+  const order=AGENTS.map(x=>x.id),parts=$('parts');
+  const after=[...parts.children].find(ch=>order.indexOf(ch.dataset.a)>order.indexOf(a.id));
+  parts.insertBefore(d,after||null);return d;
+}
+async function playAgent(a,my){
+  setNode(a.id,'busy',0.06);
+  const card=partShell(a);let total=3,done=0;
+  const rep={plan:n=>{total=Math.max(1,n);},tick:(label,ok)=>{done++;setNode(a.id,'busy',Math.max(.06,done/total));
+    card.querySelector('.srcs').insertAdjacentHTML('beforeend',`<span class="src ${ok?'':'off'}"><span class="dot"></span>${esc(label)}</span>`);
+    if(ok)sendNote(a);}};
+  let res;
+  try{res=await a.play(ctx,rep);}catch(e){res=rest('This part could not play ('+(e.message||e)+').');}
+  if(my!==runId||!ctx.routing[a.id].on){card.remove();return;}
+  results[a.id]=res;
+  const pill=card.querySelector('.pill');pill.outerHTML=sureTag(res.sure);
+  card.classList.toggle('rest',!!res.rest);
+  card.querySelector('.body').innerHTML=res.html;animateIn(card);if(res.after)res.after(card);
+  setNode(a.id,res.rest?'rest':'done',1);
+}
+const rest=msg=>({rest:true,sure:null,headline:[],html:`<p class="muted" style="margin:0">${msg}</p>`,brief:[],steps:[]});
+const SURECLS={'solid':'solid','debated':'debated','a guess':'guess','a dream worth testing':'dream'};
+const sureTag=s=>s?`<span class="sure ${SURECLS[s]||'guess'}">${esc(s)}</span>`:'<span class="sure guess">resting</span>';
+
+// ---------- the four parts ----------
+A('chemist').play=async(c,rep)=>{
+  if(!c.compounds.length)return rest(c.pcFailed?'PubChem is busy right now, so the chemist could not look anything up. Try again in a minute.'
+    :'No molecule named in the question, so the chemist rests. Name one ("caffeine", "baking soda", "chlorophyll") and it will play.');
+  rep.plan(c.compounds.length*2);
+  const html=[],head=[],brief=[];
+  for(const m of c.compounds){
+    rep.tick('PubChem: '+m.title,true);
+    try{const d=await pcget(PUG+'compound/cid/'+m.cid+'/description/JSON');
+      m.desc=firstSentences((d.InformationList?.Information||[]).map(i=>i.Description).find(Boolean)||'',2);rep.tick('PubChem description',true);}
+    catch(e){m.desc='';rep.tick('description (busy)',false);}
+    const comp=parseFormula(m.formula),els=Object.keys(comp),known=els.every(e=>AW[e]);
+    const tot=known?els.reduce((s,e)=>s+AW[e]*comp[e],0):0;
+    const atoms=els.map((e,i)=>`<span class="atom" style="animation-delay:${i*70}ms"><b style="background:${CPK[e]||'#ff69b4'}">${esc(e)}</b>×${comp[e]}</span>`).join('');
+    const mass=known?`<div class="mass" title="share of the molecule's mass">${els.map(e=>`<i data-w="${(100*AW[e]*comp[e]/tot).toFixed(1)}" style="background:${CPK[e]||'#ff69b4'}" title="${e}: ${(100*AW[e]*comp[e]/tot).toFixed(1)}% of the mass"></i>`).join('')}</div>
+      <div class="small muted">${els.map(e=>`${e} ${(100*AW[e]*comp[e]/tot).toFixed(1)}%`).join(' · ')} <i>of the mass</i></div>`:'';
+    const G=[['Mass ≤ 500',m.mw,500],['Oil-loving (logP) ≤ 5',m.xlogp,5],['H-bond donors ≤ 5',m.hbd,5],['H-bond acceptors ≤ 10',m.hba,10]];
+    const gauges=G.map(([lab,v,lim])=>{if(v==null)return `<div class="gauge"><span>${lab}</span><span class="muted small">no value</span><span class="gv">n/a</span></div>`;
+      const x=Math.max(0,Math.min(100,50*v/lim)),ok=v<=lim;
+      return `<div class="gauge"><span>${lab}</span><div class="track2"><div class="lim"></div><div class="mk" data-x="${x.toFixed(1)}" style="background:${ok?'var(--good)':'var(--warn)'}"></div></div><span class="gv" style="color:${ok?'var(--good)':'var(--warn)'}">${fmt(v)}</span></div>`;}).join('');
+    html.push(`<div class="chem"><div class="mol"><img alt="2D structure of ${esc(m.title)}" src="${PUG}compound/cid/${m.cid}/PNG?image_size=248x248" onload="this.classList.add('in')" onerror="this.parentNode.textContent='structure image unavailable'"></div>
+      <div style="min-width:0"><div><b>${esc(m.title)}</b> <a class="small" href="https://pubchem.ncbi.nlm.nih.gov/compound/${m.cid}" target="_blank" rel="noopener">CID ${m.cid} ↗</a></div>
+      <div class="formula">${fmtFormula(m.formula)}</div><div class="small muted">${fmt(m.mw)} g/mol</div><div class="atoms">${atoms}</div>${mass}</div></div>
+      ${m.desc?`<p class="small" style="margin:8px 0 0">${esc(m.desc)}</p>`:''}
+      <div class="lbl">Rule of five (does it look like a pill that absorbs well?) · passes ${m.lip.pass}/${m.lip.known}</div>
+      <div class="gauges">${gauges}</div>`);
+    head.push(`<b>${esc(m.title)}</b> is ${fmtFormula(m.formula)}, ${fmt(m.mw)} g/mol${m.lip.known===4&&m.lip.pass===4?'. It is small and passes all four rule-of-five checks':''}.`);
+    brief.push(`${m.title} (PubChem CID ${m.cid}): ${m.formula}, MW ${m.mw} g/mol, XLogP ${m.xlogp??'n/a'}, TPSA ${m.tpsa??'n/a'} Å², H-bond donors ${m.hbd}, acceptors ${m.hba}; Lipinski ${m.lip.pass}/${m.lip.known}.${m.desc?' PubChem: '+m.desc:''}`);
+  }
+  html.push(`<p class="note">The rule of five is a rule of thumb for how well a pill absorbs. It is not a verdict on safety or on whether something works. Values come straight from PubChem.</p>`);
+  const m0=c.compounds[0];
+  return{sure:'solid',headline:head,html:html.join(''),brief,
+    steps:[`Spin <b>${esc(m0.title)}</b> around in 3D, free in your browser: <a href="https://pubchem.ncbi.nlm.nih.gov/compound/${m0.cid}#section=3D-Conformer" target="_blank" rel="noopener">PubChem 3D ↗</a> <span class="muted">(1 min)</span>`]};
+};
+
+A('botanist-pharmacologist').play=async(c,rep)=>{
+  const focus=c.compounds[0]?.title||c.taxon?.canonicalName||c.wiki?.title||c.cands[0];
+  if(!focus)return rest('Nothing to look up yet. Name a plant, a compound or a condition.');
+  const fw=new Set(contentWords(focus).concat(contentWords(c.taxon?.vernacular||''),contentWords(c.compounds[0]?.asked||''),contentWords(c.taxon?.asked||'')));
+  const extra=contentWords(c.q).filter(w=>!fw.has(w)&&!fw.has(singular(w))&&w.length>=4).slice(0,2);
+  const m0=c.compounds[0];
+  rep.plan(5+(c.taxon?1:0)+(m0?.inchikey?1:0));
+  const out=[],brief=[],head=[],steps=[];
+  const jobs=[];
+  if(c.taxon)jobs.push(jget(GBIF+'occurrence/search?limit=0&taxonKey='+c.taxon.key).then(d=>{rep.tick('GBIF records',true);return d.count;}).catch(()=>{rep.tick('GBIF records',false);return null;}));
+  else jobs.push(Promise.resolve(null));
+  if(m0?.inchikey)jobs.push((async()=>{try{
+      const d=await jget(CHEMBL+'molecule.json?only=molecule_chembl_id,pref_name,max_phase,molecule_hierarchy&molecule_structures__standard_inchi_key='+m0.inchikey);
+      const mol=d.molecules?.[0];if(!mol){rep.tick('ChEMBL',true);return{none:true};}
+      const pid=mol.molecule_hierarchy?.parent_chembl_id||mol.molecule_chembl_id;
+      const mm=await jget(CHEMBL+'mechanism.json?limit=6&only=mechanism_of_action,action_type&molecule_chembl_id='+pid);
+      rep.tick('ChEMBL',true);return{id:pid,phase:+mol.max_phase||0,mech:[...new Set((mm.mechanisms||[]).map(x=>x.mechanism_of_action).filter(Boolean))]};
+    }catch(e){rep.tick('ChEMBL',false);return null;}})());
+  else jobs.push(Promise.resolve(null));
+  // evidence ladder: with the question's other words first; fall back to the focus alone if that's empty
+  let base=`"${focus}"`+extra.map(w=>` AND ${w}`).join(''),fell=false;
+  let all=await epmcCount(base).catch(()=>null);
+  if(extra.length&&all!=null&&all<5){fell=true;base=`"${focus}"`;all=await epmcCount(base).catch(()=>null);}
+  rep.tick('Europe PMC: all papers',all!=null);
+  const ctTerm=[focus,...(fell?[]:extra)].join(' ');
+  const RUNGS=[['meta','Systematic reviews & meta-analyses',`${base} AND (PUB_TYPE:"meta-analysis" OR PUB_TYPE:"systematic-review")`],
+    ['rct','Randomized controlled trials',`${base} AND PUB_TYPE:"randomized controlled trial"`],
+    ['ct','Registered clinical studies',null],['rev','Review articles',`${base} AND PUB_TYPE:"review"`],['all','All papers',base]];
+  const counts=await Promise.all(RUNGS.map(([k,,q])=>k==='all'?Promise.resolve(all):k==='ct'
+    ?jget('https://clinicaltrials.gov/api/v2/studies?countTotal=true&pageSize=1&fields=NCTId&query.term='+enc(ctTerm)).then(d=>{rep.tick('ClinicalTrials.gov',true);return d.totalCount??0;}).catch(()=>{rep.tick('ClinicalTrials.gov',false);return null;})
+    :epmcCount(q).then(n=>{rep.tick('Europe PMC: '+k,true);return n;}).catch(()=>{rep.tick('Europe PMC: '+k,false);return null;})));
+  const [occ,chem]=await Promise.all(jobs);
+  const N={};RUNGS.forEach(([k],i)=>N[k]=counts[i]);
+  // taxon lineage
+  if(c.taxon){const t=c.taxon,ranks=[['kingdom',t.kingdom],['phylum',t.phylum],['class',t.cls],['order',t.order],['family',t.family],['genus',t.genus],['species',t.species]].filter(x=>x[1]);
+    out.push(`<div class="lbl">Where it sits on the tree of life (GBIF)</div><div class="lineage">${ranks.map(([r,v],i)=>`<div class="${i===ranks.length-1?'leaf':''}" style="animation-delay:${i*110}ms"><em>${r}</em> ${r==='genus'||r==='species'?`<i>${esc(v)}</i>`:esc(v)}</div>`).join('')}</div>
+      <div class="small">${occ!=null?`Recorded <b>${fmt(occ)}</b> times in the wild, worldwide · `:''}<a href="https://www.gbif.org/species/${t.key}" target="_blank" rel="noopener">GBIF map ↗</a></div>`);
+    head.push(`<b>${esc(t.vernacular||t.canonicalName)}</b> is <i>${esc(t.canonicalName)}</i>${t.family?`, in the family ${esc(t.family)}`:''}${occ?`, with ${fmt(occ)} records worldwide`:''}.`);
+    brief.push(`Taxon (GBIF ${t.key}): ${t.sci}; ${[t.kingdom,t.phylum,t.cls,t.order,t.family].filter(Boolean).join(' > ')}; ${occ!=null?fmt(occ)+' occurrence records':''}`);}
+  if(chem&&!chem.none){const ph=chem.phase>=4?'an approved medicine somewhere (phase 4)':chem.phase>0?`tested in clinical phase ${chem.phase}`:'not in clinical development';
+    out.push(`<div class="mech"><b>How it acts (ChEMBL, curated):</b> ${chem.mech.length?chem.mech.map(esc).join('; '):'no curated mechanism on file'}<br><span class="small muted">Status: ${ph} · <a href="https://www.ebi.ac.uk/chembl/compound_report_card/${chem.id}/" target="_blank" rel="noopener">${chem.id} ↗</a></span></div>`);
+    if(chem.mech.length)head.push(`It acts as: ${chem.mech.slice(0,2).map(esc).join('; ')} <span class="muted">(ChEMBL)</span>.`);
+    brief.push(`ChEMBL ${chem.id}: mechanism ${chem.mech.join('; ')||'none on file'}; max phase ${chem.phase}.`);}
+  // ladder
+  const mx=Math.log10(Math.max(10,...Object.values(N).filter(v=>v!=null))+1);
+  const gr=N.all==null?{g:'unknown',sure:'a guess',t:'Europe PMC did not answer; try again in a minute'}
+    :N.meta>=3?{g:'well-studied',sure:'solid',t:'systematic reviews exist, the strongest kind of summary'}
+    :N.rct>=3?{g:'tested in trials',sure:'debated',t:'randomized trials exist, but few or no reviews pool them'}
+    :(N.all||0)>=20?{g:'studied, rarely trialed',sure:'a guess',t:'plenty of papers, but little controlled testing in people'}
+    :(N.all||0)>0?{g:'thin',sure:'a guess',t:'only a handful of papers'}:{g:'unexplored',sure:'a dream worth testing',t:'no papers found for this exact combination'};
+  const label=`${focus}${fell||!extra.length?'':' + '+extra.join(' + ')}`;
+  out.push(`<div class="lbl">Evidence ladder: how much has been studied? (${esc(label)})</div>
+    ${fell?`<div class="small muted">Few papers combine ${esc(focus)} with “${esc(extra.join(' '))}”, so this shows ${esc(focus)} on its own.</div>`:''}
+    <div class="ladder">${RUNGS.map(([k,lab,q],i)=>{const n=N[k],w=n==null?0:Math.max(n?3:0,100*Math.log10(n+1)/mx);
+      const href=k==='ct'?'https://clinicaltrials.gov/search?term='+enc(ctTerm):epmcLink(q);
+      return `<a class="rung" href="${href}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div class="bar"><i data-w="${w.toFixed(1)}" style="transition-delay:${(4-i)*140}ms"></i><span>${lab}</span></div><div class="n">${n==null?'—':fmt(n)}</div></a>`;}).join('')}</div>
+    <div class="grade">Evidence base: <b>${gr.g}</b>: ${gr.t}.</div>
+    <p class="note">Counting is not reading. A big number means lots of study, not that the answer is “yes”. Click a rung to see the papers.</p>`);
+  head.push(`Evidence base for ${esc(label)}: <b>${gr.g}</b> (${N.meta==null?'?':fmt(N.meta)} systematic reviews, ${N.rct==null?'?':fmt(N.rct)} randomized trials, ${N.all==null?'?':fmt(N.all)} papers).`);
+  brief.push(`Evidence counts for [${label}]: systematic reviews/meta-analyses ${N.meta}, RCTs ${N.rct}, registered clinical studies ${N.ct}, reviews ${N.rev}, all papers ${N.all} (Europe PMC, ClinicalTrials.gov). Grade by count only: ${gr.g}.`);
+  if(N.meta)steps.push(`Read the newest systematic review, free: <a href="${epmcLink(RUNGS[0][2])}&sortBy=FIRST_PDATE_D" target="_blank" rel="noopener">Europe PMC ↗</a> <span class="muted">(10–15 min; the abstract's last lines give the verdict)</span>`);
+  else if(c.taxon)steps.push(`See where it grows near you: <a href="https://www.gbif.org/species/${c.taxon.key}" target="_blank" rel="noopener">GBIF map ↗</a> <span class="muted">(free, 2 min)</span>`);
+  else if(N.all)steps.push(`Skim the most-cited papers: <a href="${epmcLink(base)}&sortBy=CITED" target="_blank" rel="noopener">Europe PMC ↗</a> <span class="muted">(free)</span>`);
+  return{sure:gr.sure,evidence:{grade:gr.g,N,label},headline:head,html:out.join(''),brief,steps};
+};
+
+A('plant-visionary').play=async(c,rep)=>{
+  const lk=lineageOf(c),L=lk?LINEAGES[lk]:null;
+  const focus=c.taxon?.vernacular||c.focus||c.cands[0];
+  if(!L&&!focus)return rest('Give the visionary something to dream about: a plant, a thing, a problem.');
+  let sparks;
+  if(L){const sci=c.taxon&&LIN_BY_FAM[c.taxon.family]===lk?c.taxon.genus||L.sci:L.sci;
+    const off=hash(c.q)%L.sparks.length;
+    sparks=L.sparks.map((s,i)=>({s,r:relQ(c,s[0]),o:(i-off+L.sparks.length)%L.sparks.length})).sort((a,b)=>b.r-a.r||a.o-b.o)
+      .slice(0,3).map(({s:[t,kw]})=>({html:esc(t),q:`"${sci}" AND "${kw}"`,kw}));}
+  else{const ls=lensScores(c),top=ls.filter(x=>x.s>0).slice(0,3);
+    const h=hash(focus);while(top.length<3){const x=ls[(h+top.length*4)%ls.length];if(!top.includes(x))top.push(x);else top.push(ls.find(y=>!top.includes(y)));}
+    const own=new Set(contentWords(c.q+' '+focus).map(singular));
+    const fresh=t=>!contentWords(t).map(singular).some(w=>own.has(w));   // never compare a thing with itself
+    sparks=top.map(({L:lz},i)=>{const tws=lz.twins.filter(fresh),pool=tws.length?tws:lz.twins,tw=pool[(h+i)%pool.length];
+      return{html:`What if <b>${esc(focus)}</b> works like <b>${esc(tw)}</b>? Both might share a <i>${esc(lz.name.toLowerCase())}</i> structure: ${esc(lz.plain)}. What carries over, and what breaks?`,q:`"${focus}" AND "${lz.qt}"`,kw:lz.qt};});}
+  rep.plan(sparks.length);
+  const counts=await Promise.all(sparks.map(s=>epmcCount(s.q).then(n=>{rep.tick('Europe PMC: '+s.kw,true);return n;}).catch(()=>{rep.tick('Europe PMC: '+s.kw,false);return null;})));
+  sparks.forEach((s,i)=>{s.n=counts[i];s.nov=s.n==null?.5:Math.max(0,Math.min(1,1-Math.log10(s.n+1)/4));});
+  const gauge=s=>`<div class="nov"><svg viewBox="0 0 100 56" aria-hidden="true"><defs><linearGradient id="g${hash(s.q)}"><stop offset="0" stop-color="var(--warn)"/><stop offset="1" stop-color="var(--con)"/></linearGradient></defs>
+      <path d="M8 48 A42 42 0 0 1 92 48" fill="none" stroke="url(#g${hash(s.q)})" stroke-width="7" stroke-linecap="round"/>
+      <line class="needle" x1="50" y1="48" x2="50" y2="12" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" style="transform:rotate(-90deg)" data-rot="${(-90+180*s.nov).toFixed(0)}"/><circle cx="50" cy="48" r="4" fill="var(--ink)"/></svg>
+      ${s.n==null?'unknown':s.n===0?'<b>open territory</b>':`<b>${fmt(s.n)}</b> papers`}</div>`;
+  const html=[];
+  if(L){html.push(`<div class="lbl">${esc(L.title)}</div><div class="rel">${L.relatives.map(r=>`<span>${esc(r)}</span>`).join('')}</div>
+    <div class="lbl">Timeline</div><div class="tl">${L.timeline.map(([y,t,s],i)=>`<div style="animation-delay:${i*120}ms"><b>${esc(y)}</b> ${esc(t)} ${s!=='solid'?sureTag(s):''}</div>`).join('')}</div>`);}
+  html.push(`<div class="lbl">What-if sparks · the needle shows how crowded the research is</div>
+    ${sparks.map((s,i)=>`<div class="spark" style="animation-delay:${i*120}ms"><div>${s.html}<div class="meta">${sureTag('a dream worth testing')} · <a href="${epmcLink(s.q)}" target="_blank" rel="noopener">who's already working here? ↗</a></div></div>${gauge(s)}</div>`).join('')}
+    <p class="note">Few papers = open territory, or a dead end nobody wrote up. Either way, it's worth a look before you invest time.</p>`);
+  const best=[...sparks].sort((a,b)=>b.nov-a.nov)[0];
+  const tl=L?[...L.timeline].sort((a,b)=>relQ(c,b[1])-relQ(c,a[1]))[0]:null;
+  return{sure:'a dream worth testing',headline:[(L?`From the history of ${esc(L.title.replace(/^The /,'the '))}: ${esc(tl[1])} (${esc(tl[0])}).`:'')+
+      ` Most open idea: “${best.html.replace(/<[^>]+>/g,'').slice(0,110)}…” (${best.n==null?'?':fmt(best.n)} papers).`],
+    html:html.join(''),brief:sparks.map(s=>`Spark (a dream worth testing): ${s.html.replace(/<[^>]+>/g,'')} [Europe PMC hits for ${s.q}: ${s.n}]`),
+    steps:[`Explore the most open spark in <a href="node-explorer.html?q=${enc(focus)}">Node Explorer</a>, then check who's working there. <span class="muted">(free, 10 min)</span>`]};
+};
+
+A('pattern-theorist').play=async(c,rep)=>{
+  rep.plan(2);
+  const ls=lensScores(c),mx=Math.max(1,...ls.map(x=>x.s)),top=ls.filter(x=>x.s>0).slice(0,2);
+  rep.tick('pattern lenses (computed here)',true);
+  // radar
+  const R=72,cx=100,cy=100,n=LENSES.length,ang=i=>-Math.PI/2+i*2*Math.PI/n;
+  const val=k=>(ls.find(x=>x.L.k===k).s/mx);
+  const pts=LENSES.map((L,i)=>{const v=.08+.92*val(L.k);return`${(cx+R*v*Math.cos(ang(i))).toFixed(1)},${(cy+R*v*Math.sin(ang(i))).toFixed(1)}`;}).join(' ');
+  const grid=[.33,.66,1].map(f=>`<polygon points="${LENSES.map((_,i)=>`${(cx+R*f*Math.cos(ang(i))).toFixed(1)},${(cy+R*f*Math.sin(ang(i))).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--line)"/>`).join('');
+  const labs=LENSES.map((L,i)=>{const x=cx+(R+16)*Math.cos(ang(i)),y=cy+(R+16)*Math.sin(ang(i));
+    return`<text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}" text-anchor="${Math.abs(x-cx)<8?'middle':x>cx?'start':'end'}">${L.k}</text>`;}).join('');
+  const radar=`<svg class="radar" viewBox="-36 0 272 200" role="img" aria-label="Pattern fingerprint">${grid}${labs}<polygon class="shape" data-scale="1" points="${pts}" fill="color-mix(in srgb,var(--pat) 35%,transparent)" stroke="var(--pat)" stroke-width="2"/></svg>`;
+  const lensHtml=top.length?top.map(({L},i)=>`<div class="lens" style="animation-delay:${i*150}ms"><b>${esc(L.name)}</b>: ${esc(L.plain)}.<br>
+      <span class="muted">Where else this lives:</span> ${esc(L.twins.slice(0,3).join(' · '))}<br><span class="muted">How not to fool yourself:</span> ${esc(L.nul)}</div>`).join('')
+    :'<div class="lens">No clear structure in the words alone. Bring data (below) and it can be tested.</div>';
+  // data test
+  const D=pickData(c);let dataHtml='',verdict=null,after=null,brief=[],head=[];
+  if(D){const T=nullTest(D,1000);
+    verdict=T.p<0.05&&Math.abs(T.obs)>=(D.kind==='cycle'?0.25:0.4)?{t:'beats chance',sure:'solid'}:T.p<0.15?{t:'maybe; needs more data',sure:'debated'}:{t:'chance could easily do this',sure:'a guess'};
+    dataHtml=`<div class="lbl">Real or a fluke? ${esc(D.label)}</div><canvas class="null" aria-label="Distribution of results from shuffled data, with your result marked"></canvas>
+      <div class="verdict" aria-live="polite"></div>
+      <p class="note">Grey bars: what 1,000 shuffled copies of your data produce, i.e. pure chance. Colored line: your actual result. The colored tail = shuffles at least as extreme as yours. ${D.kind==='pair'?'Moving together is not the same as one causing the other.':''}</p>`;
+    after=card=>animateNull(card.querySelector('canvas.null'),card.querySelector('.verdict'),T,D,verdict);
+    head.push(`${esc(D.label)}: ${D.sym} = ${T.obs.toFixed(2)}${D.kind==='cycle'?` (repeats about every ${D.lag} entries)`:''}; only ${T.k} of 1,000 shuffles were as extreme (p ≈ ${T.p.toFixed(3)}): <b>${verdict.t}</b>.`);
+    brief.push(`Null test on ${D.label} (n=${D.y.length}): ${D.sym}=${T.obs.toFixed(3)}${D.kind==='cycle'?` at lag ${D.lag}`:''}, permutation p=${T.p.toFixed(4)} (1000 shuffles) -> ${verdict.t}.`);
+  }else dataHtml=`<div class="lbl">Real or a fluke?</div><div class="small muted">No data to test yet. Put 8 or more numbers in your question, or log something in <a href="pattern-tracker.html">Pattern Tracker</a>, then ask again. The pattern-theorist will shuffle your data 1,000 times to see if chance alone could produce it.</div>`;
+  rep.tick(D?'null test: 1,000 shuffles':'null test: no data',!!D);
+  if(top.length){head.unshift(`Structure to look for: <b>${esc(top[0].L.name.toLowerCase())}</b>: ${esc(top[0].L.plain)}, as in ${esc(top[0].L.twins[0])}.`);
+    brief.unshift(`Pattern lenses (keyword heuristic): ${top.map(x=>x.L.name+' '+(x.s/mx).toFixed(2)).join(', ')}. Null to use: ${top[0].L.nul}`);}
+  const T0=top[0]?.L.tool||['pattern-tracker.html','Pattern Tracker'];
+  return{sure:verdict?verdict.sure:'a guess',verdict,headline:head,html:`<div class="pat"><div>${radar}</div><div>${lensHtml}</div></div>${dataHtml}`,brief,after,
+    steps:[D?`Keep logging. You have ${D.y.length} points; 30 or more makes the verdict sturdier. <a href="pattern-tracker.html">Pattern Tracker</a> <span class="muted">(1 min/day)</span>`
+      :`Test it on real data: log it daily in <a href="${T0[0]}">${T0[1]}</a> for 2–3 weeks. It runs this same shuffle test for you. <span class="muted">(free, 1 min/day)</span>`]};
+};
+function pickData(c){
+  const wantCycle=/cycl|rhythm|repeat|period|season|weekly|daily/i.test(c.q);
+  const series=(name,y)=>wantCycle&&y.length>=10
+    ?{kind:'cycle',label:`does ${name} repeat on a cycle?`,y,stat:v=>bestLag(v).ac,two:false,sym:'autocorrelation',lag:bestLag(y).lag}
+    :{kind:'trend',label:`is there a real trend in ${name}?`,y,stat:v=>pear(v.map((_,i)=>i),v),two:true,sym:'r'};
+  if(c.nums.length>=8)return series('your numbers',c.nums);
+  if(!c.trackerHit)return null;
+  const T=c.tracker,ms=T.metrics,K=textKey(c.q),named=ms.filter(m=>K.low.includes(' '+mbase(m).toLowerCase()));
+  const pts=m=>T.entries.filter(e=>e.v[m]!=null&&e.v[m]!=='').sort((a,b)=>a.d<b.d?-1:1).map(e=>+e.v[m]);
+  if(wantCycle){const m=named[0]||ms[0];return series(`${m} (your tracker)`,pts(m));}
+  const pair=(m1,m2)=>{const a=[],b=[];T.entries.forEach(e=>{const u=e.v[m1],v=e.v[m2];if(u!=null&&u!==''&&v!=null&&v!==''){a.push(+u);b.push(+v);}});return{a,b};};
+  let best=null;
+  for(let i=0;i<ms.length;i++)for(let j=i+1;j<ms.length;j++){
+    if(named.length>=2&&!(named.includes(ms[i])&&named.includes(ms[j])))continue;
+    if(named.length===1&&!(named.includes(ms[i])||named.includes(ms[j])))continue;
+    const{a,b}=pair(ms[i],ms[j]);if(a.length<8)continue;const r=Math.abs(pear(a,b));
+    if(!best||r>best.r)best={r,m1:ms[i],m2:ms[j],a,b};}
+  if(best){const a=best.a;return{kind:'pair',label:`${best.m1} vs ${best.m2} (your tracker)`,y:best.b,stat:v=>pear(a,v),two:true,sym:'r'};}
+  const m=named[0]||ms[0],y=pts(m);
+  return y.length>=8?series(`${m} (your tracker)`,y):null;
+}
+function animateNull(cv,out,T,D,verdict){
+  const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||320,H=120;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);
+  const B=41,bins=new Array(B).fill(0),bi=v=>Math.max(0,Math.min(B-1,Math.floor((v+1)/2*B)));
+  const pat=cssv('--pat')||'#d97706',mut=cssv('--muted')||'#888',ink=cssv('--ink')||'#111';
+  const tail=b=>{const v=-1+(b+.5)*2/B;return D.two?Math.abs(v)>=Math.abs(T.obs)-1/B:v>=T.obs-1/B;};
+  let i=0,ext=0;const step=RM?T.N:14;
+  function draw(){
+    g.clearRect(0,0,W,H);const mxb=Math.max(4,...bins),bw=(W-16)/B,X=v=>8+(v+1)/2*(W-16);
+    for(let b=0;b<B;b++){if(!bins[b])continue;const h=(H-30)*bins[b]/mxb;g.fillStyle=tail(b)?pat:mut;g.globalAlpha=tail(b)?.9:.45;g.fillRect(8+b*bw+1,H-18-h,bw-2,h);}
+    g.globalAlpha=1;g.strokeStyle=mut;g.beginPath();g.moveTo(8,H-18);g.lineTo(W-8,H-18);g.stroke();
+    g.fillStyle=mut;g.font='10px system-ui,sans-serif';g.textAlign='center';[-1,-.5,0,.5,1].forEach(v=>g.fillText(String(v),X(v),H-5));
+    g.strokeStyle=pat;g.lineWidth=2.5;g.beginPath();g.moveTo(X(T.obs),6);g.lineTo(X(T.obs),H-18);g.stroke();g.lineWidth=1;
+    g.fillStyle=ink;g.textAlign=T.obs>0.5?'right':'left';g.font='600 11px system-ui,sans-serif';g.fillText('yours '+(D.sym==='r'?'r':'ac')+'='+T.obs.toFixed(2),X(T.obs)+(T.obs>0.5?-5:5),14);
+  }
+  (function tick(){const end=Math.min(T.N,i+step);for(;i<end;i++){bins[bi(T.nul[i])]++;if(extreme(D,T.nul[i],T.obs))ext++;}
+    draw();out.innerHTML=`Shuffles: <b>${fmt(i)}</b> / ${fmt(T.N)} · as extreme as yours: <b>${ext}</b>`+(i>=T.N?` → p ≈ ${T.p.toFixed(3)} · ${sureTag(verdict.sure)} <b>${verdict.t}</b> <span class="muted">(n=${D.y.length})</span>`:'');
+    if(i<T.N)requestAnimationFrame(tick);})();
+}
+
+// ---------- the conductor's score ----------
+function synthesize(){
+  const c=ctx;if(!c)return;
+  const played=AGENTS.filter(a=>results[a.id]&&!results[a.id].rest);
+  const why=played.flatMap(a=>results[a.id].headline.filter(Boolean).map(h=>`<li>${a.glyph} ${h}</li>`));
+  const steps=played.flatMap(a=>results[a.id].steps||[]).slice(0,3);
+  steps.push(`Hand the full score to the real team in Claude Code: copy the brief below. <span class="muted">(free with your Claude Code; ~2 min)</span>`);
+  const ev=results['botanist-pharmacologist']?.evidence,pv=results['pattern-theorist']?.verdict;
+  let sure;
+  if(ev)sure=`${sureTag(results['botanist-pharmacologist'].sure)} The evidence base is <b>${ev.grade}</b>. That tells you how much is known, not which way it points. The full team reads the papers for the verdict.`;
+  else if(pv)sure=`${sureTag(results['pattern-theorist'].sure)} Your data's pattern ${pv.t}, judged against 1,000 shuffles.`;
+  else if(results.chemist&&!results.chemist.rest)sure=`${sureTag('solid')} The numbers come straight from curated databases; the interpretation is up to you and the team.`;
+  else if(played.length)sure=`${sureTag(results[played[0].id].sure||'a guess')} Mostly ideas and structure, not tested facts.`;
+  else sure=`${sureTag('a guess')} No specialist had much to grab onto. Try naming a molecule, a plant, or adding numbers.`;
+  const parts=played.map(a=>`${a.glyph} ${sureTag(results[a.id].sure)}`).join(' ');
+  const W=c.wiki;
+  $('score').innerHTML=`<h2>🎼 The conductor's score</h2>
+    <div class="shead">${W&&W.thumb?`<img src="${esc(W.thumb)}" alt="${esc(W.title)}">`:''}<div>
+      <div class="lbl">The short answer</div>
+      <p style="margin:0">${W&&W.extract?esc(firstSentences(W.extract,2))+` <a class="small" href="${esc(W.url)}" target="_blank" rel="noopener">Wikipedia ↗</a>`:(why.length?'Here is what each part found. Start with the first line below.':'The encyclopedia had nothing for this exact wording. Try rephrasing, or name the thing you mean.')}</p></div></div>
+    ${why.length?`<div class="lbl">Why (in plain words)</div><ul class="why">${why.join('')}</ul>`:''}
+    <div class="lbl">What you can do</div><ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+    <div class="lbl">How sure we are</div><div>${sure}${parts?`<div class="small" style="margin-top:4px">By part: ${parts}</div>`:''}</div>
+    <div class="lbl">Go deeper</div><div class="small">The full ${played.length?played.map(a=>a.id).join(', '):'team'} in Claude Code can read, check and judge what the twins only fetched.${AGENTS.filter(a=>!ctx.routing[a.id].on).length?` Resting: ${AGENTS.filter(a=>!ctx.routing[a.id].on).map(a=>a.glyph+' '+a.short).join(', ')}. Click one on the stage to bring it in.`:''}</div>`;
+  $('score').hidden=false;
+  const steps0=$('score');steps0.style.animation='none';void steps0.offsetWidth;steps0.style.animation='';
+  $('brief').textContent=buildBrief();$('handoff').hidden=false;
+  const done=AGENTS.filter(a=>results[a.id]);
+  $('msg').innerHTML=`Done. ${done.length} part${done.length===1?'':'s'} played. Scroll down for the score.`;
+  saveJournal();
+}
+function buildBrief(){
+  const c=ctx,R=c.routing,d=new Date().toISOString().slice(0,10);
+  const lines=[`# Brief for the conductor`,`Open the ubiquitous-system repo in Claude Code (or run: claude --agent conductor) and paste this.`,``,
+    `## Question`,c.q,``,`## What the browser orchestra found (${d}); unverified leads from open APIs`,
+    `Focus: ${c.focusLabel||'(none recognized)'}${c.wiki?` | Wikipedia: ${c.wiki.title}`:''}`,
+    `Routing: ${AGENTS.map(a=>`${a.id} ${Math.round(R[a.id].r*100)}%${R[a.id].on?'':' (resting)'}`).join(', ')}`];
+  AGENTS.forEach(a=>{const r=results[a.id];if(r&&!r.rest&&r.brief.length){lines.push('',`### ${a.id} (browser twin)`);r.brief.forEach(b=>lines.push('- '+b));}});
+  lines.push('',`## Please`,`1. Verify the numbers above against primary sources; correct anything wrong.`,
+    `2. Read the strongest evidence (not just count it) and give the verdict, with its direction and size.`,
+    `3. Call whichever specialists you judge necessary, including any the browser rested.`,
+    `4. Answer in the conductor format, with plain sureness labels (solid / debated / a guess / a dream worth testing).`);
+  return lines.join('\n');
+}
+
+// ---------- journal ----------
+const JK='ube.journal';
+const jget2=()=>{try{return JSON.parse(localStorage.getItem(JK)||'[]')}catch(e){return[]}};
+const jset=a=>localStorage.setItem(JK,JSON.stringify(a.slice(0,60)));
+function saveJournal(){
+  const j=jget2(),played=AGENTS.filter(a=>results[a.id]&&!results[a.id].rest).map(a=>a.id);
+  const rec={id:journalId||Date.now(),t:new Date().toISOString(),q:ctx.q,focus:ctx.focusLabel,agents:played,brief:$('brief').textContent};
+  const old=j.find(x=>x.id===rec.id);if(old){Object.assign(old,rec);}else{j.unshift(rec);journalId=rec.id;}
+  jset(j);renderJournal();
+}
+function ago(t){const s=(Date.now()-new Date(t))/1000;return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':Math.round(s/86400)+' d ago';}
+function renderJournal(){
+  const j=jget2();
+  $('journal').innerHTML=j.length?j.slice(0,12).map(x=>`<div class="jitem"><div class="row"><span><b>${esc(x.q.length>70?x.q.slice(0,68)+'…':x.q)}</b></span>
+    <span class="small muted" style="white-space:nowrap">${ago(x.t)}</span></div>
+    <div class="row small"><span>${x.agents.map(id=>A(id)?.glyph||'').join(' ')||'🎼'} ${x.answer?'· <span style="color:var(--good)">✓ team answered</span>':''}</span>
+    <span><a href="#" data-re="${x.id}">↻ again</a> · <a href="#" data-cp="${x.id}">📋 brief</a>${x.answer?` · <a href="#" data-sh="${x.id}">answer</a>`:''}</span></div>
+    ${x.answer?`<div class="ans" id="ans-${x.id}" hidden>${esc(x.answer)}</div>`:''}</div>`).join('')
+    :'<div class="small muted">Nothing yet. Each question you ask is kept here, in this browser only.</div>';
+  $('journal').querySelectorAll('[data-re]').forEach(a=>a.onclick=e=>{e.preventDefault();const x=j.find(y=>String(y.id)===a.dataset.re);$('q').value=x.q;scrollTo({top:0,behavior:RM?'auto':'smooth'});perform();});
+  $('journal').querySelectorAll('[data-cp]').forEach(a=>a.onclick=e=>{e.preventDefault();copy(j.find(y=>String(y.id)===a.dataset.cp).brief);});
+  $('journal').querySelectorAll('[data-sh]').forEach(a=>a.onclick=e=>{e.preventDefault();const d=$('ans-'+a.dataset.sh);d.hidden=!d.hidden;});
+}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Brief copied. Paste it into Claude Code.');}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Brief copied.');}}
+function download(name,txt,type){const b=new Blob([txt],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+
+// ---------- wiring ----------
+const EXAMPLES=['How does caffeine affect sleep?','What happens when baking soda meets vinegar?','Why do poppies grow on battlefields?',
+  'What does a slime mold have in common with a subway map?','Tell me the story of tobacco, and one wild idea for it',
+  'Is this a real trend? 3, 5, 4, 6, 7, 6, 8, 9, 8, 10, 11, 10','Is my sleep data cyclical?','Is there evidence turmeric helps inflammation?'];
+$('examples').innerHTML='<span class="small muted" style="align-self:center">Try:</span>'+EXAMPLES.map(e=>`<button class="ex">${esc(e)}</button>`).join('');
+$('examples').querySelectorAll('.ex').forEach(b=>b.onclick=()=>{$('q').value=b.textContent;perform();});
+$('go').onclick=perform;
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();perform();}});
+$('copy').onclick=()=>copy($('brief').textContent);
+$('dlb').onclick=()=>download('orchestra-brief.md',$('brief').textContent,'text/markdown');
+$('saveAns').onclick=()=>{const t=$('answer').value.trim();if(!t||!journalId)return;const j=jget2(),x=j.find(y=>y.id===journalId);if(x){x.answer=t;jset(j);renderJournal();toast('Saved with this question.');$('answer').value='';}};
+$('expJ').onclick=()=>download('orchestra-journal.json',JSON.stringify({journal:jget2(),exported:new Date().toISOString()},null,2),'application/json');
+$('clrJ').onclick=()=>{if(confirm('Clear the whole journal?')){jset([]);renderJournal();}};
+buildStage();renderRouting(null);renderJournal();
+const P=new URLSearchParams(location.search);
+(P.get('agent')||'').split(',').filter(id=>A(id)).forEach(id=>{overrides[id]=true;setNode(id,'on',0);});
+if(Object.keys(overrides).length)renderRouting(null);
+if(P.get('q')){$('q').value=P.get('q');perform();}
+</script>
+</body>
+</html>

@@ -54,3 +54,14 @@ Keep the whole answer short. Detail is offered, not imposed.
 - Keep each agent's safety limits; don't route around them.
 - Tell the user, briefly, which experts and tools were used ("the chemist checked the numbers; the botanist looked up two studies").
 - Keep the team's spirit: open-minded, curious, no ideas off-limits for discussion, evidence over authority.
+
+## Briefs from the browser Orchestra
+
+The workshop's `tools/orchestra.html` runs quick *browser twins* of this team. They fetch and count open data (PubChem, ChEMBL, GBIF, Europe PMC, ClinicalTrials.gov, Wikipedia, the user's Pattern Tracker data) and give the user a markdown brief headed `# Brief for the conductor`. When a user pastes one:
+
+- Treat every finding in it as an **unverified lead**, not a result. Re-check the numbers that matter with the team's own tools (`chem-tools`, `scripts/patterns.py`, the databases).
+- Its evidence counts measure **how much has been studied, not what was found**. Have the right specialist read the strongest sources and report the direction and size of the effect.
+- Its routing percentages come from a keyword heuristic. Call the specialists you judge necessary, including any the browser rested.
+- Its pattern verdicts come from a 1,000-shuffle permutation test; the pattern-theorist can confirm with `scripts/patterns.py` and more data.
+- A brief titled `challenge my decision` comes from `tools/decision-matrix.html`: re-run it with `scripts/decide.py` (SAW + TOPSIS) and challenge the weights.
+- Say plainly where the browser twins were wrong. Then answer in the normal format above.

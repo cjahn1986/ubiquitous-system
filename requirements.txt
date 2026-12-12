@@ -1,0 +1,21 @@
+# Ubiquitous System: the Python stack the agents and scripts use.
+#   python3 -m venv .venv && source .venv/bin/activate   (optional, recommended on your own computer)
+#   pip install -r requirements.txt
+# Last tested together with Python 3.13 (Dec 2026) at the versions in brackets.
+# Names are left unpinned on purpose, so new installs pick up current releases.
+
+# --- imported directly by scripts/ and .claude/skills/chem-tools/chemtool.py
+numpy          # [2.5.3]   patterns.py, decide.py
+scipy          # [1.18.1]  patterns.py (fits, statistical tests)
+networkx       # [3.7]     patterns.py network (hub structure vs a random null)
+sympy          # [1.14.0]  chemtool.py balance (equation balancing)
+rdkit          # [2026.09.3] chemtool.py (structures, properties, molar mass)
+pubchempy      # [1.0.5]   chemtool.py name2smiles / props (needs pubchem.ncbi.nlm.nih.gov)
+mendeleev      # [1.4.0]   chemtool.py element
+
+# --- used by the agents for ad-hoc analysis (Bash + Python)
+pandas         # [3.0.5]   tables, time series
+scikit-learn   # [1.10.0]  clustering, model fitting
+matplotlib     # [3.11.2]  figures
+biopython      # [1.88]    sequences, NCBI/BLAST access
+pint           # [0.24.4]  unit conversion

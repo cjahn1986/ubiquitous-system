@@ -4,15 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3b6efe">
+<meta name="theme-color" content="#0f0f12">
 <link rel="icon" href="icon.svg">
 <script>if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 <title>Ubiquitous System — pattern & knowledge tools</title>
 <style>
-  :root{ --bg:#f7f7f8; --card:#fff; --ink:#1a1a1e; --muted:#6b6b76; --line:#e5e5ea; --bg2:#f0f0f3;
-    --accent:#3b6efe; --good:#1a9d6a; --warn:#c2740f;}
-  @media(prefers-color-scheme:dark){ :root{ --bg:#0f0f12; --card:#17171c; --ink:#ececf0; --muted:#9a9aa6;
-    --line:#2a2a33; --bg2:#1c1c22; --accent:#6b93ff; --good:#3ac08a; --warn:#eaa14b;}}
+  :root{ color-scheme:dark; --bg:#0f0f12; --card:#17171c; --ink:#ececf0; --muted:#9a9aa6; --line:#2a2a33; --bg2:#1c1c22; --accent:#6b93ff; --good:#3ac08a; --warn:#eaa14b;}
   *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);
     font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   .wrap{max-width:900px;margin:0 auto;padding:30px 18px 60px}
@@ -34,12 +31,43 @@
   button:hover{border-color:var(--accent)}
   .empty{color:var(--muted);font-size:13.5px}
   footer{color:var(--muted);font-size:12.5px;margin-top:26px;line-height:1.5} footer b{color:var(--ink)}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .feature{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:center;margin-bottom:14px;border-color:#a18cff;
+    background:radial-gradient(ellipse at 80% 120%,rgba(161,140,255,.18),transparent 60%),var(--card)}
+  @media(max-width:640px){.feature{grid-template-columns:1fr}}
+  .feature h3{font-size:19px} .feature .go{color:#a18cff}
+  .mini{width:100%;height:auto}
+  .mini .flow{fill:none;stroke-width:2.2;stroke-dasharray:3 7;animation:flow 1.4s linear infinite;opacity:.85}
+  @keyframes flow{to{stroke-dashoffset:-20}}
+  .mini .bob{transform-box:fill-box;transform-origin:center;animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-3px)}}
+  a.agent:hover{border-color:var(--c)} .agent{border-top:3px solid var(--c)} .agent .try{font-size:12px;color:var(--c);margin-top:6px;font-weight:600}
+  .perf{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:6px 0;border-bottom:1px solid var(--line)} .perf:last-child{border-bottom:0}
+  .perf a{color:var(--ink)} .perf span{color:var(--muted);font-size:12px;white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Ubiquitous System</h1>
   <p class="sub">A small workshop for seeing the structure under things — and putting it to use. Open data, no keys, runs in your browser.</p>
+
+  <h2>Start here</h2>
+  <a class="card feature" href="orchestra.html">
+    <div>
+      <h3>🎼 The Orchestra: ask the agent team</h3>
+      <p>Ask one question. The conductor picks the right specialists, each looks up real open data (molecules, species, studies, your own tracked numbers), and you get one plain answer, plus a brief to hand to the full agents in Claude Code.</p>
+      <span class="go">Ask a question →</span>
+    </div>
+    <svg class="mini" viewBox="0 0 300 130" aria-hidden="true">
+      <path class="flow" d="M150 102 Q 90 70 42 64" stroke="#38bdf8"/><path class="flow" d="M150 102 Q 125 50 112 30" stroke="#4ade80" style="animation-delay:-.4s"/>
+      <path class="flow" d="M150 102 Q 175 50 188 30" stroke="#fb7185" style="animation-delay:-.8s"/><path class="flow" d="M150 102 Q 210 70 258 64" stroke="#fbbf24" style="animation-delay:-1.1s"/>
+      <g class="bob"><circle cx="42" cy="64" r="15" fill="#17171c" stroke="#38bdf8" stroke-width="2"/><text x="42" y="69" text-anchor="middle" font-size="14">🔬</text></g>
+      <g class="bob" style="animation-delay:-.6s"><circle cx="112" cy="30" r="15" fill="#17171c" stroke="#4ade80" stroke-width="2"/><text x="112" y="35" text-anchor="middle" font-size="14">🌿</text></g>
+      <g class="bob" style="animation-delay:-1.2s"><circle cx="188" cy="30" r="15" fill="#17171c" stroke="#fb7185" stroke-width="2"/><text x="188" y="35" text-anchor="middle" font-size="14">🌺</text></g>
+      <g class="bob" style="animation-delay:-1.8s"><circle cx="258" cy="64" r="15" fill="#17171c" stroke="#fbbf24" stroke-width="2"/><text x="258" y="69" text-anchor="middle" font-size="14">🧩</text></g>
+      <circle cx="150" cy="104" r="18" fill="#a18cff"/><text x="150" y="110" text-anchor="middle" font-size="16">🎼</text>
+    </svg>
+  </a>
 
   <h2>Tools</h2>
   <div class="cards">
@@ -72,17 +100,20 @@
     <p class="empty" style="margin-top:10px">Both tools read and write this list (stored in your browser only). It's <b>yours</b> — export it anytime, import it anywhere. No lock-in.</p>
   </div>
 
-  <h2>The agent team (in Claude Code)</h2>
+  <h2>Your recent questions</h2>
+  <div class="mem" id="perfs"></div>
+
+  <h2>The agent team: full agents in Claude Code, quick twins in your browser</h2>
   <div class="cards">
-    <div class="card agent"><h3>🎼 conductor</h3><div class="r">Routes your question to the right specialists, then translates the answer into the simplest explanation + process.</div></div>
-    <div class="card agent"><h3>🔬 chemist</h3><div class="r">Every branch of chemistry — structures, reactions, calculations, with a verification toolkit.</div></div>
-    <div class="card agent"><h3>🌿 botanist-pharmacologist</h3><div class="r">Plants, genes, cells, and how compounds act in the body — evidence-graded.</div></div>
-    <div class="card agent"><h3>🌺 plant-visionary</h3><div class="r">Poppy, cannabis & tobacco in depth; history, culture, bold hypotheses.</div></div>
-    <div class="card agent"><h3>🧩 pattern-theorist</h3><div class="r">The structure under anything — patterns, networks, scaling, cycles — and whether a pattern is real or a fooling one.</div></div>
+    <a class="card agent" href="orchestra.html" style="--c:#a18cff"><h3>🎼 conductor</h3><div class="r">Routes your question to the right specialists, then translates the answer into the simplest explanation + process.</div><div class="try">Ask the whole orchestra →</div></a>
+    <a class="card agent" href="orchestra.html?agent=chemist" style="--c:#38bdf8"><h3>🔬 chemist</h3><div class="r">Every branch of chemistry — structures, reactions, calculations, with a verification toolkit.</div><div class="try">Browser twin: structure, formula, rule-of-five gauges →</div></a>
+    <a class="card agent" href="orchestra.html?agent=botanist-pharmacologist" style="--c:#4ade80"><h3>🌿 botanist-pharmacologist</h3><div class="r">Plants, genes, cells, and how compounds act in the body — evidence-graded.</div><div class="try">Browser twin: tree of life, mechanism, evidence ladder →</div></a>
+    <a class="card agent" href="orchestra.html?agent=plant-visionary" style="--c:#fb7185"><h3>🌺 plant-visionary</h3><div class="r">Poppy, cannabis & tobacco in depth; history, culture, bold hypotheses.</div><div class="try">Browser twin: timelines, what-if sparks, novelty meter →</div></a>
+    <a class="card agent" href="orchestra.html?agent=pattern-theorist" style="--c:#fbbf24"><h3>🧩 pattern-theorist</h3><div class="r">The structure under anything — patterns, networks, scaling, cycles — and whether a pattern is real or a fooling one.</div><div class="try">Browser twin: pattern fingerprint, live shuffle test →</div></a>
   </div>
 
   <footer>
-    <b>How it fits together:</b> the agents live in Claude Code (ask the <b>conductor</b>); the browser tools are where you <i>track</i>, <i>explore</i> and <i>decide</i>. The shared memory ties them: what you track becomes what you explore. <b>Privacy:</b> everything here is local to your browser and the open public APIs — no account, no keys, nothing phoned home.
+    <b>How it fits together:</b> the full agents live in Claude Code (ask the <b>conductor</b>). Their quick <b>browser twins</b> play in the <b>Orchestra</b>: they fetch and count real open data, then hand a brief to the full team, who read and judge it. The other tools are where you <i>track</i>, <i>explore</i> and <i>decide</i>. The shared memory ties them: what you track becomes what you explore. <b>Privacy:</b> everything here is local to your browser and the open public APIs — no account, no keys, nothing phoned home.
   </footer>
 </div>
 <script>
@@ -104,6 +135,12 @@ document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)ret
   r.onload=()=>{try{const d=JSON.parse(r.result);const list=Array.isArray(d)?d:(d.concepts||[]);set([...get(),...list]);render();}catch(x){alert('Could not read that file.')}};r.readAsText(f);};
 document.getElementById('clr').onclick=()=>{if(confirm('Clear all tracked concepts?')){set([]);render();}};
 render();
+// recent performances from the Orchestra's journal (this browser only)
+(function(){let j=[];try{j=JSON.parse(localStorage.getItem('ube.journal')||'[]')}catch(e){}
+  const G={'chemist':'🔬','botanist-pharmacologist':'🌿','plant-visionary':'🌺','pattern-theorist':'🧩'};
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('perfs').innerHTML=j.length?j.slice(0,4).map(x=>`<div class="perf"><a href="orchestra.html?q=${encodeURIComponent(x.q)}">${esc(x.q)}</a><span>${(x.agents||[]).map(a=>G[a]||'').join(' ')}${x.answer?' · ✓ team answered':''}</span></div>`).join('')
+    :'<span class="empty">No questions yet. <a href="orchestra.html" style="color:var(--accent)">Ask the orchestra</a> something.</span>';})();
 </script>
 </body>
 </html>

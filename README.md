@@ -8,7 +8,7 @@ Claude Code subagents for chemistry, for botany / molecular biology / pharmacolo
 |---|---|
 | `.claude/agents/pattern-theorist.md` | The `pattern-theorist`: the science of patterns across nature, society, math and information — complexity, fractals, networks, chaos, scaling laws, morphogenesis, cycles, biomimicry — with the discipline to tell a real pattern from a fooling one |
 | `.claude/agents/conductor.md` | The `conductor`: routes questions to the three specialists, combines their answers, and turns them into the simplest explanation and process. **Default main agent in this repo** (via `.claude/settings.json`) |
-| `.claude/settings.json` | Sets `"agent": "conductor"`; remove that line to get a plain Claude session |
+| `.claude/settings.json` | Sets `"agent": "conductor"` (remove that line to get a plain Claude session) and a cloud-only startup hook that installs `requirements.txt` |
 | `.claude/agents/chemist.md` | The `chemist` subagent: every branch of chemistry |
 | `.claude/agents/plant-visionary.md` | The `plant-visionary` subagent: visionary world expert on *Papaver somniferum* and the Papaveraceae, *Cannabis* and the Cannabaceae, *Nicotiana* and the Solanaceae |
 | `.claude/agents/botanist-pharmacologist.md` | The `botanist-pharmacologist` subagent: botany, ethnobotany, phytochemistry, molecular biology, pharmacology and toxicology |
@@ -18,8 +18,13 @@ Claude Code subagents for chemistry, for botany / molecular biology / pharmacolo
 ## Setup
 
 ```bash
-pip install rdkit pubchempy sympy numpy scipy pint mendeleev biopython pandas networkx scikit-learn matplotlib
+python3 -m venv .venv && source .venv/bin/activate   # optional: a separate "toolbox" for this project
+pip install -r requirements.txt
 ```
+
+`requirements.txt` lists the whole stack, with notes on which script uses what. In Claude Code **cloud**
+sessions you don't need to do anything: a startup hook (`.claude/settings.json` → `scripts/install_pkgs.sh`)
+installs it automatically, and it does nothing on your own computer.
 
 Name lookups use PubChem, so `pubchem.ncbi.nlm.nih.gov` must be reachable (in Claude Code cloud environments, add it to the allowed hosts).
 
@@ -48,6 +53,8 @@ python3 .claude/skills/chem-tools/chemtool.py balance "C8H18 + O2 -> CO2 + H2O"
 `balance` handles neutral species only; ionic redox equations are balanced by half-reactions.
 
 ## Beta
-This is **v0.1.0-beta**. Browser tools live in `tools/` (installable PWA, works offline);
+This is **v0.1.0-beta**. Start with **`tools/orchestra.html`**: ask one question and watch quick browser
+twins of the agents look things up, then copy a brief for the full agents in Claude Code.
+Browser tools live in `tools/` (installable PWA, works offline, dark mode);
 Claude Code agents live in `.claude/`. See **[BETA.md](BETA.md)** for how to run and what to test.
 Live (if GitHub Pages is enabled): https://cjahn1986.github.io/ubiquitous-system/

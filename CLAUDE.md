@@ -8,13 +8,14 @@ conversationally; open-data, no-keys, privacy-first ethos throughout.
 ```
 .claude/agents/      the agent team (loaded by Claude Code in this repo)
 tools/               self-contained browser apps (no build, no deps, open in a browser)
-scripts/             Python helpers the agents run (need: numpy scipy pandas networkx
-                     scikit-learn sympy rdkit pubchempy mendeleev biopython matplotlib)
+scripts/             Python helpers the agents run (stack: `pip install -r requirements.txt`)
+requirements.txt     the Python stack, annotated by which script/agent uses each package
 README.md            human-facing overview
 ```
 
 ## Agents
-- **conductor** — the default agent here (`.claude/settings.json` sets `"agent":"conductor"`).
+- **conductor** — the default agent here (`.claude/settings.json` sets `"agent":"conductor"`, plus the
+  cloud-only SessionStart hook that installs the Python stack).
   Routes a question to the specialists, combines answers, and translates them into the
   simplest explanation + smallest workable process for the user. Calls the four below.
 - **chemist** — all of chemistry; uses the `chem-tools` skill for verified numbers/structures.
@@ -23,7 +24,16 @@ README.md            human-facing overview
 - **pattern-theorist** — the science of patterns; **core discipline: test every pattern
   against a null before believing it.** Its hands are `scripts/patterns.py`.
 
-## Tools (in `tools/`, open the file in a browser)
+## Tools (in `tools/`, open the file in a browser; the UI is dark-mode only)
+- **orchestra.html** — the agent stage. One question in; the conductor routes it (transparent keyword +
+  entity scoring) to **browser twins** of the four specialists, each doing real keyless lookups:
+  chemist (PubChem structure/formula/mass %/rule-of-five gauges), botanist-pharmacologist (GBIF lineage,
+  ChEMBL mechanism, Europe PMC + ClinicalTrials.gov *evidence ladder*: counts, never verdicts),
+  plant-visionary (curated lineage timelines + what-if sparks with a literature *novelty meter*),
+  pattern-theorist (pattern-lens radar + live 1,000-shuffle null test on numbers or tracker data).
+  Every animation reports real state (route width = relevance, ring = sources answered, dots = findings).
+  Produces the conductor-format answer + a markdown **brief for the real conductor** (copy/paste into
+  Claude Code) and a local journal (`ube.journal`). URL params: `?q=…&agent=<id>`.
 - **index.html** — hub: launches the tools, lists the agents, holds a shared
   "tracked concepts" store (localStorage) with JSON export/import. No lock-in.
 - **pattern-tracker.html** — log real-world data (any metrics) and surface trends, cycles,
@@ -32,7 +42,9 @@ README.md            human-facing overview
   OpenAlex) and generates **known / adjacent / theoretic** uses. Runs client-side; a
   blocked source degrades gracefully. In-session, only Wikipedia + the allow-listed science
   APIs are reachable (see Network); the rest work in the user's own browser.
-- **decision-matrix.html** — interactive weighted decision matrix (mirror of `scripts/decide.py`).
+- **decision-matrix.html** — interactive weighted decision matrix (mirror of `scripts/decide.py`); shows
+  the perturbation win-share and copies a "challenge my decision" brief for the conductor.
+- Cross-links: Node Explorer analogies and Pattern Tracker insights open the Orchestra pre-filled.
 
 ## Scripts (`python3 scripts/<x>.py ...`, run with `-I` on untrusted data)
 - **patterns.py** — powerlaw | network | fractal | entropy | cycles | benford. Each returns
@@ -48,10 +60,16 @@ README.md            human-facing overview
   specifies (they change per session — do not hard-code a model name here).
 - **Ethos:** open/free data, no API keys, nothing phoned home; label speculation as
   speculation; grade evidence; never pass a generated hypothesis off as a fact.
+- **Front-end:** single-file HTML, no build, no deps; escape all API text before `innerHTML`;
+  straight ASCII quotes in JS (curly quotes once broke node-explorer); honor `prefers-reduced-motion`;
+  animations must carry information. Check scripts with `node --check` after edits.
 - **Network (cloud sessions):** the environment allowlist currently includes en.wikipedia.org
   and science APIs (PubChem, NCBI eutils/BLAST, UniProt, EBI/ChEMBL, KEGG, PDB, GBIF,
   ClinicalTrials, NIST). ConceptNet/Wikidata/OpenAlex are *not* allow-listed in-session but
-  work from a normal browser. Env setup script installs the Python stack above.
+  work from a normal browser. **Python stack in the cloud:** a SessionStart hook
+  (`.claude/settings.json` → `scripts/install_pkgs.sh`) runs `pip install -r requirements.txt` at every
+  cloud session start/resume (~1–2 s when nothing is missing); it exits at once on local machines
+  (`CLAUDE_CODE_REMOTE` check). Failures print one line and point to `/tmp/install_pkgs.log`.
 
 ## Roadmap (ranked by `decide.py --demo`)
 1. ~~Serendipity ranker~~ **SHIPPED** — node-explorer ranks theoretic uses by analogy strength;
@@ -61,6 +79,8 @@ README.md            human-facing overview
 3. ~~PWA / offline-installable workshop~~ **SHIPPED** — manifest + service worker; installable, offline.
 4. Provenance / data "nutrition label" + challenge button. *(backlog)*
 5. More outside-the-box nodes (Wiktionary, OEIS, folklore). *(backlog)*
+6. ~~Agent integration in the browser~~ **SHIPPED** — the Orchestra + browser twins + conductor hand-off brief.
+   Next: let the real conductor write its answer back as JSON the journal can render. *(backlog)*
 
 Released: **v0.1.0-beta**. See BETA.md for how to run/test.
 
