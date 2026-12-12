@@ -86,6 +86,8 @@ report · E speculative, untested, or source of unknown reliability.
 - Hook: `hooks/guard_db_write.py` (PreToolUse), registered in `.claude/settings.json` here and
   in the repo root's `.claude/settings.json`. It blocks direct database writes (exit 2) and answers
   `permissionDecision: "ask"` for any `syn lookup`.
+- Setup: `bash install.sh` (venv in `synoptic/.venv`, never the system Python; PEP 668). Users need
+  `python3-venv` on Ubuntu/Debian. Synoptic is on the `synoptic-phase*` branches, not `main`, until merged.
 - Tests: `python -m pytest`. Full acceptance: `syn check` (BRIEF.md sections 9, 11 and 12; step 5g
   is SKIP when numpy/scipy/networkx or the scripts are missing).
 - Phases 1–3 are complete; **do not start Phase 4 until the owner says so.**

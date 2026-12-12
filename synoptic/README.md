@@ -11,14 +11,32 @@ writing from the dashboard. Phase 3: bibliographic metadata and citations (BibTe
 a provenance report per question, a bridge to the Ubiquitous System's pattern engine, and
 owner-approved metadata lookups.
 
-## 1. Install the prerequisites
+## 1. Get the code
 
-You need **Python 3.11 or newer** and **Tesseract OCR**.
+Synoptic lives in the `synoptic/` folder of the Ubiquitous System repository, on the
+`synoptic-phase3` branch (it is not on `main` yet). Clone that branch:
 
-| OS | Python | Tesseract |
+```bash
+git clone -b synoptic-phase3 https://github.com/cjahn1986/ubiquitous-system.git
+```
+
+```bash
+cd ubiquitous-system/synoptic
+```
+
+Already cloned? Run `git fetch origin synoptic-phase3` and then `git checkout synoptic-phase3`.
+If `cd ubiquitous-system/synoptic` says "No such file or directory", you are in the wrong
+folder or on the wrong branch: `git branch --show-current` should print `synoptic-phase3`.
+
+## 2. Install the prerequisites
+
+You need **Python 3.11 or newer**, its **venv** module, and **Tesseract OCR** (Tesseract is
+only needed for scanned PDFs and images).
+
+| OS | Python + venv | Tesseract |
 |---|---|---|
+| Ubuntu / Debian | `sudo apt install python3 python3-venv python3-full` | `sudo apt install tesseract-ocr` |
 | macOS | `brew install python@3.12` | `brew install tesseract` |
-| Ubuntu / Debian | `sudo apt install python3 python3-venv` | `sudo apt install tesseract-ocr` |
 | Fedora | `sudo dnf install python3` | `sudo dnf install tesseract` |
 | Windows | [python.org](https://www.python.org/downloads/) installer (tick "Add to PATH") | [UB-Mannheim installer](https://github.com/UB-Mannheim/tesseract/wiki) (default folder is found automatically) |
 
@@ -26,9 +44,30 @@ Check them with `python3 --version` and `tesseract --version`.
 For languages other than English, install the language pack (for example `tesseract-ocr-deu`)
 and set `SYNOPTIC_OCR_LANG=deu`, or `eng+deu` for both.
 
-## 2. Install Synoptic
+## 3. Install Synoptic
 
-From this `synoptic/` folder:
+**Linux and macOS: one command.** From the `synoptic/` folder:
+
+```bash
+bash install.sh
+```
+
+It finds Python 3.11+, creates a virtual environment in `synoptic/.venv`, installs Synoptic
+into it (with the test suite and the pattern engine; add `--minimal` to skip numpy/scipy/networkx),
+checks for Tesseract and creates your library. Add `--check` to run the acceptance check too.
+Running it again is safe. Then, in every new terminal:
+
+```bash
+source .venv/bin/activate
+```
+
+**Why a virtual environment?** Ubuntu 23.04+, Debian 12+ and recent Fedora and Homebrew Pythons
+refuse `pip install` into the system Python with `error: externally-managed-environment` (PEP 668).
+Do not use `--break-system-packages`; install into a venv instead. If `python3 -m venv` fails
+with "ensurepip is not available", install `python3-venv` (table above). `Command 'syn' not found`
+means the venv is not active: run `source .venv/bin/activate`, or call `.venv/bin/syn` directly.
+
+**By hand (and on Windows).** From the `synoptic/` folder:
 
 ```bash
 python3 -m venv .venv
@@ -39,14 +78,11 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 ```
 
 ```bash
-pip install -e ".[dev]"
+python -m pip install -e ".[dev,patterns]"
 ```
 
-Optional, for `syn patterns` (it runs the repo's `scripts/patterns.py` and `scripts/analogy.py`):
-
-```bash
-pip install -e ".[patterns]"
-```
+Leave out `,patterns` if you do not need `syn patterns` (it runs the repo's `scripts/patterns.py`
+and `scripts/analogy.py` and needs numpy, scipy and networkx).
 
 ```bash
 syn init
@@ -61,7 +97,7 @@ A step that needs an optional package you have not installed (the pattern engine
 An existing Phase 1 or Phase 2 database is upgraded automatically the next time you run any `syn` command.
 Your real library lives in `synoptic/data/`. Set `SYNOPTIC_HOME` to keep it somewhere else.
 
-## 3. Use it
+## 4. Use it
 
 ```bash
 syn add path/to/paper.pdf --title "Title" --authors "Surname, A." --year 1998
@@ -123,7 +159,7 @@ only with `--apply`, through the gateway, recording the source (`crossref`, `ope
 in the audit log. The User-Agent is generic. Set `SYNOPTIC_CONTACT` to an email address only if
 you want Crossref's "polite pool" and NCBI to be able to contact you.
 
-## 4. The dashboard
+## 5. The dashboard
 
 ```bash
 syn serve --open

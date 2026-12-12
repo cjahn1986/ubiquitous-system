@@ -18,9 +18,24 @@ Claude Code subagents for chemistry, for botany / molecular biology / pharmacolo
 
 ## Setup
 
+Use a virtual environment: Ubuntu 23.04+, Debian 12+ and recent Fedora and Homebrew Pythons refuse a
+system-wide `pip install` with `error: externally-managed-environment` (PEP 668). On Ubuntu/Debian,
+first `sudo apt install python3-venv python3-full`. Then, from the repository folder:
+
 ```bash
-pip install rdkit pubchempy sympy numpy scipy pint mendeleev biopython pandas networkx scikit-learn matplotlib
+python3 -m venv .venv
 ```
+
+```bash
+source .venv/bin/activate
+```
+
+```bash
+python -m pip install rdkit pubchempy sympy numpy scipy pint mendeleev biopython pandas networkx scikit-learn matplotlib
+```
+
+Activate it again (`source .venv/bin/activate`) in each new terminal before running `scripts/`.
+Synoptic has its own one-step installer: see [`synoptic/README.md`](synoptic/README.md).
 
 Name lookups use PubChem, so `pubchem.ncbi.nlm.nih.gov` must be reachable (in Claude Code cloud environments, add it to the allowed hosts).
 
