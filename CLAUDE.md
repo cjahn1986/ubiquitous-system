@@ -14,7 +14,8 @@ README.md            human-facing overview
 ```
 
 ## Agents
-- **conductor** — the default agent here (`.claude/settings.json` sets `"agent":"conductor"`).
+- **conductor** — the default agent here (`.claude/settings.json` sets `"agent":"conductor"`, plus the
+  cloud-only SessionStart hook that installs the Python stack).
   Routes a question to the specialists, combines answers, and translates them into the
   simplest explanation + smallest workable process for the user. Calls the four below.
 - **chemist** — all of chemistry; uses the `chem-tools` skill for verified numbers/structures.
@@ -65,8 +66,10 @@ README.md            human-facing overview
 - **Network (cloud sessions):** the environment allowlist currently includes en.wikipedia.org
   and science APIs (PubChem, NCBI eutils/BLAST, UniProt, EBI/ChEMBL, KEGG, PDB, GBIF,
   ClinicalTrials, NIST). ConceptNet/Wikidata/OpenAlex are *not* allow-listed in-session but
-  work from a normal browser. The env setup script should run `pip install -r requirements.txt`
-  (a Dec 2026 session found networkx, scikit-learn and matplotlib missing; add them if absent).
+  work from a normal browser. **Python stack in the cloud:** a SessionStart hook
+  (`.claude/settings.json` → `scripts/install_pkgs.sh`) runs `pip install -r requirements.txt` at every
+  cloud session start/resume (~1–2 s when nothing is missing); it exits at once on local machines
+  (`CLAUDE_CODE_REMOTE` check). Failures print one line and point to `/tmp/install_pkgs.log`.
 
 ## Roadmap (ranked by `decide.py --demo`)
 1. ~~Serendipity ranker~~ **SHIPPED** — node-explorer ranks theoretic uses by analogy strength;

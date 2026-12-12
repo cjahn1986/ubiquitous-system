@@ -1,3 +1,17 @@
 {
-  "agent": "conductor"
+  "agent": "conductor",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/install_pkgs.sh",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
 }
