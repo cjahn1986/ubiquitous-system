@@ -18,8 +18,11 @@ Claude Code subagents for chemistry, for botany / molecular biology / pharmacolo
 ## Setup
 
 ```bash
-pip install rdkit pubchempy sympy numpy scipy pint mendeleev biopython pandas networkx scikit-learn matplotlib
+python3 -m venv .venv && source .venv/bin/activate   # optional: a separate "toolbox" for this project
+pip install -r requirements.txt
 ```
+
+`requirements.txt` lists the whole stack, with notes on which script uses what.
 
 Name lookups use PubChem, so `pubchem.ncbi.nlm.nih.gov` must be reachable (in Claude Code cloud environments, add it to the allowed hosts).
 

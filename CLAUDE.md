@@ -8,8 +8,8 @@ conversationally; open-data, no-keys, privacy-first ethos throughout.
 ```
 .claude/agents/      the agent team (loaded by Claude Code in this repo)
 tools/               self-contained browser apps (no build, no deps, open in a browser)
-scripts/             Python helpers the agents run (need: numpy scipy pandas networkx
-                     scikit-learn sympy rdkit pubchempy mendeleev biopython matplotlib)
+scripts/             Python helpers the agents run (stack: `pip install -r requirements.txt`)
+requirements.txt     the Python stack, annotated by which script/agent uses each package
 README.md            human-facing overview
 ```
 
@@ -65,7 +65,8 @@ README.md            human-facing overview
 - **Network (cloud sessions):** the environment allowlist currently includes en.wikipedia.org
   and science APIs (PubChem, NCBI eutils/BLAST, UniProt, EBI/ChEMBL, KEGG, PDB, GBIF,
   ClinicalTrials, NIST). ConceptNet/Wikidata/OpenAlex are *not* allow-listed in-session but
-  work from a normal browser. Env setup script installs the Python stack above.
+  work from a normal browser. The env setup script should run `pip install -r requirements.txt`
+  (a Dec 2026 session found networkx, scikit-learn and matplotlib missing; add them if absent).
 
 ## Roadmap (ranked by `decide.py --demo`)
 1. ~~Serendipity ranker~~ **SHIPPED** — node-explorer ranks theoretic uses by analogy strength;
