@@ -3,7 +3,7 @@ Status: `new` → `researching` → `field-ready` → `closed` (or `dormant`). G
 
 | # | Lead | Area / county | Type | Start grade | Status | Case file |
 |---|---|---|---|---|---|---|
-| 1 | La Caverna del Oro (Maltese cross, Spanish mine) | Marble Mtn, Custer/Saguache | Lost mine | Cave A / mine D | new | — |
+| 1 | La Caverna del Oro (Maltese cross, Spanish mine) | Marble Mtn, Custer/Saguache | Lost mine | Cave A / mine X / legend D | researching | [caverna-del-oro](../cases/caverna-del-oro.md) |
 | 2 | Spanish Peaks / Huajatolla gold | Huerfano / Las Animas | Lost mine / legend | D | new | — |
 | 3 | Purgatoire "lost souls" Spanish expedition | Las Animas / Otero / Bent | Lost expedition | D | new | — |
 | 4 | Cuerno Verde / Greenhorn battle plunder | Pueblo / Custer / Huerfano | Battle cache | D | new | — |

@@ -1,0 +1,117 @@
+{
+ "type": "FeatureCollection",
+ "name": "cuerno-verde-plunder",
+ "crs_note": "WGS84; points derived from OpenStreetMap geometry 2026-12-17; candidates are hypotheses",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -104.66931,
+     38.12721
+    ]
+   },
+   "properties": {
+    "id": "martinez_stcharles_burntmill",
+    "label": "Battlefield cand. 2: Burnt Mill Rd bridge over St. Charles River (Wilfred Martinez 2001 thesis)",
+    "grade": "C",
+    "land_status": "private ranchland + county road ROW (presumed; COMaP not checked)",
+    "plss": "06 6th Meridian 22S 65W | 16 16"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -104.83492,
+     37.94103
+    ]
+   },
+   "properties": {
+    "id": "lower_greenhorn_i25",
+    "label": "Battlefield cand. 1: lower Greenhorn Creek near Colorado City/I-25 (traditional Greenhorn attribution)",
+    "grade": "C",
+    "land_status": "private + CDOT I-25 ROW (presumed; COMaP not checked)",
+    "plss": "06 6th Meridian 24S 67W | 24 24"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -104.93071,
+     37.92102
+    ]
+   },
+   "properties": {
+    "id": "greenhorn_mtnfront_rye",
+    "label": "Battlefield cand. 3: Greenhorn Creek at Rye / mountain foot",
+    "grade": "E",
+    "land_status": "private / Town of Rye (presumed)",
+    "plss": "06 6th Meridian 24S 67W | 31 31"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.01333,
+     37.8814
+    ]
+   },
+   "properties": {
+    "id": "greenhorn_peak",
+    "label": "Reference: Greenhorn Mountain summit (OSM/GNIS-import node)",
+    "grade": "A",
+    "land_status": "San Isabel NF (USFS EDW query); Greenhorn Mountain Wilderness likely, unverified",
+    "plss": "06 6th Meridian 25S 68W | 17 17"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -104.83,
+     38.826
+    ]
+   },
+   "properties": {
+    "id": "fountain_ck_camp_area",
+    "label": "Comanche camp attacked 31 Aug 1779: Fountain Creek corridor, Colorado Springs area (approx centre, +-15 km)",
+    "grade": "C",
+    "land_status": "urban/municipal/private (presumed)",
+    "plss": "06 6th Meridian 14S 66W | 18 18"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      -104.93071,
+      37.92102
+     ],
+     [
+      -104.83492,
+      37.94103
+     ],
+     [
+      -104.66931,
+      38.12721
+     ]
+    ]
+   },
+   "properties": {
+    "id": "debated_corridor",
+    "label": "Debated battle corridor (Rye -> lower Greenhorn -> St. Charles at Burnt Mill)",
+    "grade": "E"
+   }
+  }
+ ]
+}

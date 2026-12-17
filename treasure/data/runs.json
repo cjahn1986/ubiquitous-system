@@ -68,6 +68,157 @@
     "GRSA Superintendent's Compendium"
    ],
    "summary": "Benchmark 4: metal detecting at Great Sand Dunes is NO-GO under 36 CFR 2.1."
+  },
+  {
+   "id": "run-2026-12-17-caverna-folklore-archivist",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "richardrhinehart.substack.com",
+    "legendsofamerica.com",
+    "wetmountaintribune.com",
+    "sites.uni.edu"
+   ],
+   "not_reached": [
+    "JSH no. 92 (403)",
+    "Colorado Central (404)",
+    "Google Books (quota)",
+    "Davis 1992/2013",
+    "Dodds",
+    "Bancroft",
+    "Eberhart",
+    "CHNC"
+   ],
+   "summary": "9 versions; legend traced to 1921 RMN via Apodaca/Gilbert; cross 1929, chain 1932, armor/Horn 1955."
+  },
+  {
+   "id": "run-2026-12-17-caverna-newspaper-miner",
+   "case_id": "caverna-del-oro",
+   "agent": "newspaper-miner",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "coloradohistoricnewspapers.org (via Firecrawl)",
+    "douglasdouma.com",
+    "archive.org"
+   ],
+   "not_reached": [
+    "CHNC article text (JS)",
+    "1889 Silver Cliff Rustler",
+    "Chronicling America",
+    "archive.org full text",
+    "Davis 1992/2013"
+   ],
+   "summary": "CHNC 'marble mountain' cave: 7 hits 1923–1937; 1932 RMN expedition series; 1937 first 'Spanish strongholds / gold mines' headline."
+  },
+  {
+   "id": "run-2026-12-17-caverna-people-tracer",
+   "case_id": "caverna-del-oro",
+   "agent": "people-tracer",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "douglasdouma.com",
+    "wetmountaintribune.com",
+    "sites.uni.edu"
+   ],
+   "not_reached": [
+    "GLO patents",
+    "FamilySearch",
+    "1870/1880 census",
+    "CHNC",
+    "NARA Confederate records",
+    "Davis 1992/2013",
+    "Parris 1973"
+   ],
+   "summary": "Elisha P. Horn probably real (Horn Peak), no primary record; 1889 first documented exploration; Ziegler, Yeoman, Davis identified."
+  },
+  {
+   "id": "run-2026-12-17-caverna-terrain-geology-analyst",
+   "case_id": "caverna-del-oro",
+   "agent": "terrain-geology-analyst",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "carto.nationalmap.gov (GNIS)",
+    "epqs.nationalmap.gov",
+    "gis.blm.gov (PLSS)",
+    "macrostrat.org",
+    "mrdata.usgs.gov",
+    "apps.fs.usda.gov",
+    "NPS boundaries"
+   ],
+   "not_reached": [
+    "Wikipedia API",
+    "5280/Tribune full text (Firecrawl out)",
+    "Parris 1973",
+    "Lindsey 1986",
+    "Grotto survey notes",
+    "COMaP",
+    "PAD-US"
+   ],
+   "summary": "Summit fixed (GNIS, LiDAR, PLSS); one cave in Minturn limestone; entrance band 11,500–12,000 ft; travel-site point rejected; MRDS Pb-Zn and U-V nearby; wilderness. Wrote caverna-del-oro.geojson."
+  },
+  {
+   "id": "run-2026-12-17-caverna-symbol-analyst",
+   "case_id": "caverna-del-oro",
+   "agent": "symbol-analyst",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "wetmountaintribune.com",
+    "pikespeakphoto.com",
+    "legendsofamerica.com",
+    "sites.uni.edu"
+   ],
+   "not_reached": [
+    "Dodds 1992",
+    "Parris 1973",
+    "CMC/Trail & Timberline",
+    "1929 Denver Post photos",
+    "NSS/Grotto archives",
+    "PikesPeakPhoto images (not viewed)"
+   ],
+   "summary": "Cross: faded red, seen ~1957 and 2013; red '6' numerals beside it; no dimensions or pigment data; differential favours a 20th-century paint mark; XRF/Raman test proposed."
+  },
+  {
+   "id": "run-2026-12-17-caverna-evidence-skeptic",
+   "case_id": "caverna-del-oro",
+   "agent": "evidence-skeptic",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "archive.org (WPA Guide 1941 full text)",
+    "sites.uni.edu"
+   ],
+   "not_reached": [
+    "CHNC",
+    "Rhinehart/Douma (not opened)",
+    "Davis",
+    "Parris",
+    "Dodds",
+    "RMN/Denver Post originals",
+    "1889 Rustler",
+    "1900–1920 census"
+   ],
+   "summary": "Found the 1941 WPA Guide: discovery credited to Gilbert 1920, no Horn/armor; flagged the Davis single chain and the failed CHNC control; re-graded 4 claims."
+  },
+  {
+   "id": "run-2026-12-17-caverna-field-legal-safety",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "ecfr.gov",
+    "fs.usda.gov (R2 cave order, wilderness order)",
+    "govinfo.gov",
+    "api.weather.gov"
+   ],
+   "not_reached": [
+    "PAD-US/COMaP point check",
+    "C.R.S. 24-80-1301 text",
+    "36 CFR 290.4",
+    "FSM 2320",
+    "R2 registration form",
+    "GRSA compendium"
+   ],
+   "summary": "Photo visit GO-WITH-CONDITIONS (Jul–Sep), NO-GO in winter; cave entry only with an NSS vertical team; XRF after written USFS authorization."
   }
  ]
 }

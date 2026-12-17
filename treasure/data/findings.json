@@ -564,6 +564,1048 @@
    "hands_off_to": [],
    "created_at": "2026-12-07",
    "origin": "benchmark run"
+  },
+  {
+   "id": "caverna-del-oro-people-tracer-h1",
+   "case_id": "caverna-del-oro",
+   "agent": "people-tracer",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Elisha P. Horn was a real early settler of the Wet Mountain Valley for whom Horn Peak is named, described as a former Confederate captain.",
+   "grade": "C",
+   "evidence": "Two independent secondary authors (Parris 1973; Douma 2018) agree; no census, patent, burial or service record seen.",
+   "sources": [
+    {
+     "title": "Historical Research Overturns the Legend of Spanish Cave (Douglas Douma)",
+     "url": "https://douglasdouma.com/2018/08/16/historical-research-oveturns-the-legend-of-spanish-cave/",
+     "type": "secondary",
+     "date": "2018-08-16"
+    },
+    {
+     "title": "Parris, Caves of Colorado (1973) (search excerpt only, not opened)",
+     "url": "",
+     "type": "secondary",
+     "date": "1973"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian",
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-people-tracer-h2",
+   "case_id": "caverna-del-oro",
+   "agent": "people-tracer",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Horn stayed in the area only briefly before moving to Denver so a son could enter a sanitarium.",
+   "grade": "C",
+   "evidence": "Single secondary author with no source given; checkable in the 1880 census and Denver directories.",
+   "sources": [
+    {
+     "title": "Historical Research Overturns the Legend of Spanish Cave (Douglas Douma)",
+     "url": "https://douglasdouma.com/2018/08/16/historical-research-oveturns-the-legend-of-spanish-cave/",
+     "type": "secondary",
+     "date": "2018-08-16"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-people-tracer-h3",
+   "case_id": "caverna-del-oro",
+   "agent": "people-tracer",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version Y (Dodds) places Horn's 1869 skeletal find at an old fort some distance below Marble Cave, not in the cave.",
+   "grade": "D",
+   "evidence": "Known only through Anderson's summary of Dodds; a variant of the story with no original seen.",
+   "sources": [
+    {
+     "title": "The Caves of Marble Mountain (Wayne I. Anderson)",
+     "url": "https://sites.uni.edu/andersow/thecaves.html",
+     "type": "secondary",
+     "date": ""
+    },
+    {
+     "title": "Dodds, Custer County, Rosita, Silver Cliff, and Westcliffe (1994) (cited by Anderson, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": "1994"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-people-tracer-h4",
+   "case_id": "caverna-del-oro",
+   "agent": "people-tracer",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The earliest documented exploration of Spanish Cave was in 1889, reported in the Silver Cliff Rustler, and the ladder and winch later called Spanish came from that trip.",
+   "grade": "C",
+   "evidence": "Davis 2013 found the 1889 articles; known only through Douma's summary.",
+   "sources": [
+    {
+     "title": "Davis, The Discovery of Spanish Cave, New Historical Revelations, Rocky Mountain Caving, Autumn 2013 (cited by Douma, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": "2013"
+    },
+    {
+     "title": "Historical Research Overturns the Legend of Spanish Cave (Douglas Douma)",
+     "url": "https://douglasdouma.com/2018/08/16/historical-research-oveturns-the-legend-of-spanish-cave/",
+     "type": "secondary",
+     "date": "2018-08-16"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-people-tracer-h5",
+   "case_id": "caverna-del-oro",
+   "agent": "people-tracer",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Archaeologist Gary Ziegler, author of the 28 Nov 2024 Tribune article, recalls exploring and mapping Marble Cave with a National Speleological Society group in the late 1950s; the map is lost.",
+   "grade": "C",
+   "evidence": "First-hand account written about 67 years later.",
+   "sources": [
+    {
+     "title": "Wet Mountain Tribune, Ziegler, Marble Mountain Caves",
+     "url": "https://wetmountaintribune.com/2024/11/28/from-spanish-conquistadors-to-hidden-gold-local-archeologist-untangles-the-truth-from-myths-of-the-marble-mountain-caves-in-the-sangre-de-cristo-mountains/",
+     "type": "oral",
+     "date": "2024-11-28"
+    }
+   ],
+   "hands_off_to": [
+    "evidence-skeptic"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-people-tracer-h6",
+   "case_id": "caverna-del-oro",
+   "agent": "people-tracer",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "J. H. Yeoman discovered Yeoman's Cave (White Marble Halls) on Marble Mountain on 16 September 1880.",
+   "grade": "C",
+   "evidence": "Anderson cites an 1888 Denver newspaper that quotes Yeoman; the paper itself not seen.",
+   "sources": [
+    {
+     "title": "The Caves of Marble Mountain (Wayne I. Anderson)",
+     "url": "https://sites.uni.edu/andersow/thecaves.html",
+     "type": "secondary",
+     "date": ""
+    },
+    {
+     "title": "Denver newspaper, 'Rival of Mammoth Cave' (1888) (cited by Anderson, not seen)",
+     "url": "",
+     "type": "primary",
+     "date": "1888"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-people-tracer-h7",
+   "case_id": "caverna-del-oro",
+   "agent": "people-tracer",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version Z says a 1920s Colorado Mountain Club and Forest Service expedition found a 200-year-old ladder, a 1600s hammer and a fort ruin below the cave.",
+   "grade": "D",
+   "evidence": "Repeated story; Ziegler judges the items to be recent prospectors' gear, and the ladder fits the 1889 trip.",
+   "sources": [
+    {
+     "title": "Wet Mountain Tribune, Ziegler, Marble Mountain Caves",
+     "url": "https://wetmountaintribune.com/2024/11/28/from-spanish-conquistadors-to-hidden-gold-local-archeologist-untangles-the-truth-from-myths-of-the-marble-mountain-caves-in-the-sangre-de-cristo-mountains/",
+     "type": "secondary",
+     "date": "2024-11-28"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner",
+    "local-historian"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-newspaper-miner-h1",
+   "case_id": "caverna-del-oro",
+   "agent": "newspaper-miner",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "A CHNC full-text search for \"marble mountain\" cave (1869-1940) returns 7 hits, the earliest the Delta Independent of 23 Mar 1923 ('Bottomless Pit Found in San Isabel Recesses'); the same search misses printings known from other sources (1888, 1889, 1921), so it says nothing about earlier coverage.",
+   "grade": "B",
+   "evidence": "Search result fact (B); the skeptic showed it fails its own positive controls, so 'no hits before 1923' is not evidence of absence.",
+   "sources": [
+    {
+     "title": "CHNC search \"marble mountain\" cave 1869-1940",
+     "url": "https://www.coloradohistoricnewspapers.org/?a=q&r=1&results=1&txq=%22marble+mountain%22+cave&dafyq=1869&datyq=1940&e=-------en-20--1--img-txIN--------0-----",
+     "type": "data",
+     "date": "2026-12-17"
+    },
+    {
+     "title": "Delta Independent, 23 Mar 1923, Bottomless Pit Found in San Isabel Recesses",
+     "url": "https://www.coloradohistoricnewspapers.org/?a=d&d=DEI19230323-01.2.87&e=-------en-20--1--img-txIN--------0-----",
+     "type": "primary",
+     "date": "1923-03-23"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian",
+    "evidence-skeptic"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "caverna-del-oro-newspaper-miner-h2",
+   "case_id": "caverna-del-oro",
+   "agent": "newspaper-miner",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The Rocky Mountain News ran a 1932 expedition series to the \"Old Spanish Cave\" (11, 12 and 18 Sep 1932), and the Fort Morgan Times ran a similar feature on 22 Sep 1932.",
+   "grade": "B",
+   "evidence": "Primary headlines seen in CHNC; texts unread, so details such as a skeleton or a cross are unverified.",
+   "sources": [
+    {
+     "title": "Rocky Mountain News, 11 Sep 1932, News' Explorers Invade Old Spanish Cave Today",
+     "url": "https://www.coloradohistoricnewspapers.org/?a=d&d=RMD19320911-01.2.13&e=-------en-20--1--img-txIN--------0-----",
+     "type": "primary",
+     "date": "1932-09-11"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist",
+    "people-tracer"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-newspaper-miner-h3",
+   "case_id": "caverna-del-oro",
+   "agent": "newspaper-miner",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The first headline seen that frames the caves as \"Legendary Spanish Strongholds, Thought To Be Rich Gold Mines\" is in the Salida Record of 28 May 1937 (probably the same story as the Alamosa Daily Courier of 7 Jun 1937, p. 10).",
+   "grade": "B",
+   "evidence": "Primary headline seen in CHNC results; dates the gold-and-Spanish framing in print but not its origin.",
+   "sources": [
+    {
+     "title": "Salida Record, 28 May 1937 (CHNC result list)",
+     "url": "https://www.coloradohistoricnewspapers.org/?a=q&r=1&results=1&txq=%22marble+mountain%22+cave&dafyq=1869&datyq=1940&e=-------en-20--1--img-txIN--------0-----",
+     "type": "primary",
+     "date": "1937-05-28"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist",
+    "evidence-skeptic"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-newspaper-miner-h4",
+   "case_id": "caverna-del-oro",
+   "agent": "newspaper-miner",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version X says Elisha P. Horn rediscovered the cave in 1869 and found an armored skeleton with an arrow beside a painted cross; no report from the time was found.",
+   "grade": "D",
+   "evidence": "Skeptic replaced the evidence: the 1941 WPA Guide credits discovery to Ranger Gilbert in 1920 and has no Horn, armor or skeleton; the CHNC null is uninformative. Dodds (via Anderson) puts Horn's bones at a fort below the cave, so a contemporary 1869 report may yet exist.",
+   "sources": [
+    {
+     "title": "Douma 2018",
+     "url": "https://douglasdouma.com/2018/08/16/historical-research-oveturns-the-legend-of-spanish-cave/",
+     "type": "web",
+     "date": "2018-08-16"
+    },
+    {
+     "title": "Davis, No Old Gold or Bones?, Journal of Spelean History 1992 (cited by Douma, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": "1992"
+    }
+   ],
+   "hands_off_to": [
+    "evidence-skeptic",
+    "people-tracer"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "caverna-del-oro-symbol-analyst-h1",
+   "case_id": "caverna-del-oro",
+   "agent": "symbol-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "A late-1950s NSS visitor recalls a painted, badly faded, red Maltese cross outside the Marble/Spanish Cave entrance.",
+   "grade": "C",
+   "evidence": "First-hand eyewitness recalled 67 years later; gives no size, shape detail or position.",
+   "sources": [
+    {
+     "title": "Wet Mountain Tribune: Marble Mountain Caves (Ziegler)",
+     "url": "https://wetmountaintribune.com/2024/11/28/from-spanish-conquistadors-to-hidden-gold-local-archeologist-untangles-the-truth-from-myths-of-the-marble-mountain-caves-in-the-sangre-de-cristo-mountains/",
+     "type": "oral",
+     "date": "2024-11-28"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-symbol-analyst-h2",
+   "case_id": "caverna-del-oro",
+   "agent": "symbol-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "In July 2013 a visitor could not see the cross unaided; a guide pointed it out, and red '6' numerals painted in two spots near the entrance were more visible. Entrance elevation about 11,650 ft; rusted bolts where the entrance was once sealed.",
+   "grade": "C",
+   "evidence": "Dated first-hand web report with photos; image inset not inspected.",
+   "sources": [
+    {
+     "title": "PikesPeakPhoto: Spanish Cave of Marble Mountain",
+     "url": "https://pikespeakphoto.com/sangres/spanish_cave.html",
+     "type": "web",
+     "date": "2013"
+    }
+   ],
+   "hands_off_to": [
+    "rock-art-specialist"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-symbol-analyst-h3",
+   "case_id": "caverna-del-oro",
+   "agent": "symbol-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "No located source gives the cross's dimensions, pigment, a measured drawing, or confirms a true cross pattée versus a Latin cross.",
+   "grade": "C",
+   "evidence": "Absence across four accounts opened; Parris 1973, Dodds and 1920s CMC records not checked.",
+   "sources": [
+    {
+     "title": "treasure/knowledge/03-treasure-symbols-and-marks.md",
+     "url": "",
+     "type": "secondary",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "local-historian",
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-symbol-analyst-h4",
+   "case_id": "caverna-del-oro",
+   "agent": "symbol-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Hypothesis: the cross is most likely a 20th-century (pre-1957) caver, expedition or claim paint mark, possibly from the same episode as the red '6' numerals, rather than a Spanish colonial marker.",
+   "grade": "E",
+   "evidence": "Red numerals beside it, entrance once bolted, no Spanish documentation, exposed paint at 11,650 ft unlikely to survive centuries; testable by XRF/Raman comparison with the '6'.",
+   "sources": [
+    {
+     "title": "PikesPeakPhoto: Spanish Cave of Marble Mountain",
+     "url": "https://pikespeakphoto.com/sangres/spanish_cave.html",
+     "type": "web",
+     "date": "2013"
+    }
+   ],
+   "hands_off_to": [
+    "field-legal-safety",
+    "rock-art-specialist"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-symbol-analyst-h5",
+   "case_id": "caverna-del-oro",
+   "agent": "symbol-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Hypothesis: a Native (Ute) red-ochre cross motif cannot be excluded, given documented Ute activity on Marble Mountain.",
+   "grade": "E",
+   "evidence": "The archaeologist reports culturally modified trees, obsidian and jasper flakes nearby; the shape is undocumented.",
+   "sources": [
+    {
+     "title": "Wet Mountain Tribune 2024-11-28",
+     "url": "https://wetmountaintribune.com/2024/11/28/from-spanish-conquistadors-to-hidden-gold-local-archeologist-untangles-the-truth-from-myths-of-the-marble-mountain-caves-in-the-sangre-de-cristo-mountains/",
+     "type": "secondary",
+     "date": "2024-11-28"
+    }
+   ],
+   "hands_off_to": [
+    "rock-art-specialist"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h1",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The earliest traceable printing of the Caverna del Oro legend is the Rocky Mountain News of 21 Sep 1921 (mystery shaft, Three Step mine), reporting the 1920 Gilbert/Carhart visit.",
+   "grade": "C",
+   "evidence": "Cited with date and content by Rhinehart, building on Davis 1992/2013; article not seen.",
+   "sources": [
+    {
+     "title": "Rhinehart, 'The Iron Cross', Colorado Caves (Substack)",
+     "url": "https://richardrhinehart.substack.com/p/the-iron-cross",
+     "type": "secondary",
+     "date": "2026-11-22"
+    },
+    {
+     "title": "Rocky Mountain News, 21 Sep 1921 (cited by Rhinehart, not seen)",
+     "url": "",
+     "type": "primary",
+     "date": "1921-09-21"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h2",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version 1 (an unnamed ~105-year-old 'Mexican woman' via Ranger Paul Gilbert, printed in the 1941 WPA Guide; named Abelina Apodaca only by Rhinehart) says the Spanish got gold from the cave and oak doors lie at depth; her own childhood memory is of her people throwing blanket-wrapped stones down the shaft and the cave's wind blowing the blankets back.",
+   "grade": "D",
+   "evidence": "Wording corrected by the skeptic from the WPA text: the childhood element is the cave's wind, a real feature, not miners carrying gold. Suggests genuine early Hispano acquaintance with the cave, not mining.",
+   "sources": [
+    {
+     "title": "Colorado: A Guide to the Highest State (WPA, 1941), full-text scan",
+     "url": "https://archive.org/download/dli.ernet.157325/157325-Colorado%20A%20Guide%20To%20The%20Highest%20State_djvu.txt",
+     "type": "secondary",
+     "date": "1941"
+    },
+    {
+     "title": "Rhinehart, 'The Iron Cross'",
+     "url": "https://richardrhinehart.substack.com/p/the-iron-cross",
+     "type": "secondary",
+     "date": "2026-11-22"
+    }
+   ],
+   "hands_off_to": [
+    "people-tracer"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h3",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The painted cross first appears in print in A. G. Birch's Denver Post of 11 Aug 1929 as a two-foot German 'Iron cross'; the 1941 WPA Guide already calls it a 'large Maltese cross'.",
+   "grade": "C",
+   "evidence": "1929 primacy rests on Rhinehart alone; the 1941 'Maltese' wording was read in the WPA Guide by the skeptic.",
+   "sources": [
+    {
+     "title": "Rhinehart, 'The Iron Cross'",
+     "url": "https://richardrhinehart.substack.com/p/the-iron-cross",
+     "type": "secondary",
+     "date": "2026-11-22"
+    },
+    {
+     "title": "Denver Post, 11 Aug 1929, A. G. Birch (cited by Rhinehart, not seen)",
+     "url": "",
+     "type": "primary",
+     "date": "1929-08-11"
+    },
+    {
+     "title": "Colorado: A Guide to the Highest State (WPA, 1941)",
+     "url": "https://archive.org/download/dli.ernet.157325/157325-Colorado%20A%20Guide%20To%20The%20Highest%20State_djvu.txt",
+     "type": "secondary",
+     "date": "1941"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner",
+    "symbol-analyst"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h4",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The chained-skeleton detail enters the record with a Rocky Mountain News report of September 1932.",
+   "grade": "C",
+   "evidence": "Rhinehart cites a 1932 RMN front page known only from a caption; matches the RMN expedition series headlines found by the newspaper miner.",
+   "sources": [
+    {
+     "title": "Rhinehart, 'The Iron Cross'",
+     "url": "https://richardrhinehart.substack.com/p/the-iron-cross",
+     "type": "secondary",
+     "date": "2026-11-22"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h5",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version (Foster, Rocky Mountain News 27 Nov 1955) says Elisha Horn found a skeleton in Spanish armor pierced by an arrow; no printing from Horn's own time links him to the cave.",
+   "grade": "D",
+   "evidence": "Legend detail first seen in a 1955 column (per Rhinehart); Dodds puts Horn's bones in a fort below the cave, showing the detail moving between tellings.",
+   "sources": [
+    {
+     "title": "Rhinehart, 'The Iron Cross'",
+     "url": "https://richardrhinehart.substack.com/p/the-iron-cross",
+     "type": "secondary",
+     "date": "2026-11-22"
+    },
+    {
+     "title": "The Caves (uni.edu), citing Dodds",
+     "url": "https://sites.uni.edu/andersow/thecaves.html",
+     "type": "secondary",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner",
+    "people-tracer"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h6",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Elisha Horne was a guide whom the German Colfax colony committee met in May 1869 (Chieftain letter 21 Apr 1870 per Rhinehart); the '1869 rediscovery' date may have been borrowed from that documented meeting.",
+   "grade": "E",
+   "evidence": "Re-graded C to E by the skeptic: the guide's existence rests on one secondary citation (C), and the Horne = Horn identity and the date transfer are inference.",
+   "sources": [
+    {
+     "title": "Rhinehart, 'The Iron Cross'",
+     "url": "https://richardrhinehart.substack.com/p/the-iron-cross",
+     "type": "secondary",
+     "date": "2026-11-22"
+    },
+    {
+     "title": "Pueblo Chieftain, 21 Apr 1870 (cited by Rhinehart, not seen)",
+     "url": "",
+     "type": "primary",
+     "date": "1870-04-21"
+    }
+   ],
+   "hands_off_to": [
+    "people-tracer",
+    "local-historian"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h7",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version (Legends of America; Ziegler's list) says three monks from Coronado's 1541 expedition forced Natives to mine gold, two were killed in a revolt, and De la Cruz fled to Mexico with the gold; no religious order is named.",
+   "grade": "D",
+   "evidence": "Web legend with no sources; no version opened says 'Jesuit' or 'Franciscan', so 'Jesuit' looks like a late accretion.",
+   "sources": [
+    {
+     "title": "Legends of America, La Caverna del Oro",
+     "url": "https://www.legendsofamerica.com/caveofgold/",
+     "type": "web",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h8",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Hypothesis: the 'three monks / De la Cruz' motif echoes the three Franciscans who stayed behind from Coronado's expedition in 1542 (Padilla, Juan de la Cruz, Luis de Úbeda).",
+   "grade": "E",
+   "evidence": "Names match; the friars' history is from memory of Castañeda and needs verification.",
+   "sources": [
+    {
+     "title": "Castañeda, Relación de la jornada de Cíbola (cited from memory, not seen)",
+     "url": "",
+     "type": "primary",
+     "date": "c.1560"
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h9",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Hypothesis: the cross was painted by settlers after 1869; a link to the German Colfax colony has no support beyond Birch's 1929 shape label 'Iron cross'.",
+   "grade": "E",
+   "evidence": "Skeptic: 'Iron cross' was generic post-WWI vocabulary for a cross pattée, and the same mark is 'Maltese' by 1941; the label tracks the writer, not the painter. Paint-durability arguments do not exclude red ochre, which lasts centuries.",
+   "sources": [
+    {
+     "title": "Rhinehart, 'The Iron Cross'",
+     "url": "https://richardrhinehart.substack.com/p/the-iron-cross",
+     "type": "secondary",
+     "date": "2026-11-22"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian",
+    "symbol-analyst"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "caverna-del-oro-folklore-archivist-h10",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The 1929 Colorado Mountain Club party (ten members plus Ranger Truman) explored about 500 ft and found no gold, and NSS mapping later found no sign of mining or Spanish work.",
+   "grade": "C",
+   "evidence": "WPA Guide (1941, misdated 1937 in the Rhinehart chain) and NSS results as reported by Rhinehart; Ziegler, who explored the cave from the 1950s, agrees there are no colonial workings.",
+   "sources": [
+    {
+     "title": "Rhinehart, 'The Iron Cross'",
+     "url": "https://richardrhinehart.substack.com/p/the-iron-cross",
+     "type": "secondary",
+     "date": "2026-11-22"
+    },
+    {
+     "title": "Wet Mountain Tribune, Ziegler",
+     "url": "https://wetmountaintribune.com/2024/11/28/from-spanish-conquistadors-to-hidden-gold-local-archeologist-untangles-the-truth-from-myths-of-the-marble-mountain-caves-in-the-sangre-de-cristo-mountains/",
+     "type": "secondary",
+     "date": "2024-11-28"
+    }
+   ],
+   "hands_off_to": [
+    "terrain-geology-analyst",
+    "local-historian"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "caverna-del-oro-terrain-geology-analyst-h1",
+   "case_id": "caverna-del-oro",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Marble Mountain summit is at 37.95506 N, 105.53327 W (GNIS 192435), 13,245 ft by 1 m 3DEP LiDAR, PLSS 6th P.M. T24S R73W sec. 22 (protracted).",
+   "grade": "A",
+   "evidence": "Federal gazetteer point, elevation from the USGS elevation service and PLSS from BLM's PLSS layer, all queried directly.",
+   "sources": [
+    {
+     "title": "USGS GNIS geonames MapServer (gaz_id 192435)",
+     "url": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer",
+     "type": "data",
+     "date": "2026"
+    },
+    {
+     "title": "USGS EPQS point elevation",
+     "url": "https://epqs.nationalmap.gov/v1/json?x=-105.533&y=37.955&units=Feet&wkid=4326",
+     "type": "data",
+     "date": "2026"
+    },
+    {
+     "title": "BLM National PLSS CadNSDI",
+     "url": "https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer",
+     "type": "data",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "field-legal-safety"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-terrain-geology-analyst-h2",
+   "case_id": "caverna-del-oro",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Marble Cave, Spanish Cave and La Caverna del Oro are names for the same cave, developed in limestone of the Minturn Formation (Middle Pennsylvanian) on the east side of Marble Mountain; about 3,500 ft of passage and 700 ft of relief.",
+   "grade": "B",
+   "evidence": "A university geology page quoting Parris (Caves of Colorado) and Lindsey et al. 1986 agrees with Macrostrat's Minturn unit at the summit; a 5280 excerpt also equates the names.",
+   "sources": [
+    {
+     "title": "The Caves of Marble Mountain (W. Anderson, UNI)",
+     "url": "https://sites.uni.edu/andersow/thecaves.html",
+     "type": "secondary",
+     "date": ""
+    },
+    {
+     "title": "Macrostrat geologic_units/map at 37.955,-105.533",
+     "url": "https://macrostrat.org/api/v2/geologic_units/map?lat=37.955&lng=-105.533",
+     "type": "data",
+     "date": "2026"
+    },
+    {
+     "title": "Lindsey et al. 1986 geologic map (cited by UNI page, not seen)",
+     "url": "",
+     "type": "primary",
+     "date": "1986"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-terrain-geology-analyst-h3",
+   "case_id": "caverna-del-oro",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The cave entrance most likely lies on the east to northeast flank in the 11,500-12,000 ft band, 0.6-1.4 km from the summit near 37.958 N, 105.523 W; a 13,000 ft entrance would have to be within about 300 m of the summit. (A 2013 visitor gives about 11,650 ft.)",
+   "grade": "E",
+   "evidence": "Inference from exposed limestone plus LiDAR elevation transects; no source opened gives entrance coordinates. Consistent with the 2013 PikesPeakPhoto elevation.",
+   "sources": [
+    {
+     "title": "EPQS transects from the Marble Mtn summit (terrain analyst computation)",
+     "url": "",
+     "type": "data",
+     "date": "2026"
+    },
+    {
+     "title": "PikesPeakPhoto: Spanish Cave of Marble Mountain",
+     "url": "https://pikespeakphoto.com/sangres/spanish_cave.html",
+     "type": "web",
+     "date": "2013"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-terrain-geology-analyst-h4",
+   "case_id": "caverna-del-oro",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The travel-site coordinate 37.9547 N, 105.4658 W is not the cave: it is a valley-edge point at 8,838 ft on the Music Pass Creek approach, 6 km east of the summit.",
+   "grade": "A",
+   "evidence": "USGS 1 m elevation at the point, a USFS ownership query and GNIS stream geometry contradict it as a cave site.",
+   "sources": [
+    {
+     "title": "USGS EPQS point elevation",
+     "url": "https://epqs.nationalmap.gov/v1/json?x=-105.4658&y=37.9547&units=Feet&wkid=4326",
+     "type": "data",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "caverna-del-oro-terrain-geology-analyst-h5",
+   "case_id": "caverna-del-oro",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "A rich free-gold vein in the Marble Mountain cave is unlikely; nearby documented mineralization is lead-zinc (MRDS 10166766, 2.2 km west) and uranium-vanadium, making a small lead-silver replacement working the plausible ore type.",
+   "grade": "C",
+   "evidence": "Re-graded B to C by the skeptic: MRDS data are solid, but carbonate rock hosts gold elsewhere (Leadville/Gilman replacement, Carlin-type) and the cave itself has never been sampled.",
+   "sources": [
+    {
+     "title": "USGS MRDS WFS bbox -105.65,37.85,-105.40,38.05",
+     "url": "https://mrdata.usgs.gov/services/wfs/mrds?service=WFS&version=1.0.0&request=GetFeature&typeName=mrds&bbox=-105.65,37.85,-105.40,38.05&maxFeatures=200",
+     "type": "data",
+     "date": "2026"
+    },
+    {
+     "title": "MRDS 10166766",
+     "url": "https://mrdata.usgs.gov/mrds/show-mrds.php?dep_id=10166766",
+     "type": "data",
+     "date": "1983"
+    }
+   ],
+   "hands_off_to": [
+    "evidence-skeptic"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "caverna-del-oro-terrain-geology-analyst-h6",
+   "case_id": "caverna-del-oro",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The summit and the north, northeast and east cave band are in the Sangre de Cristo Wilderness (Pike and San Isabel NF); 550 m south of the summit is Great Sand Dunes National Preserve.",
+   "grade": "A",
+   "evidence": "Point-in-polygon queries against the USFS wilderness layer and NPS boundary data.",
+   "sources": [
+    {
+     "title": "USFS EDW Wilderness",
+     "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_Wilderness_01/MapServer",
+     "type": "data",
+     "date": "2026"
+    },
+    {
+     "title": "NPS Land Resources Division boundaries",
+     "url": "https://services1.arcgis.com/fBc8EJBxQRMcHlei/arcgis/rest/services/NPS_Land_Resources_Division_Boundary_and_Tract_Data_Service/FeatureServer",
+     "type": "data",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "field-legal-safety"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-field-legal-safety-h1",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "36 CFR 261.9 prohibits on National Forest land damaging natural features (a), disturbing or damaging any historic/archaeological resource (g), removing one (h), and excavating, damaging or removing any cave resource without a special use authorization (i).",
+   "grade": "A",
+   "evidence": "Current eCFR text (2026-12-02) read this session.",
+   "sources": [
+    {
+     "title": "36 CFR 261.9 (eCFR, 2026-12-02)",
+     "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-02/title-36.xml?section=261.9",
+     "type": "primary",
+     "date": "2026-12-02"
+    }
+   ],
+   "hands_off_to": [
+    "rock-art-specialist",
+    "symbol-analyst"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-field-legal-safety-h2",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Under 36 CFR 290.2, 'cave resources' include cultural materials and a 'cave' includes any natural pit that is an extension of the entrance, so the painted entrance marks fall under cave-resource protection.",
+   "grade": "A",
+   "evidence": "Current eCFR definitions read; application to the paint is a direct reading of the text.",
+   "sources": [
+    {
+     "title": "36 CFR 290.2 (eCFR, 2026-12-02)",
+     "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-02/title-36.xml?section=290.2",
+     "type": "primary",
+     "date": "2026-12-02"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "caverna-del-oro-field-legal-safety-h3",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "USFS Region 2 order R2-2024-02 (1 Sep 2024 to 31 Aug 2027) requires anyone entering a cave on R2 National Forest land to follow white-nose-syndrome decontamination, not reuse gear from WNS counties, and carry a signed R2 Cave Access Registration Form; Spanish Cave is not on its seasonal-closure list (Exhibit A).",
+   "grade": "A",
+   "evidence": "Order page and PDF read this session; absence from Exhibit A found by text search (confirm with the R2 cave coordinator).",
+   "sources": [
+    {
+     "title": "USFS R2 Cave Closure and Restrictions, Order R2-2024-02",
+     "url": "https://www.fs.usda.gov/r02/alerts/cave-closure-and-restrictions",
+     "type": "primary",
+     "date": "2024-09-01"
+    },
+    {
+     "title": "R02_2024_02_Cave_Closures_and_Restrictions.pdf",
+     "url": "https://www.fs.usda.gov/sites/nfs/files/r02/publication/alerts/R02_2024_02_Cave_Closures_and_Restrictions.pdf",
+     "type": "primary",
+     "date": "2024"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "caverna-del-oro-field-legal-safety-h4",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Forest Order 02-12-00-24-11 (1 Jul 2024 to 31 Jul 2027) limits Sangre de Cristo Wilderness groups to 15 people and bars carts; 36 CFR 261.18(a) bars motorized equipment in NF wilderness.",
+   "grade": "A",
+   "evidence": "Order page and current eCFR text read this session.",
+   "sources": [
+    {
+     "title": "Sangre de Cristo Wilderness Occupancy and Use Regulations, Order 02-12-00-24-11",
+     "url": "https://www.fs.usda.gov/r02/psicc/alerts/sangre-de-cristo-wilderness-area-occupancy-and-use-regulations",
+     "type": "primary",
+     "date": "2024-07-01"
+    },
+    {
+     "title": "36 CFR 261.18 (eCFR)",
+     "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-02/title-36.xml?section=261.18",
+     "type": "primary",
+     "date": "2026-12-02"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "caverna-del-oro-field-legal-safety-h5",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Federal Cave Resources Protection Act criminal penalties (16 U.S.C. 4306) apply to formally designated 'significant caves' (36 CFR 290.3); whether Spanish Cave is designated was not determined.",
+   "grade": "A",
+   "evidence": "Statute and regulation read this session; designation status unverified.",
+   "sources": [
+    {
+     "title": "16 U.S.C. 4306 (GovInfo, 2024 ed.)",
+     "url": "https://www.govinfo.gov/link/uscode/16/4306?link-type=html",
+     "type": "primary",
+     "date": "2024"
+    },
+    {
+     "title": "36 CFR 290.3 (eCFR)",
+     "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-02/title-36.xml?section=290.3",
+     "type": "primary",
+     "date": "2026-12-02"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "caverna-del-oro-field-legal-safety-h6",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "An ARPA permit (36 CFR 296.5) is required only to excavate or remove archaeological resources, so in-situ non-destructive XRF/Raman of the paint likely needs Forest Service special-use/heritage authorization (San Carlos District Ranger after forest archaeologist review) rather than an ARPA permit.",
+   "grade": "B",
+   "evidence": "Current text of 296.3 and 296.5 read; the no-ARPA conclusion is the agent's reading and should be confirmed in writing with the PSICC heritage program.",
+   "sources": [
+    {
+     "title": "36 CFR 296.5 (eCFR)",
+     "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-02/title-36.xml?section=296.5",
+     "type": "primary",
+     "date": "2026-12-02"
+    },
+    {
+     "title": "36 CFR 296.3 (eCFR)",
+     "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-02/title-36.xml?section=296.3",
+     "type": "primary",
+     "date": "2026-12-02"
+    }
+   ],
+   "hands_off_to": [
+    "rock-art-specialist"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-field-legal-safety-h7",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Under 43 CFR 10.5, anyone who discovers human remains on federal land must immediately report it in person or by telephone to the managing federal agency and take reasonable steps to protect the remains.",
+   "grade": "A",
+   "evidence": "Current eCFR text (title 43, 2026-12-04) read this session.",
+   "sources": [
+    {
+     "title": "43 CFR 10.5 (eCFR, 2026-12-04)",
+     "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-43.xml?section=10.5",
+     "type": "primary",
+     "date": "2026-12-04"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "caverna-del-oro-field-legal-safety-h8",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The NWS forecast for the cave site (gridpoint PUB 62,54, ~3,557 m) on 17-18 Dec 2026 is highs near 25 F with wind chills to -13 F: winter avalanche conditions.",
+   "grade": "A",
+   "evidence": "Live api.weather.gov forecast pulled this session.",
+   "sources": [
+    {
+     "title": "NWS forecast PUB/62,54",
+     "url": "https://api.weather.gov/gridpoints/PUB/62,54/forecast",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "caverna-del-oro-field-legal-safety-h9",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Assessment: a photo-only visit from outside the entrance is GO-WITH-CONDITIONS for late July to September and NO-GO in winter; cave entry is NO-GO except with an NSS caving club vertical team plus R2 registration and decontamination; XRF/Raman is GO-WITH-CONDITIONS after written Forest Service authorization.",
+   "grade": "E",
+   "evidence": "Judgment from the rules above, the technical nature of the cave, and current conditions.",
+   "sources": [],
+   "hands_off_to": [
+    "evidence-skeptic"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-evidence-skeptic-x1",
+   "case_id": "caverna-del-oro",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "agent": "evidence-skeptic",
+   "claim": "The 1941 WPA Guide (Colorado: A Guide to the Highest State) credits the cave's discovery to Ranger Paul Gilbert in 1920, places a 'Conquistador entrance' on the west (San Luis Valley) side, mentions a 'large Maltese cross', and says nothing of Elisha Horn, armor or a skeleton.",
+   "grade": "B",
+   "evidence": "Read in a full-text scan this session. It is an independent line from the Davis/Rhinehart/Douma chain.",
+   "sources": [
+    {
+     "title": "Colorado: A Guide to the Highest State (WPA, 1941), full-text scan",
+     "url": "https://archive.org/download/dli.ernet.157325/157325-Colorado%20A%20Guide%20To%20The%20Highest%20State_djvu.txt",
+     "type": "secondary",
+     "date": "1941"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner",
+    "people-tracer"
+   ]
+  },
+  {
+   "id": "caverna-del-oro-evidence-skeptic-x2",
+   "case_id": "caverna-del-oro",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "agent": "evidence-skeptic",
+   "claim": "Rhinehart (2026) and Douma (2018) are two retellings of one researcher, Donald G. Davis (1992, 2013), not independent confirmations; the 1889 Rustler, 1921 RMN, 1929 Denver Post and 1955 RMN printings each rest on that single chain until the originals are read.",
+   "grade": "B",
+   "evidence": "Source-chain analysis of the staged findings; independent lines are the 1941 WPA Guide, Ziegler's first-hand caving, CHNC headlines and USGS data.",
+   "sources": [],
+   "hands_off_to": [
+    "newspaper-miner"
+   ]
   }
  ]
 }

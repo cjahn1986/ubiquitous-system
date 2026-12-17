@@ -641,12 +641,12 @@
   },
   {
    "id": "marble-mtn",
-   "name": "Marble Mountain (Caverna del Oro area)",
-   "lat": 37.955,
-   "lon": -105.533,
+   "name": "Marble Mountain summit",
+   "lat": 37.9551,
+   "lon": -105.5333,
    "kind": "peak",
-   "approx": true,
-   "source": "summit per peak lists (Lists of John, PeakVisor); the cave entrance is elsewhere on the mountain",
+   "approx": false,
+   "source": "https://carto.nationalmap.gov/arcgis/rest/services/geonames/MapServer",
    "leads": [
     "L01"
    ]
@@ -670,6 +670,18 @@
    "approx": true,
    "source": "approximate; confirm in GNIS",
    "leads": []
+  },
+  {
+   "id": "spanish-cave",
+   "name": "Spanish Cave / Caverna del Oro (entrance zone)",
+   "lat": 37.958,
+   "lon": -105.523,
+   "kind": "site",
+   "approx": true,
+   "source": "inferred band, terrain analyst 2026-12-17; exact entrance unpublished",
+   "leads": [
+    "L01"
+   ]
   }
  ]
 }

@@ -3,26 +3,31 @@
   {
    "id": "caverna-h1",
    "case_id": "caverna-del-oro",
-   "text": "A colonial-era Spanish or Mexican mine was worked in the Marble Mountain caves.",
+   "text": "A substantial colonial Spanish/Jesuit gold mine was worked inside the Marble Mountain cave.",
    "for": [
-    "Painted cross; persistent legend; notched-log ladder and timber reports"
+    "Persistent legend; 1941 WPA informant says 'the Spanish got gold'"
    ],
    "against": [
-    "Gold in carbonate cave rock is geologically unusual",
-    "No colonial document located",
-    "Franciscan, not Jesuit, mission field before 1767"
+    "NSS mapping and the 1929 CMC party found no workings in the cave (C)",
+    "No colonial document; no Jesuits in Colorado before 1767 (B)",
+    "Every 'colonial' detail enters print 1921–1955 (C)",
+    "Free gold in this limestone is unlikely; nearby ore is Pb-Zn and U-V (C)"
    ],
-   "grade": "E"
+   "grade": "X",
+   "note": "Contradicted for the mapped cave; reopen if workings, fire-setting charcoal or a colonial document turn up."
   },
   {
    "id": "caverna-h2",
    "case_id": "caverna-del-oro",
-   "text": "The cross and the workings are 19th-century prospector, claim or Penitente marks absorbed into an older legend.",
+   "text": "The cross and other 'Spanish' marks are 19th–20th-century prospector, caver or expedition marks absorbed into the legend.",
    "for": [
-    "1869 rediscovery date; 1870s Wet Mountain Valley prospecting boom; Penitente crosses common regionally"
+    "Red '6' numerals beside the cross; entrance once bolted shut (2013)",
+    "Ladder and winch traced to the 1889 exploration (C)",
+    "Cross first printed 1929"
    ],
    "against": [
-    "Pigment and tool marks not yet examined"
+    "Pigment never analysed; red ochre can last centuries",
+    "1929 primacy rests on one secondary chain"
    ],
    "grade": "E"
   },
@@ -49,6 +54,35 @@
     "Origin of the marks (Ogam vs Native vs natural) is a separate question"
    ],
    "grade": "B"
+  },
+  {
+   "id": "caverna-h3",
+   "case_id": "caverna-del-oro",
+   "text": "Hispano (or genízaro/Ute) people knew the cave by the mid-1800s, and a small lead-silver working existed near it (the 'Three Steps mine', the stone fort below).",
+   "for": [
+    "WPA informant's specific memory of the cave's wind",
+    "'Three Steps mine near the cave' and a log-and-stone fort below (Dodds via Anderson)",
+    "Pb-Zn deposit 2.2 km west (MRDS)"
+   ],
+   "against": [
+    "Informant unnamed in the primary print; age (~105) likely inflated",
+    "No census or document yet"
+   ],
+   "grade": "E"
+  },
+  {
+   "id": "caverna-h4",
+   "case_id": "caverna-del-oro",
+   "text": "The 'colonial gold mine' is a 20th-century legend built on a real cave, a real early settler and a Hispano oral tradition.",
+   "for": [
+    "Earliest traceable printing 1921; cross 1929, chained skeleton 1932, armor/arrow/Horn 1955",
+    "1941 WPA Guide has no Horn, armor or skeleton"
+   ],
+   "against": [
+    "Pre-1921 coverage not actually searched (CHNC null fails its controls)",
+    "Much of the chain runs through Davis alone"
+   ],
+   "grade": "C"
   }
  ]
 }

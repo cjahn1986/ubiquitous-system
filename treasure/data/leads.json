@@ -7,19 +7,22 @@
    "name": "La Caverna del Oro (Maltese cross, Spanish mine)",
    "area": "Marble Mtn, Custer/Saguache",
    "type": "Lost mine",
-   "grade_text": "Cave A / mine D",
+   "grade_text": "Cave A / mine X / legend D",
    "grade": "D",
-   "status": "new",
-   "case_file": null,
+   "status": "researching",
+   "case_file": "../cases/caverna-del-oro.md",
    "summary": "High on Marble Mountain: a red Maltese cross by a cave said to hide a Spanish mine worked by enslaved native miners, sealed after a revolt; tales of a skeleton in armor.",
    "sites": [
+    "spanish-cave",
     "marble-mtn",
     "crestone",
     "westcliffe"
    ],
    "years": [
-    1869,
-    1920
+    1889,
+    1921,
+    1929,
+    1941
    ]
   },
   {
