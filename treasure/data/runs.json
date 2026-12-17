@@ -219,6 +219,149 @@
     "GRSA compendium"
    ],
    "summary": "Photo visit GO-WITH-CONDITIONS (Jul–Sep), NO-GO in winter; cave entry only with an NSS vertical team; XRF after written USFS authorization."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-spanish-jesuit-historian",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "spanish-jesuit-historian",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "coloradocentralmagazine.com",
+    "en.wikipedia.org",
+    "archive.org (metadata)"
+   ],
+   "not_reached": [
+    "Anza diary text (lending-only)",
+    "HathiTrust",
+    "Firecrawl (out of credits)",
+    "PARES/AGI",
+    "AGN",
+    "SANM II",
+    "Martinez 2004"
+   ],
+   "summary": "Route, dates and the spoils from memory of Thomas; headdress to Croix; Kessler edition; plunder hypotheses graded."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-folklore-archivist",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "folklore-archivist",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "en.wikipedia.org",
+    "spanishpeakscountry.com",
+    "weirdandwildwest.substack.com"
+   ],
+   "not_reached": [
+    "CHNC",
+    "Colorado Encyclopedia",
+    "DPLA",
+    "Cobos",
+    "CWA interviews",
+    "HathiTrust",
+    "Google Books",
+    "Comanche Nation sources"
+   ],
+   "summary": "No printed plunder legend found (later contradicted); headdress Viceroy→Pope chain is accretion; Lost Mexican Mine motif."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-terrain-geology-analyst",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "terrain-geology-analyst",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "OSM Nominatim",
+    "gis.blm.gov (PLSS)",
+    "macrostrat.org",
+    "apps.fs.usda.gov"
+   ],
+   "not_reached": [
+    "Thomas diary",
+    "HMdb (403)",
+    "Colorado Encyclopedia",
+    "COMaP/PAD-US",
+    "Overpass",
+    "GNIS API",
+    "Firecrawl"
+   ],
+   "summary": "Three battlefield candidates and the 31 Aug camp located with PLSS; Cretaceous bedrock; debris survival assessed. Wrote cuerno-verde-plunder.geojson."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-local-historian",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "waymarking.com",
+    "en.wikipedia.org"
+   ],
+   "not_reached": [
+    "HMdb (403)",
+    "CHNC",
+    "PCCLD",
+    "History Colorado",
+    "OAHP site files",
+    "tDAR",
+    "Pueblo County Assessor",
+    "Lecompte 1978"
+   ],
+   "summary": "Markers (I-25 rest area, Rye); no reported 1779 finds; Brown's 1845 Greenhorn post; next archival steps."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-field-legal-safety",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "colorado.public.law (C.R.S.)",
+    "ecfr.gov",
+    "govinfo.gov",
+    "SLB layer (third-party)",
+    "PAD-US",
+    "USFS wilderness layer"
+   ],
+   "not_reached": [
+    "Pueblo County Assessor",
+    "SLB official map",
+    "COMaP",
+    "CDOT ROW rules",
+    "NAGPRA text",
+    "Comanche Nation THPO"
+   ],
+   "summary": "Detecting GO-WITH-CONDITIONS only on private land with written permission; NO-GO on state, county, town, CDOT and NF land without permits; human-remains protocol."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-evidence-skeptic",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "evidence-skeptic",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "archive.org full-text index",
+    "openlibrary.org"
+   ],
+   "not_reached": [
+    "CHNC",
+    "HathiTrust",
+    "Google Books",
+    "Thomas/Kessler full text (401)",
+    "Martinez text",
+    "HMdb"
+   ],
+   "summary": "Plunder lead D→E; negative weak; found IA full-text access to Eberhart/Bancroft/Probert/Thomas; Martinez and Kessler dates resolved; Rye fit circular; re-scope recommended."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-conductor",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "conductor",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "archive.org full-text index"
+   ],
+   "not_reached": [
+    "Full Eberhart chapter text",
+    "Probert's 1971 Conroe source",
+    "Thomas diary passage on the loot's fate"
+   ],
+   "summary": "Ran the skeptic's control: Eberhart 1961 'Gold of Greenhorn Range' (Spanish coins) and Probert 1977 Greenhorn entry found; Thomas 1932 loot and gully passages found."
   }
  ]
 }

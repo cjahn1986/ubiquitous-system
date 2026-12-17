@@ -70,21 +70,26 @@
    "id": "L04",
    "num": 4,
    "slug": "cuerno-verde-plunder",
-   "name": "Cuerno Verde / Greenhorn battle plunder",
+   "name": "Cuerno Verde / Greenhorn battle plunder (re-scoped: 1779 battlefield + headdress custody)",
    "area": "Pueblo / Custer / Huerfano",
-   "type": "Battle cache",
-   "grade_text": "D",
-   "grade": "D",
-   "status": "new",
-   "case_file": null,
-   "summary": "Anza's 1779 defeat of the Comanche leader Cuerno Verde near Greenhorn Mountain; buried Comanche plunder and Spanish loot.",
+   "type": "Battle site / coin legend",
+   "grade_text": "event A / legend D / cache E",
+   "grade": "E",
+   "status": "researching",
+   "case_file": "../cases/cuerno-verde-plunder.md",
+   "summary": "Anza's 1779 defeat of the Comanche leader Cuerno Verde near Greenhorn Mountain: battlefield location and the headdress's custody; a 1961 Spanish-coin legend at the foot of the range; the buried-plunder idea is unsupported.",
    "sites": [
-    "greenhorn-mtn",
+    "cv-lower-greenhorn",
+    "cv-st-charles",
     "rye",
+    "greenhorn-mtn",
+    "cv-marker-i25",
     "colorado-city"
    ],
    "years": [
-    1779
+    1779,
+    1845,
+    1961
    ]
   },
   {

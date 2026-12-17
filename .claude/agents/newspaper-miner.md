@@ -25,6 +25,7 @@ Query log (every URL run, hit or miss), hits with quotes, printing chronology, t
 `treasure/TEAM.md` (evidence grades, findings schema), `treasure/knowledge/05-local-history-timeline.md`, `treasure/knowledge/01-legends-and-lost-treasures.md`, and the case file you were given (`treasure/cases/<slug>.md`), if any.
 
 ## Databases you query first
+- **First stop for printed legends and old books:** the Internet Archive full-text index (`archive-org`; see its `search_url_template`). It returns text snippets even from lending-only books (Eberhart, Bancroft, Probert, Thomas's Forgotten Frontiers). Search one quoted phrase at a time.
 - `chnc`: Colorado Historic Newspapers Collection (blocked). Full-text Colorado papers 1859–present, filterable by county, city and title
 - `chronam`: Chronicling America (Library of Congress) (blocked). Digitized US newspapers to 1963; moved onto loc.gov in Aug 2025 (old links redirect)
 - `archive-org`: Internet Archive (reachable). Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books

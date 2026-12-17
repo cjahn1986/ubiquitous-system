@@ -6,7 +6,7 @@ Status: `new` → `researching` → `field-ready` → `closed` (or `dormant`). G
 | 1 | La Caverna del Oro (Maltese cross, Spanish mine) | Marble Mtn, Custer/Saguache | Lost mine | Cave A / mine X / legend D | researching | [caverna-del-oro](../cases/caverna-del-oro.md) |
 | 2 | Spanish Peaks / Huajatolla gold | Huerfano / Las Animas | Lost mine / legend | D | new | — |
 | 3 | Purgatoire "lost souls" Spanish expedition | Las Animas / Otero / Bent | Lost expedition | D | new | — |
-| 4 | Cuerno Verde / Greenhorn battle plunder | Pueblo / Custer / Huerfano | Battle cache | D | new | — |
+| 4 | Cuerno Verde / Greenhorn battle plunder (re-scoped: 1779 battlefield + headdress custody) | Pueblo / Custer / Huerfano | Battle site / coin legend | event A / legend D / cache E | researching | [cuerno-verde-plunder](../cases/cuerno-verde-plunder.md) |
 | 5 | El Pueblo 1854 abandoned valuables | Pueblo | Trading post cache | D | new | — |
 | 6 | Fort Reynolds payroll / caches | Pueblo (Avondale) | Military cache | D | new | — |
 | 7 | Rosita / Silver Cliff / Querida high-grade caches | Custer | Mining cache | C/D | new | — |

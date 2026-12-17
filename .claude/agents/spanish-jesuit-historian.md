@@ -33,6 +33,7 @@ Chronological context, documents found, material-culture assessment, ranked hypo
 `treasure/TEAM.md` (evidence grades, findings schema), `treasure/knowledge/02-spanish-jesuit-colonial.md`, `treasure/knowledge/03-treasure-symbols-and-marks.md`, and the case file you were given (`treasure/cases/<slug>.md`), if any.
 
 ## Databases you query first
+- **First stop for printed legends and old books:** the Internet Archive full-text index (`archive-org`; see its `search_url_template`). It returns text snippets even from lending-only books (Eberhart, Bancroft, Probert, Thomas's Forgotten Frontiers). Search one quoted phrase at a time.
 - `drsw`: Documentary Relations of the Southwest (Arizona State Museum) (reachable). Master index of 17,000+ document clusters (~500,000 pages) of Spanish colonial records, 16th century to 1821
 - `pares`: PARES: Portal de Archivos Españoles (incl. Archivo General de Indias) (blocked). Catalogue and digitized images of Spanish state archives: AGI Seville (Guadalajara, México audiencias), Simancas
 - `nm-archives-online`: New Mexico Archives Online (formerly RMOA) (reachable). Finding aids for NM repositories: Spanish Archives of New Mexico (NMSRCA), UNM Center for Southwest Research, NM Highlands, etc.

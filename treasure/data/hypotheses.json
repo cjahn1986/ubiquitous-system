@@ -34,12 +34,15 @@
   {
    "id": "cuerno-h1",
    "case_id": "cuerno-verde-plunder",
-   "text": "Battle debris (Comanche and Spanish) survives on the 1779 battlefield; its location is debated between Rye and Greenhorn Creek.",
+   "text": "1779 battle debris (lead balls, iron points, Spanish horse gear) survives at the battle site, which is one of: lower Greenhorn Creek at Colorado City, Rye/mountain foot, or the St. Charles River crossing (Martinez).",
    "for": [
-    "Anza's diary describes the terrain"
+    "Event documented (A); Thomas places the fight at a gully (B)",
+    "Grazed rangeland preserves metal well"
    ],
    "against": [
-    "Two centuries of ranching; location uncertain"
+    "Site undetermined; candidates 9–32 km apart",
+    "I-25 and housing over the traditional site; floods; relic collecting",
+    "1840s Taos Trail and Brown's post put later metal in the same valleys"
    ],
    "grade": "C"
   },
@@ -83,6 +86,47 @@
     "Much of the chain runs through Davis alone"
    ],
    "grade": "C"
+  },
+  {
+   "id": "cuerno-h2",
+   "case_id": "cuerno-verde-plunder",
+   "text": "The 'plunder' idea descends from the real 1779 spoils: the earlier camp's 500 horses, captives and 'more loot than an hundred horses could carry', retold as treasure.",
+   "for": [
+    "Thomas 1932 snippet (B)",
+    "Spoils were shared out in the field (C)"
+   ],
+   "against": [
+    "The loot's fate is not yet read in the diary"
+   ],
+   "grade": "E"
+  },
+  {
+   "id": "cuerno-h3",
+   "case_id": "cuerno-verde-plunder",
+   "text": "Eberhart's 1961 Spanish-coin story at the foot of the Greenhorn Range preserves real coin finds there, from the 1779 fight, the 1840s Taos Trail trade, or later losses.",
+   "for": [
+    "Printed legend with an 'old man' finder (D)",
+    "Taos Trail crossing and Brown's 1845 post nearby (B)"
+   ],
+   "against": [
+    "Finder, date and coins unidentified",
+    "Coin finds would more likely be trade-era than 1779"
+   ],
+   "grade": "E"
+  },
+  {
+   "id": "cuerno-h4",
+   "case_id": "cuerno-verde-plunder",
+   "text": "A real cache was buried, by Cuerno Verde's party (Taos-raid loot) or by Anza's men, near Greenhorn.",
+   "for": [
+    "Cuerno Verde was returning from a raid on Taos"
+   ],
+   "against": [
+    "No source describes a cache",
+    "Spoils were divided openly in the field",
+    "Livestock and captives cannot be cached"
+   ],
+   "grade": "E"
   }
  ]
 }

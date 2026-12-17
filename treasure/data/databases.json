@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-26",
+ "updated": "2026-12-17",
  "legend": {
   "net_here": {
    "reachable": "Agents can fetch it from this cloud environment",
@@ -127,11 +127,11 @@
    ],
    "access": "free",
    "contains": "Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books",
-   "search_url_template": "https://archive.org/search?query={q}",
+   "search_url_template": "https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22{q}%22&hits_per_page=50",
    "api": "https://archive.org/advancedsearch.php?q={q}&fl[]=identifier&fl[]=title&fl[]=year&rows=50&output=json",
    "net_here": "reachable",
-   "checked": "2026-11-26 direct request",
-   "notes": ""
+   "checked": "2026-11-26 direct request; 2026-12-17 full-text search confirmed (skeptic + conductor)",
+   "notes": "Full-text index (fts backend) returns snippets even for lending-only books: Eberhart 1961/69/73, Bancroft, Probert 1977, Thomas's Forgotten Frontiers (1932). Phrase-search one phrase at a time (boolean AND is ignored); OCR is noisy. Metadata API: advancedsearch.php."
   },
   {
    "id": "hathitrust",
@@ -1266,6 +1266,23 @@
    "api": null,
    "net_here": "reachable",
    "checked": "2026-11-26 direct request",
+   "notes": ""
+  },
+  {
+   "id": "openlibrary",
+   "name": "Open Library catalogue (Internet Archive)",
+   "url": "https://openlibrary.org/",
+   "subfields": [
+    "folklore",
+    "colonial",
+    "local"
+   ],
+   "access": "free",
+   "contains": "Book editions, publishers, dates and borrowable scans; settles publication dates",
+   "search_url_template": "https://openlibrary.org/search?q={q}",
+   "api": "https://openlibrary.org/search.json?q={q}&fields=title,author_name,first_publish_year,publish_year,publisher,ia",
+   "net_here": "reachable",
+   "checked": "2026-12-17 direct request (evidence-skeptic)",
    "notes": ""
   }
  ]

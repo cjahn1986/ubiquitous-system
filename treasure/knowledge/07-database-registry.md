@@ -1,6 +1,6 @@
 # Database registry: free online sources by subfield
 
-> Generated from `treasure/data/databases.json` by `scripts/build_treasure_data.py` (2026-11-26). Edit the JSON, not this page.
+> Generated from `treasure/data/databases.json` by `scripts/build_treasure_data.py` (2026-12-17). Edit the JSON, not this page.
 > Free resources only. Each entry records how it was checked and whether agents can reach it **from the cloud environment**:
 
 > - **reachable**: Agents can fetch it from this cloud environment
@@ -9,7 +9,7 @@
 > - **ratelimited**: Reachable but throttled
 > - **browser-only**: Human use only (CAPTCHA or owner forbids automated access)
 
-## Folklore & oral history (18)
+## Folklore & oral history (19)
 
 | Source | What's in it | Reach | Search / API |
 |---|---|---|---|
@@ -19,7 +19,7 @@
 | [American Folklife Center collections (Library of Congress)](https://www.loc.gov/research-centers/american-folklife-center/) `loc-afc` | National folklore archive: field recordings, manuscripts, WPA folklore. | blocked | — |
 | [American Life Histories: Federal Writers' Project 1936–40 (Library of Congress)](https://www.loc.gov/collections/federal-writers-project/) `wpa-life` | WPA life-history interviews, including Colorado informants. | blocked | `https://www.loc.gov/collections/federal-writers-project/?q={q}` |
 | [Thompson Motif-Index of Folk-Literature (Wikisource, vol. 1)](https://en.wikisource.org/wiki/Motif-Index_of_Folk-Literature/Volume_1) `motif-index` | Stith Thompson's motif catalogue (N500–N599 treasure motifs live in vol. 5; only vol. 1 is transcribed here). For vol. 5 search archive.org for FF Communications 106–109, 116–117. | reachable | — |
-| [Internet Archive](https://archive.org) `archive-org` | Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books. | reachable | `https://archive.org/search?query={q}` |
+| [Internet Archive](https://archive.org) `archive-org` | Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books. Full-text index (fts backend) returns snippets even for lending-only books: Eberhart 1961/69/73, Bancroft, Probert 1977, Thomas's Forgotten Frontiers (1932). Phrase-search one phrase at a time (boolean AND is ignored); OCR is noisy. Metadata API: advancedsearch.php. | reachable | `https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22{q}%22&hits_per_page=50` |
 | [HathiTrust full-text search](https://babel.hathitrust.org/cgi/ls) `hathitrust` | Full-text search across ~18M volumes; public-domain (pre-1930) volumes readable in full. | blocked | `https://babel.hathitrust.org/cgi/ls?q1={q};anyall1=phrase;lmt=ft` |
 | [Google Books API](https://www.googleapis.com/books/v1/volumes) `google-books` | Snippet search inside books; finds which book first printed a legend detail. Unauthenticated quota is small; space requests out. | ratelimited | `https://www.googleapis.com/books/v1/volumes?q={q}` |
 | [Digital Public Library of America](https://dp.la) `dpla` | Aggregates US library/museum digital items, incl. Mountain West and Colorado contributors. The DPLA API needs a free key; use the web search. | challenge | `https://dp.la/search?q={q}` |
@@ -31,12 +31,13 @@
 | [Colorado Historic Newspapers Collection](https://www.coloradohistoricnewspapers.org/) `chnc` | Full-text Colorado papers 1859–present, filterable by county, city and title. Regional titles include The Colorado Chieftain / Colorado Daily Chieftain (Pueblo), Pueblo Courier, Silver Cliff Rustler, Rosita Index, Sierra Journal (Rosita), Wet Mountain Tribune, Walsenburg World, Huerfano County News, Las Animas Leader, Bent County Democrat, Trinidad Enterprise, El Moro Monitor, Crestone Miner, Saguache Chronicle, El Demócrata del Condado de Costilla. | blocked | `https://www.coloradohistoricnewspapers.org/?a=q&txq={q}` |
 | [History Colorado collection search (Hart Research Library)](https://www.historycolorado.org/search-the-collection) `hc-collections` | Catalogue of books, manuscripts, maps, newspapers, photographs. | challenge | — |
 | [Center of Southwest Studies, Fort Lewis College](https://swcenter.fortlewis.edu/collections/our-collections) `swcenter` | Finding aids and the Marmot digital archive (photos, documents, oral histories). | reachable | — |
+| [Open Library catalogue (Internet Archive)](https://openlibrary.org/) `openlibrary` | Book editions, publishers, dates and borrowable scans; settles publication dates. | reachable | `https://openlibrary.org/search?q={q}` |
 
-## Spanish colonial & Jesuit (19)
+## Spanish colonial & Jesuit (20)
 
 | Source | What's in it | Reach | Search / API |
 |---|---|---|---|
-| [Internet Archive](https://archive.org) `archive-org` | Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books. | reachable | `https://archive.org/search?query={q}` |
+| [Internet Archive](https://archive.org) `archive-org` | Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books. Full-text index (fts backend) returns snippets even for lending-only books: Eberhart 1961/69/73, Bancroft, Probert 1977, Thomas's Forgotten Frontiers (1932). Phrase-search one phrase at a time (boolean AND is ignored); OCR is noisy. Metadata API: advancedsearch.php. | reachable | `https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22{q}%22&hits_per_page=50` |
 | [HathiTrust full-text search](https://babel.hathitrust.org/cgi/ls) `hathitrust` | Full-text search across ~18M volumes; public-domain (pre-1930) volumes readable in full. | blocked | `https://babel.hathitrust.org/cgi/ls?q1={q};anyall1=phrase;lmt=ft` |
 | [Google Books API](https://www.googleapis.com/books/v1/volumes) `google-books` | Snippet search inside books; finds which book first printed a legend detail. Unauthenticated quota is small; space requests out. | ratelimited | `https://www.googleapis.com/books/v1/volumes?q={q}` |
 | [Colorado Encyclopedia](https://coloradoencyclopedia.org/) `co-encyclopedia` | Peer-reviewed short articles on Colorado history and people, with bibliographies. | challenge | `https://coloradoencyclopedia.org/search/node?keys={q}` |
@@ -55,6 +56,7 @@
 | [BASE: Bielefeld Academic Search Engine](https://www.base-search.net/) `base` | Repository aggregator incl. theses and grey literature. | reachable | `https://www.base-search.net/Search/Results?lookfor={q}` |
 | [Center of Southwest Studies, Fort Lewis College](https://swcenter.fortlewis.edu/collections/our-collections) `swcenter` | Finding aids and the Marmot digital archive (photos, documents, oral histories). | reachable | — |
 | [RAE Nuevo Tesoro Lexicográfico (incl. Diccionario de Autoridades, 1726–39)](https://ntlle.rae.es/) `ntlle` | Historical Spanish dictionaries for colonial vocabulary in derroteros. | blocked | — |
+| [Open Library catalogue (Internet Archive)](https://openlibrary.org/) `openlibrary` | Book editions, publishers, dates and borrowable scans; settles publication dates. | reachable | `https://openlibrary.org/search?q={q}` |
 
 ## Symbols & survey marks (5)
 
@@ -81,12 +83,12 @@
 | [Stellarium Web](https://stellarium-web.org/) `stellarium-web` | Sky simulation for any date and place. | reachable | — |
 | [Pike & San Isabel NF, Cimarron & Comanche National Grasslands](https://www.fs.usda.gov/psicc) `usfs-psicc` | District offices, closures, heritage sites (Picketwire, Vogel Canyon, Picture Canyon). | reachable | — |
 
-## Local history (25)
+## Local history (26)
 
 | Source | What's in it | Reach | Search / API |
 |---|---|---|---|
 | [CWA Pioneer Interviews 1933–34 (History Colorado)](https://www.historycolorado.org/civil-works-administration-research-projects) `cwa-pioneer` | Civil Works Administration interviews with pioneers, arranged by county; PDF scans online. Prime source for 1850s–1880s recollections in Pueblo, Huerfano, Las Animas, Costilla and Conejos counties. | challenge | — |
-| [Internet Archive](https://archive.org) `archive-org` | Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books. | reachable | `https://archive.org/search?query={q}` |
+| [Internet Archive](https://archive.org) `archive-org` | Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books. Full-text index (fts backend) returns snippets even for lending-only books: Eberhart 1961/69/73, Bancroft, Probert 1977, Thomas's Forgotten Frontiers (1932). Phrase-search one phrase at a time (boolean AND is ignored); OCR is noisy. Metadata API: advancedsearch.php. | reachable | `https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22{q}%22&hits_per_page=50` |
 | [HathiTrust full-text search](https://babel.hathitrust.org/cgi/ls) `hathitrust` | Full-text search across ~18M volumes; public-domain (pre-1930) volumes readable in full. | blocked | `https://babel.hathitrust.org/cgi/ls?q1={q};anyall1=phrase;lmt=ft` |
 | [Google Books API](https://www.googleapis.com/books/v1/volumes) `google-books` | Snippet search inside books; finds which book first printed a legend detail. Unauthenticated quota is small; space requests out. | ratelimited | `https://www.googleapis.com/books/v1/volumes?q={q}` |
 | [Digital Public Library of America](https://dp.la) `dpla` | Aggregates US library/museum digital items, incl. Mountain West and Colorado contributors. The DPLA API needs a free key; use the web search. | challenge | `https://dp.la/search?q={q}` |
@@ -110,6 +112,7 @@
 | [Wikidata SPARQL](https://query.wikidata.org/) `wikidata` | Structured facts and coordinates for places and people. | reachable | `https://query.wikidata.org/sparql?format=json&query={q}` |
 | [Wikipedia API](https://en.wikipedia.org/w/api.php) `wikipedia` | Articles and coordinates. Rate-limits bursts hard: send a User-Agent, one request every few seconds. | reachable | `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&format=json` |
 | [USGS GNIS Domestic Names](https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names) `gnis` | Official place names incl. historical/variant names. | reachable | — |
+| [Open Library catalogue (Internet Archive)](https://openlibrary.org/) `openlibrary` | Book editions, publishers, dates and borrowable scans; settles publication dates. | reachable | `https://openlibrary.org/search?q={q}` |
 
 ## Newspapers (3)
 
@@ -179,7 +182,7 @@
 
 | Source | What's in it | Reach | Search / API |
 |---|---|---|---|
-| [Internet Archive](https://archive.org) `archive-org` | Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books. | reachable | `https://archive.org/search?query={q}` |
+| [Internet Archive](https://archive.org) `archive-org` | Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books. Full-text index (fts backend) returns snippets even for lending-only books: Eberhart 1961/69/73, Bancroft, Probert 1977, Thomas's Forgotten Frontiers (1932). Phrase-search one phrase at a time (boolean AND is ignored); OCR is noisy. Metadata API: advancedsearch.php. | reachable | `https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22{q}%22&hits_per_page=50` |
 | [Biblioteca Digital Hispánica (Biblioteca Nacional de España)](https://bdh.bne.es/) `bdh` | Digitized Spanish manuscripts, maps and printed books. | blocked | — |
 | [NOAA magnetic field calculators (historical declination)](https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml) `noaa-declination` | Magnetic declination for a place and year, including historical years. The JSON API needs a free key; the web form does not. Old bearings in waybills and GLO notes are magnetic of their year. | reachable | — |
 | [NOAA Solar Calculator](https://gml.noaa.gov/grad/solcalc/) `noaa-solcalc` | Sunrise/sunset azimuths for any place and date. scripts/treasure.py sun does the same offline. | reachable | — |

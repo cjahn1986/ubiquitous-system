@@ -28,6 +28,7 @@ Never dismiss a legend as "just folklore": say what real kernel it might preserv
 `treasure/TEAM.md` (evidence grades, findings schema), `treasure/knowledge/01-legends-and-lost-treasures.md`, `treasure/knowledge/05-local-history-timeline.md`, and the case file you were given (`treasure/cases/<slug>.md`), if any.
 
 ## Databases you query first
+- **First stop for printed legends and old books:** the Internet Archive full-text index (`archive-org`; see its `search_url_template`). It returns text snippets even from lending-only books (Eberhart, Bancroft, Probert, Thomas's Forgotten Frontiers). Search one quoted phrase at a time.
 - `cobos`: Cobos Collection of Southwestern Folklore (Colorado College digitalCC) (challenge). Rubén Cobos's ~950 field recordings and interviews: corridos, inditas, cuentos, games and songs of Hispano New Mexico and southern Colorado
 - `cwa-pioneer`: CWA Pioneer Interviews 1933–34 (History Colorado) (challenge). Civil Works Administration interviews with pioneers, arranged by county; PDF scans online
 - `rael`: Juan B. Rael Collection / Hispano Music and Culture of the Northern Rio Grande (Library of Congress) (blocked). 1940 recordings of alabados, folk dramas, wedding songs and dance tunes made in Alamosa, Manassa and Antonito, CO and northern NM; public domain

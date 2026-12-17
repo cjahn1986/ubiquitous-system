@@ -1606,6 +1606,1004 @@
    "hands_off_to": [
     "newspaper-miner"
    ]
+  },
+  {
+   "id": "cuerno-verde-plunder-local-historian-h1",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "A Colorado Historical Society/CDOT 'Cuerno Verde' marker stands at the I-25 exit 74 rest area, Colorado City (37.9636,-104.7971), saying Anza intercepted Cuerno Verde's band 'somewhere in this area.'",
+   "grade": "A",
+   "evidence": "Marker photographed and transcribed on Waymarking; its own wording hedges the battle location. No dedication date given.",
+   "sources": [
+    {
+     "title": "Waymarking: Cuerno Verde - Colorado City, CO",
+     "url": "https://waymarking.com/waymarks/wm16RQQ_Cuerno_Verde_Colorado_City_CO",
+     "type": "web",
+     "date": "2022-09-27"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-local-historian-h2",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "A second Cuerno Verde marker stands at Greenhorn Meadows Park on CO 165 in Rye, and an HMdb-listed marker places the killing 'southeast of here at the foot of Greenhorn Mountain.'",
+   "grade": "C",
+   "evidence": "Rye marker known only from a Wikipedia photo caption; HMdb wording from a search snippet (page 403).",
+   "sources": [
+    {
+     "title": "Wikipedia: Cuerno Verde",
+     "url": "https://en.wikipedia.org/wiki/Cuerno_Verde",
+     "type": "secondary",
+     "date": "2026"
+    },
+    {
+     "title": "HMdb marker 219465 (search snippet only, page 403, not seen)",
+     "url": "",
+     "type": "web",
+     "date": ""
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-local-historian-h3",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "A 1932 Cuerno Verde marker was placed in Colorado City and later moved at least twice.",
+   "grade": "E",
+   "evidence": "From a web-search summary crediting a Colorado Central Magazine article that, when opened, is unrelated. Source unknown; check History Colorado marker files.",
+   "sources": [],
+   "hands_off_to": [
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-local-historian-h4",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The 1779 battle site is still undetermined among the Rye/upper Greenhorn area, lower Greenhorn Creek near Colorado City, and a St. Charles River gully.",
+   "grade": "C",
+   "evidence": "Wikipedia, citing Martinez 2004 and Dodds 1994, gives both 'east of Rye' and 'probably a gully of the St. Charles'; the markers hedge too.",
+   "sources": [
+    {
+     "title": "Wikipedia: Cuerno Verde",
+     "url": "https://en.wikipedia.org/wiki/Cuerno_Verde",
+     "type": "secondary",
+     "date": "2026"
+    },
+    {
+     "title": "Martinez, Anza and Cuerno Verde: Decisive Battle, 2004 (cited by Wikipedia, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": "2004"
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian",
+    "terrain-geology-analyst"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-local-historian-h5",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "No archaeological survey or reported find of 1779 Spanish or Comanche material at any candidate battle site was located in open sources.",
+   "grade": "C",
+   "evidence": "Negative result from web searches only; State Archaeologist site files, tDAR, CHNC and CAS publications not reached, so not proof of absence.",
+   "sources": [],
+   "hands_off_to": [
+    "rock-art-specialist",
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-local-historian-h6",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "In 1845 John Brown, Luisa Sandoval and their children founded a trading post where the Taos Trail crossed Greenhorn Creek, and left for California in 1849; Zan Hicklin and Estefana Bent later ranched nearby amid long title litigation.",
+   "grade": "B",
+   "evidence": "Wikipedia 'Greenhorn Valley', citing Dodds 1994 and the PCCLD 'Greenhorn Chronology'; Lecompte 1978 not seen.",
+   "sources": [
+    {
+     "title": "Wikipedia: Greenhorn Valley",
+     "url": "https://en.wikipedia.org/wiki/Greenhorn_Valley",
+     "type": "secondary",
+     "date": "2026"
+    },
+    {
+     "title": "Lecompte, Pueblo, Hardscrabble, Greenhorn, 1978 (cited, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": "1978"
+    }
+   ],
+   "hands_off_to": [
+    "people-tracer"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-local-historian-h7",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version: traders cached goods along Greenhorn Creek; no cache story specific to the Brown/Greenhorn post was found.",
+   "grade": "D",
+   "evidence": "Only a generic legend in the team file; no printed source chain located.",
+   "sources": [
+    {
+     "title": "treasure/knowledge/01-legends-and-lost-treasures.md",
+     "url": "",
+     "type": "secondary",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-local-historian-h8",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version: the headdress went from the Viceroy to the King of Spain, then to the Pope.",
+   "grade": "D",
+   "evidence": "Wikipedia repeats this without a primary source; Anza actually sent it to Croix at Arizpe.",
+   "sources": [
+    {
+     "title": "Wikipedia: Cuerno Verde",
+     "url": "https://en.wikipedia.org/wiki/Cuerno_Verde",
+     "type": "secondary",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-folklore-archivist-h1",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version (Martinez 2004 via Wikipedia) says the headdress went to the Viceroy, then the King of Spain, then the Pope; the Viceroy step contradicts the Croix route, and no document supports the Vatican step.",
+   "grade": "D",
+   "evidence": "Every telling hedges it ('it has been reported', 'rumor has it'); earliest printing traced so far is 1993 or 2004, both unconfirmed.",
+   "sources": [
+    {
+     "title": "Cuerno Verde (Wikipedia, citing Martinez 2004 p.98)",
+     "url": "https://en.wikipedia.org/wiki/Cuerno_Verde",
+     "type": "web",
+     "date": "2026"
+    },
+    {
+     "title": "Martinez, Anza and Cuerno Verde: Decisive Battle (2004) (cited by Wikipedia, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": "2004"
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian",
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-folklore-archivist-h2",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "No printed version of a buried Comanche plunder or Spanish loot legend tied to Cuerno Verde was found; the real kernel is probably the 1779 spoils, which Anza's diary should show were shared out rather than buried.",
+   "grade": "X",
+   "evidence": "Contradicted on 2026-12-17: Eberhart, Treasure Tales of the Rockies (1961), ch. 7 'The Gold of Greenhorn Range' (Legends of Pueblo section) prints a Spanish-coin story set at the foot of the Greenhorn Range, opening with Cuerno Verde's death there; Probert (1977) lists a 'Lost Mine of the Greenhorn Mountains' in Pueblo County. The search had missed the Internet Archive full-text index.",
+   "sources": [
+    {
+     "title": "treasure/knowledge/01-legends-and-lost-treasures.md",
+     "url": "",
+     "type": "secondary",
+     "date": "2026"
+    },
+    {
+     "title": "Cuerno Verde (Spanish Peaks Country)",
+     "url": "https://spanishpeakscountry.com/?p=8724",
+     "type": "web",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian",
+    "newspaper-miner"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "cuerno-verde-plunder-folklore-archivist-h3",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Hypothesis: if any written record exists of where Cuerno Verde, his son and 15 others fell or were left, it is Anza's diary, and any such site is Comanche patrimony, not a treasure lead.",
+   "grade": "E",
+   "evidence": "No grave legend or record turned up; a gap to test, not a finding.",
+   "sources": [
+    {
+     "title": "Cuerno Verde (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Cuerno_Verde",
+     "type": "web",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian",
+    "field-legal-safety"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-folklore-archivist-h4",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Sources place Cuerno Verde's death in three different spots: along the creek just east of Rye, in a St. Charles River gully between Pueblo and Colorado City, or in a gully just east of Greenhorn Mountain.",
+   "grade": "C",
+   "evidence": "The battle is documented (A), but secondary sources disagree on the spot and none ties a location to artifacts.",
+   "sources": [
+    {
+     "title": "Cuerno Verde (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Cuerno_Verde",
+     "type": "web",
+     "date": "2026"
+    },
+    {
+     "title": "Cuerno Verde (Spanish Peaks Country)",
+     "url": "https://spanishpeakscountry.com/?p=8724",
+     "type": "web",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "local-historian",
+    "terrain-geology-analyst"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-folklore-archivist-h5",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Version (Christofferson, World Journal series) says the Lost Mexican Mine was 'found' on Greenhorn, among many peaks, and links it to an 1892 Denver Post 'Mummy Mine' story.",
+   "grade": "D",
+   "evidence": "Seen only as a quotation in a 2022 blog post; the 1892 Denver Post article not seen. The same sealed-mine story attaches to many peaks.",
+   "sources": [
+    {
+     "title": "The Lost Treasures of the Spanish Peaks (Weird and Wild West)",
+     "url": "https://weirdandwildwest.substack.com/p/the-lost-treasures-of-the-spanish",
+     "type": "web",
+     "date": "2022-12-28"
+    },
+    {
+     "title": "Denver Post, Mummy Mine report (cited by Christofferson, not seen)",
+     "url": "",
+     "type": "primary",
+     "date": "1892"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-folklore-archivist-h6",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Cuerno Verde inherited his name and headdress from his father, also called Cuerno Verde, who was killed fighting the Spanish at Ojo Caliente, New Mexico, in October 1768.",
+   "grade": "B",
+   "evidence": "Two independent secondary sources agree; the 1768 Spanish records not checked.",
+   "sources": [
+    {
+     "title": "Cuerno Verde (Wikipedia)",
+     "url": "https://en.wikipedia.org/wiki/Cuerno_Verde",
+     "type": "web",
+     "date": "2026"
+    },
+    {
+     "title": "Cuerno Verde (Spanish Peaks Country)",
+     "url": "https://spanishpeakscountry.com/?p=8724",
+     "type": "web",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-folklore-archivist-h7",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "folklore-archivist",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Comanche panelists at a 2001 Pueblo Anza event questioned Anza's account; the Comanche name 'Tavibo Naritgant' ('Dangerous Man') traces only to sangres.com and needs confirmation from the Comanche Nation.",
+   "grade": "C",
+   "evidence": "Both known only through Wikipedia's citations; no tribal source reached.",
+   "sources": [
+    {
+     "title": "Perez, 'Anza panelists present Comanches' viewpoint', Pueblo Chieftain (cited by Wikipedia, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": "2001-09-02"
+    }
+   ],
+   "hands_off_to": [
+    "newspaper-miner",
+    "people-tracer"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-spanish-jesuit-historian-h1",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "spanish-jesuit-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "A. B. Thomas's Forgotten Frontiers (Univ. of Oklahoma Press, 1932), which contains Anza's 1779 diary, is on the Internet Archive as item forgottenfrontie0000thom, but only as a lending copy.",
+   "grade": "A",
+   "evidence": "Item metadata opened (title, 1932, Norman, OCR present); text restricted, search-inside refused.",
+   "sources": [
+    {
+     "title": "Internet Archive metadata, forgottenfrontie0000thom",
+     "url": "https://archive.org/metadata/forgottenfrontie0000thom",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-spanish-jesuit-historian-h2",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "spanish-jesuit-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Anza's 1779 route went north up the San Luis Valley, over Poncha Pass and across South Park, avoiding the usual route, before descending onto the plains east of the Front Range.",
+   "grade": "B",
+   "evidence": "Kessler review (based on the diary) names Poncha Pass and South Park; Wikipedia says he avoided the usual route; matches the team knowledge file. Not checked in the diary itself.",
+   "sources": [
+    {
+     "title": "Colorado Central Magazine, review of Kessler, Anza's 1779 Comanche Campaign",
+     "url": "https://www.coloradocentralmagazine.com/anzas-1779-comanche-campaign/",
+     "type": "secondary",
+     "date": "1995"
+    },
+    {
+     "title": "Wikipedia, Cuerno Verde",
+     "url": "https://en.wikipedia.org/wiki/Cuerno_Verde",
+     "type": "web",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "terrain-geology-analyst"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-spanish-jesuit-historian-h3",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "spanish-jesuit-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Running fights lasted from 31 Aug to 3 Sep 1779; Cuerno Verde was killed on 3 Sep with his eldest son and about 15 others, probably in a gully of the St. Charles River between Pueblo and Colorado City.",
+   "grade": "B",
+   "evidence": "Wikipedia cites Dodds 1994 p. 13 and Martinez 2004; dates agree across sources. Exact site still disputed.",
+   "sources": [
+    {
+     "title": "Wikipedia, Cuerno Verde",
+     "url": "https://en.wikipedia.org/wiki/Cuerno_Verde",
+     "type": "web",
+     "date": "2026"
+    },
+    {
+     "title": "Dodds, They All Came to Pueblo (1994), p. 13 (cited by Wikipedia, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": "1994"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-spanish-jesuit-historian-h4",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "spanish-jesuit-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "About 500 horses and about 30 Comanche women and children were captured at the 31 Aug camp, and the horses were shared out in the field to troops and allies (the Utes taking their share home).",
+   "grade": "C",
+   "evidence": "Agent memory of Thomas plus one snippet; partly confirmed on 2026-12-17 by a full-text snippet of Thomas (1932): 'children and all the horses, five hundred head. There was more loot than an hundred horses could carry.' The fate of that loot is not yet read.",
+   "sources": [
+    {
+     "title": "Thomas, Forgotten Frontiers (1932), Anza diary (not opened this session)",
+     "url": "",
+     "type": "primary",
+     "date": "1932"
+    }
+   ],
+   "hands_off_to": [
+    "people-tracer"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "cuerno-verde-plunder-spanish-jesuit-historian-h5",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "spanish-jesuit-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Kessler's Anza's 1779 Comanche Campaign: Diary of Governor Juan Bautista de Anza (a reprint of Thomas's translation) was first self-published in Monte Vista in 1994 and reissued by Adobe Village Press in 2001 (ISBN 9780964405639).",
+   "grade": "B",
+   "evidence": "Re-graded C to B by the skeptic: Open Library records agree with the January 1995 Colorado Central review; the Internet Archive copy is lending-only.",
+   "sources": [
+    {
+     "title": "Colorado Central Magazine, review of Kessler",
+     "url": "https://www.coloradocentralmagazine.com/anzas-1779-comanche-campaign/",
+     "type": "secondary",
+     "date": "1995"
+    },
+    {
+     "title": "Open Library search: anza 1779 comanche campaign",
+     "url": "https://openlibrary.org/search.json?q=anza+1779+comanche+campaign",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "cuerno-verde-plunder-spanish-jesuit-historian-h6",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "spanish-jesuit-historian",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The best explanation for a 'Cuerno Verde plunder' legend is that the real spoils (horses and captives, shared out on the spot) were later retold as treasure, with any surviving material limited to goods left at the 31 Aug camp; a buried Spanish or Comanche cache is the weakest explanation.",
+   "grade": "E",
+   "evidence": "Hypothesis: the reported spoils are livestock and people, which cannot be cached; no source for any cache found.",
+   "sources": [
+    {
+     "title": "treasure/knowledge/02-spanish-jesuit-colonial.md",
+     "url": "",
+     "type": "secondary",
+     "date": "2026"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist",
+    "newspaper-miner",
+    "evidence-skeptic"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-terrain-geology-analyst-h1",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Wilfred O. Martinez (Anza and Cuerno Verde: Decisive Battle, El Escritorio, Pueblo; first published 2001, 2004 edition) places the final 1779 battle at the Burnt Mill Road bridge over the St. Charles River, about 18 miles south of Pueblo (computed 38.1272, -104.6693).",
+   "grade": "C",
+   "evidence": "Single published reconstruction known only through a web-search summary; crossing point from OSM geometry. Publication dates resolved by the skeptic from Open Library (2001 first, 2004 edition).",
+   "sources": [
+    {
+     "title": "Martinez, Anza and Cuerno Verde: Decisive Battle (cited by web search summary, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": "2001"
+    },
+    {
+     "title": "OpenStreetMap Nominatim geometry, Burnt Mill Road and Saint Charles River",
+     "url": "",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian",
+    "spanish-jesuit-historian"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "cuerno-verde-plunder-terrain-geology-analyst-h2",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The traditional attribution puts the battle on Greenhorn Creek southeast of Greenhorn Mountain; the best-fitting point is lower Greenhorn Creek at I-25 near Colorado City (37.9410, -104.8349, T24S R67W sec 24).",
+   "grade": "C",
+   "evidence": "State marker and early histories as summarized by search; marker pages returned 403. PLSS from BLM CadNSDI.",
+   "sources": [
+    {
+     "title": "Colorado state historical marker, Cuerno Verde (cited by web search summary, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": ""
+    },
+    {
+     "title": "BLM CadNSDI PLSS query",
+     "url": "",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "local-historian"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-terrain-geology-analyst-h3",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "A Rye / mountain-foot site on Greenhorn Creek (37.9210, -104.9307) fits the 'foot of the mountains' terrain description better than the St. Charles site, which lies 32 km out on the plains.",
+   "grade": "E",
+   "evidence": "Circular (skeptic): 'foot of the mountain' is the tradition's wording (Eberhart 1961, HMdb marker), not a checked diary phrase, so the fit returns its input. Thomas (1932) does place the final fight at a gully; rerun the fit with the diary's own text.",
+   "sources": [
+    {
+     "title": "Terrain analyst distance computation",
+     "url": "",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian",
+    "evidence-skeptic"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "cuerno-verde-plunder-terrain-geology-analyst-h4",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The Martinez candidate falls in Sec. 16, T22S R65W, 6th P.M., an original Colorado school section, so it may be State Land Board trust land; ownership must be checked before any field visit.",
+   "grade": "B",
+   "evidence": "PLSS from BLM CadNSDI. Corrected by field-legal-safety: sec 16 has no record in a (third-party-hosted) State Land Board layer and is probably private, while sections 12-13 and 21-27 nearby are SLB trust land. Confirm with the SLB and the Pueblo County Assessor.",
+   "sources": [
+    {
+     "title": "BLM National PLSS CadNSDI MapServer query",
+     "url": "",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "field-legal-safety"
+   ],
+   "regraded_by": "evidence-skeptic"
+  },
+  {
+   "id": "cuerno-verde-plunder-terrain-geology-analyst-h5",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "All three battlefield candidates sit on Cretaceous marine sedimentary bedrock (Niobrara; Dakota/Purgatoire; Greenhorn Limestone with Graneros and Carlile shales), so no lode-ore setting exists and any plunder would be portable goods.",
+   "grade": "A",
+   "evidence": "Macrostrat map units at each point; the portable-plunder inference is general reasoning.",
+   "sources": [
+    {
+     "title": "Macrostrat geologic_units/map API at candidate points",
+     "url": "",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-terrain-geology-analyst-h6",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The Comanche camp Anza attacked on 31 Aug 1779 lay on the Fountain Creek corridor near present Colorado Springs, 79-100 km north of the battle candidates.",
+   "grade": "C",
+   "evidence": "Single newspaper-column claim seen only in a search summary; Thomas 1932 needs checking.",
+   "sources": [
+    {
+     "title": "Colorado Springs Gazette column on Comanches downtown (cited by web search summary, not seen)",
+     "url": "",
+     "type": "secondary",
+     "date": ""
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-terrain-geology-analyst-h7",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "terrain-geology-analyst",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Greenhorn Mountain summit is at 37.8814, -105.0133 (T25S R68W sec 17), on Pike-San Isabel National Forest land.",
+   "grade": "A",
+   "evidence": "OSM node imported from GNIS; ownership from a USFS EDW BasicOwnership query; wilderness status not verified.",
+   "sources": [
+    {
+     "title": "USFS EDW BasicOwnership MapServer query",
+     "url": "",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-field-legal-safety-h1",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "C.R.S. 24-80-401(1) reserves to the State of Colorado title to all historical, prehistorical and archaeological resources on land owned by the state or any county, city, town, district or other political subdivision.",
+   "grade": "A",
+   "evidence": "Statute text read (2024 C.R.S. as reproduced by colorado.public.law); 2025-26 amendments not checked.",
+   "sources": [
+    {
+     "title": "C.R.S. 24-80-401",
+     "url": "https://colorado.public.law/statutes/crs_24-80-401",
+     "type": "primary",
+     "date": "2024"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-field-legal-safety-h2",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Under C.R.S. 24-80-409(1), knowingly appropriating, excavating, injuring or destroying such resources on state or political-subdivision land without a valid permit is a class 2 misdemeanor, and the items are forfeited to History Colorado.",
+   "grade": "A",
+   "evidence": "Statute text read (2024 C.R.S. via public.law).",
+   "sources": [
+    {
+     "title": "C.R.S. 24-80-409",
+     "url": "https://colorado.public.law/statutes/crs_24-80-409",
+     "type": "primary",
+     "date": "2024"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-field-legal-safety-h3",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Metal detecting for and removing 1779 battle debris on CDOT right-of-way, county road right-of-way held in fee, Town of Rye land or State Land Board land without a History Colorado permit would fall under C.R.S. 24-80-409.",
+   "grade": "B",
+   "evidence": "Legal inference from grade-A statute text; whether each strip or park is owned outright or only an easement over private land was not verified.",
+   "sources": [
+    {
+     "title": "C.R.S. 24-80-401 and 24-80-409",
+     "url": "https://colorado.public.law/statutes/crs_24-80-409",
+     "type": "primary",
+     "date": "2024"
+    }
+   ],
+   "hands_off_to": [
+    "terrain-geology-analyst"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-field-legal-safety-h4",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "C.R.S. 24-80-1302 requires anyone who discovers suspected human skeletal remains on any land, private included, to immediately notify the county coroner and the sheriff, police chief or land-managing agency; the coroner inquires within 48 hours, and Native American remains go via the State Archaeologist to the Commission of Indian Affairs.",
+   "grade": "A",
+   "evidence": "Statute text read; 24-80-1301(4) defines 'land' to include private land.",
+   "sources": [
+    {
+     "title": "C.R.S. 24-80-1302",
+     "url": "https://colorado.public.law/statutes/crs_24-80-1302",
+     "type": "primary",
+     "date": "2024"
+    },
+    {
+     "title": "C.R.S. 24-80-1301",
+     "url": "https://colorado.public.law/statutes/crs_24-80-1301",
+     "type": "primary",
+     "date": "2024"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-field-legal-safety-h5",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "C.R.S. 24-80-1305 makes knowingly disturbing an unmarked human burial a class 1 misdemeanor and failing to report a known unlawful disturbance a petty offense.",
+   "grade": "A",
+   "evidence": "Statute text read.",
+   "sources": [
+    {
+     "title": "C.R.S. 24-80-1305",
+     "url": "https://colorado.public.law/statutes/crs_24-80-1305",
+     "type": "primary",
+     "date": "2024"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-field-legal-safety-h6",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "ARPA, 16 U.S.C. 470ee(a), bars excavating, removing or damaging archaeological resources on public or Indian lands without a section 470cc permit; 36 CFR 261.9(g)-(h) bars digging, disturbing or removing historic resources on National Forest land.",
+   "grade": "A",
+   "evidence": "U.S. Code text read on GovInfo; current eCFR text (2026-12-15) read.",
+   "sources": [
+    {
+     "title": "16 U.S.C. 470ee",
+     "url": "https://www.govinfo.gov/link/uscode/16/470ee?link-type=html",
+     "type": "primary",
+     "date": "2026"
+    },
+    {
+     "title": "eCFR 36 CFR 261.9",
+     "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-15/title-36.xml?part=261&section=261.9",
+     "type": "primary",
+     "date": "2026-12-15"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-field-legal-safety-h7",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "T22S R65W sec 16 (6th P.M., the Martinez/Burnt Mill Rd candidate) has no record in a State Land Board lands layer, while nearby sections 12, 13, 21-27 of the same township hold SLB school trust land; sec 16 is probably private, but trust land starts about 1 km away.",
+   "grade": "B",
+   "evidence": "BLM PLSS query confirmed the section; the SLB layer is a third-party-hosted copy, not the SLB's official map, so confirm with the SLB. Corrects the terrain analyst's school-section assumption.",
+   "sources": [
+    {
+     "title": "Colorado State Land Board Lands (ArcGIS FeatureServer, third-party hosted copy)",
+     "url": "https://services3.arcgis.com/OYP7N6mAJJCyH6hd/arcgis/rest/services/Colorado_State_Land_Board_Lands/FeatureServer/0",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "terrain-geology-analyst"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-field-legal-safety-h8",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "The Greenhorn Mountain summit area is in San Isabel National Forest inside the Greenhorn Mountain Wilderness (23,116 GIS acres); the three lowland candidate points fall on no PAD-US fee-owned public land.",
+   "grade": "B",
+   "evidence": "Point queries against the USFS EDW wilderness layer and PAD-US 4.1; the agent's summit point (-104.9919) differs from the terrain analyst's (-105.0133); private/municipal status at lowland points not confirmed.",
+   "sources": [
+    {
+     "title": "USFS EDW_Wilderness_01 and PAD-US Fee Managers point queries",
+     "url": "",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-field-legal-safety-h9",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "claim": "Assessment: on private land, visits and metal detecting are GO-WITH-CONDITIONS with written permission, a find-split and GPS-logged finds (leave dense clusters for professionals); detecting is NO-GO on SLB, CDOT, county, Town of Rye and National Forest/wilderness land; a professional survey is the best path and needs the owner's consent plus a History Colorado permit (or a Forest Service ARPA permit on NF). Contact the Comanche Nation THPO before any survey.",
+   "grade": "E",
+   "evidence": "Judgment from the statutes and regulations above.",
+   "sources": [],
+   "hands_off_to": [
+    "evidence-skeptic"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-conductor-x1",
+   "case_id": "cuerno-verde-plunder",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "agent": "conductor",
+   "claim": "Thomas's Forgotten Frontiers (1932), summarizing Anza's diary, says the Comanche camp captured before the Cuerno Verde fight yielded the women, children 'and all the horses, five hundred head. There was more loot than an hundred horses could carry.'",
+   "grade": "B",
+   "evidence": "Read as a full-text snippet of the 1932 printing (IA item forgottenfrontie0000alfr). Thomas's narrative paraphrase of the diary; the diary passage and what happened to the loot are still to be read. This is the strongest documented kernel for any 'plunder' story, and it lies at the camp, not at Greenhorn.",
+   "sources": [
+    {
+     "title": "Internet Archive full-text search, \"more loot than an hundred horses\" (Thomas 1932 snippet)",
+     "url": "https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22more%20loot%20than%20an%20hundred%20horses%22",
+     "type": "data",
+     "date": "2026-12-17"
+    },
+    {
+     "title": "Thomas, Forgotten Frontiers (1932)",
+     "url": "https://archive.org/details/forgottenfrontie0000alfr",
+     "type": "secondary",
+     "date": "1932"
+    }
+   ],
+   "hands_off_to": [
+    "spanish-jesuit-historian"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-conductor-x2",
+   "case_id": "cuerno-verde-plunder",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "agent": "conductor",
+   "claim": "Thomas (1932) describes the final fight: Anza pressed on Cuerno Verde's trail 'to see if fortune would grant me an encounter'; Cuerno Verde, 'recognizable by his bright insignias', was being drawn toward a gully when he 'grasped the idea and ordered a retreat'.",
+   "grade": "B",
+   "evidence": "Full-text snippets of the 1932 printing; a gully is a terrain constraint any battlefield candidate must meet.",
+   "sources": [
+    {
+     "title": "Internet Archive full-text search, \"Cuerno Verde\" gold (Thomas 1932 snippets)",
+     "url": "https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22Cuerno%20Verde%22%20gold",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "terrain-geology-analyst"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-conductor-x3",
+   "case_id": "cuerno-verde-plunder",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "agent": "conductor",
+   "claim": "Legend (Eberhart 1961, ch. 7 'The Gold of Greenhorn Range', reprinted 1969 and 1973): Spanish coins were found at the foot of the Greenhorn Range, named for Cuerno Verde who 'was killed at the foot of' it; 'Perhaps the old man had recovered all there were. Or, perhaps, more coins are scattered in the dust at the foot of the majestic' range.",
+   "grade": "D",
+   "evidence": "The earliest printed Greenhorn treasure story found so far (full-text snippets of three editions). Who the 'old man' was and where the coins came from are not yet read.",
+   "sources": [
+    {
+     "title": "Eberhart, Treasure Tales of the Rockies (1961), IA treasuretalesofr0000eber, full-text snippets",
+     "url": "https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22more%20coins%20are%20scattered%22",
+     "type": "secondary",
+     "date": "1961"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist",
+    "people-tracer"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-conductor-x4",
+   "case_id": "cuerno-verde-plunder",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "agent": "conductor",
+   "claim": "Probert's Lost Mines and Buried Treasures of the West: Bibliography (1977) lists 'The Lost Mine of the Greenhorn Mountains' (Greenhorn Mountains west of Pueblo, Pueblo County), citing a 1971 Conroe, Texas publication (p. 44) and Eberhart's chapter; Yenne's Hidden Treasure (1997) repeats it and lists another treasure 'near the St. Charles River'.",
+   "grade": "C",
+   "evidence": "Full-text snippets; the 1971 Conroe source (likely a True Treasure Publications title) is not identified. 'Greenhorn Gulch' entries in both books are Kern County, California, a false match.",
+   "sources": [
+    {
+     "title": "Probert 1977, IA lostminesburiedt00prob, full-text snippet",
+     "url": "https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22LOST%20MINE%20OF%20THE%20GREENHORN%20MOUNTAINS%22",
+     "type": "secondary",
+     "date": "1977"
+    },
+    {
+     "title": "Yenne, Hidden Treasure (1997), IA hiddentreasurewh0000yenn, full-text snippet",
+     "url": "https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22Greenhorn%20Mountains%2C%20west%22",
+     "type": "secondary",
+     "date": "1997"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist",
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-evidence-skeptic-x5",
+   "case_id": "cuerno-verde-plunder",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "agent": "evidence-skeptic",
+   "claim": "The Internet Archive full-text index (fts backend) contains Eberhart 1961/1969/1973, Bancroft's lost-mines title, Probert 1977 and Thomas's Forgotten Frontiers (1932), so treasure-book and diary passages can be checked by phrase search even for lending-only items; the search ignores boolean AND, so search one phrase at a time.",
+   "grade": "A",
+   "evidence": "Positive controls returned 'Reynolds Gang' 40 hits and 'Caverna del Oro' 102 hits; the conductor's follow-up phrase searches returned Eberhart's Greenhorn chapter and Thomas's loot passage.",
+   "sources": [
+    {
+     "title": "Internet Archive full-text search, \"caverna del oro\"",
+     "url": "https://archive.org/services/search/beta/page_production/?service_backend=fts&user_query=%22caverna%20del%20oro%22",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": [
+    "folklore-archivist",
+    "newspaper-miner"
+   ]
+  },
+  {
+   "id": "cuerno-verde-plunder-evidence-skeptic-x6",
+   "case_id": "cuerno-verde-plunder",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "agent": "evidence-skeptic",
+   "claim": "Wilfred O. Martinez's Anza and Cuerno Verde (El Escritorio, Pueblo) was first published in 2001, with a 2004 edition; both dates in our sources are correct.",
+   "grade": "B",
+   "evidence": "Open Library record lists first publication 2001 and editions 2001 and 2004.",
+   "sources": [
+    {
+     "title": "Open Library search: anza cuerno verde",
+     "url": "https://openlibrary.org/search.json?q=anza+cuerno+verde",
+     "type": "data",
+     "date": "2026-12-17"
+    }
+   ],
+   "hands_off_to": []
+  },
+  {
+   "id": "cuerno-verde-plunder-evidence-skeptic-x7",
+   "case_id": "cuerno-verde-plunder",
+   "created_at": "2026-12-17",
+   "origin": "/hunt",
+   "agent": "evidence-skeptic",
+   "claim": "Buried plunder from the 1779 fight remains a hypothesis: no source describes a cache, and the documented loot belongs to the earlier camp, whose fate is unread. Re-scope the case to 1779 battlefield archaeology and headdress custody; keep plunder as a side question.",
+   "grade": "E",
+   "evidence": "Skeptic graded the plunder lead E (not X: nothing contradicts it). Eberhart's 1961 coin story makes the Greenhorn treasure legend D, but it describes scattered coins, not a plunder cache.",
+   "sources": [],
+   "hands_off_to": [
+    "folklore-archivist"
+   ]
   }
  ]
 }

@@ -23,6 +23,7 @@ Per-claim grade with reasoning, weakest link, strongest link, alternatives, cont
 `treasure/TEAM.md` (evidence grades, findings schema), `treasure/knowledge/01-legends-and-lost-treasures.md`, and the case file you were given (`treasure/cases/<slug>.md`), if any.
 
 ## Databases you query first
+- **First stop for printed legends and old books:** the Internet Archive full-text index (`archive-org`; see its `search_url_template`). It returns text snippets even from lending-only books (Eberhart, Bancroft, Probert, Thomas's Forgotten Frontiers). Search one quoted phrase at a time.
 - `archive-org`: Internet Archive (reachable). Scanned books and serials: county histories, New Mexico Historical Review, USGS bulletins, treasure magazines, brand books
 - `hathitrust`: HathiTrust full-text search (blocked). Full-text search across ~18M volumes; public-domain (pre-1930) volumes readable in full
 - `google-books`: Google Books API (ratelimited). Snippet search inside books; finds which book first printed a legend detail

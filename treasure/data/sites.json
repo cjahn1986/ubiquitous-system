@@ -631,10 +631,10 @@
    "id": "greenhorn-mtn",
    "name": "Greenhorn Mountain",
    "lat": 37.8814,
-   "lon": -105.0136,
+   "lon": -105.0133,
    "kind": "peak",
-   "approx": true,
-   "source": "summit coordinates from memory of the USGS quad; confirm in GNIS",
+   "approx": false,
+   "source": "OSM node from GNIS; USFS ownership query (terrain analyst 2026-12-17)",
    "leads": [
     "L04"
    ]
@@ -681,6 +681,42 @@
    "source": "inferred band, terrain analyst 2026-12-17; exact entrance unpublished",
    "leads": [
     "L01"
+   ]
+  },
+  {
+   "id": "cv-marker-i25",
+   "name": "Cuerno Verde marker (I-25 exit 74 rest area)",
+   "lat": 37.9636,
+   "lon": -104.7971,
+   "kind": "site",
+   "approx": false,
+   "source": "https://waymarking.com/waymarks/wm16RQQ_Cuerno_Verde_Colorado_City_CO",
+   "leads": [
+    "L04"
+   ]
+  },
+  {
+   "id": "cv-lower-greenhorn",
+   "name": "Battle candidate: lower Greenhorn Creek",
+   "lat": 37.941,
+   "lon": -104.8349,
+   "kind": "site",
+   "approx": true,
+   "source": "terrain analyst 2026-12-17 (tradition, markers)",
+   "leads": [
+    "L04"
+   ]
+  },
+  {
+   "id": "cv-st-charles",
+   "name": "Battle candidate: St. Charles crossing (Martinez)",
+   "lat": 38.1272,
+   "lon": -104.6693,
+   "kind": "site",
+   "approx": true,
+   "source": "terrain analyst 2026-12-17 (Martinez 2001)",
+   "leads": [
+    "L04"
    ]
   }
  ]
