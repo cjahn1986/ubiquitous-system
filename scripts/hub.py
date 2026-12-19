@@ -370,8 +370,11 @@ def cmd_add(a):
         except SystemExit:
             hub_nodes = []
         def nid(label):
-            for n in j['nodes'] + hub_nodes:          # nodes in this file, then nodes already in the hub
+            for n in j['nodes']:
                 if fold(n['label']) == fold(label): return n['id']
+            for n in hub_nodes:                        # a node already in the hub: reference it, and carry it by name
+                if fold(n['label']) == fold(label):    # so the link also attaches in a copy of the hub where ids differ
+                    j['nodes'].append({'id': n['id'], 'label': n['label']}); return n['id']
             n = {'id': _id('n'), 'label': label, 'type': 'concept', 'by': a.by, 'created': _now()}; j['nodes'].append(n); return n['id']
         j['links'].append({k: v for k, v in {'id': _id('l'), 'from': nid(getattr(a, 'from')), 'to': nid(a.to), 'label': a.label, 'status': a.status, 'by': a.by, 'created': _now()}.items() if v not in (None, '')})
     elif a.what == 'step':
