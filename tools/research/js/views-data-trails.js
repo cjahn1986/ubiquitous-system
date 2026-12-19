@@ -153,6 +153,11 @@ RH.importHub = async function (j, { quiet = false } = {}) {
         if (t) await addSteps(t, o.appendSteps); else { const nt = { id: o.id, title: 'Steps from the agents', question: 'Steps the agents logged while no trail was active', steps: [], created: RH.now(), status: 'open' }; await RH.save('trails', nt); bump('trails', 'new'); await addSteps(nt, o.appendSteps); }
         continue;
       }
+      if (store === 'links' && !S.links.has(o.id)) {
+        // an agent working from another copy of the hub: same two nodes (matched by name above) → update that link, don't duplicate it
+        const twin = [...S.links.values()].find(l => (l.from === o.from && l.to === o.to) || (l.from === o.to && l.to === o.from));
+        if (twin) { const { id, from, to, created, ...rest } = o; Object.assign(twin, rest); await RH.save('links', twin); bump('links', 'updated'); continue; }
+      }
       const prev = S[store].get(o[key]); const merged = prev && store === 'docs' && !o.text && !o.pages && !o.segments ? { ...prev, ...o, text: prev.text, pages: prev.pages, segments: prev.segments } : { ...(prev || {}), ...o };
       if (store === 'nodes' && !prev) { const same = RH.findNode(o.label || ''); if (same) { Object.assign(same, Object.fromEntries(Object.entries(o).filter(([k, v]) => !['id', 'by', 'created', 'x', 'y', 'pinned'].includes(k) && v && !same[k]))); await RH.save('nodes', same); for (const l of j.links || []) { if (l.from === o.id) l.from = same.id; if (l.to === o.id) l.to = same.id; } bump('nodes', 'updated'); continue; } }
       if (store === 'trails') merged.steps = merged.steps || [];

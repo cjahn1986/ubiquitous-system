@@ -399,6 +399,9 @@ def cmd_add(a):
             if not (getattr(a, 'from') and a.to): sys.exit('give --from A --to B, or --node LABEL' + (', or --trail ID' if a.what == 'resolve' else ''))
             A, B = find(getattr(a, 'from')), find(a.to)
             l = next((l for l in ex.get('links', []) if {l.get('from'), l.get('to')} == {A['id'], B['id']}), None)
+            # carry both nodes by name, so the verdict also lands in a copy of the hub where their ids differ
+            for n in (A, B):
+                if not any(x.get('id') == n['id'] for x in j['nodes']): j['nodes'].append({'id': n['id'], 'label': n['label']})
             if l: j['links'].append({'id': l['id'], 'from': l['from'], 'to': l['to'], **extra})
             elif a.what == 'verdict': j['links'].append({'id': _id('l'), 'from': A['id'], 'to': B['id'], 'label': a.label or '', 'by': a.by, 'created': _now(), **extra})
             else: sys.exit('no link between those nodes')
