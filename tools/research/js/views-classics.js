@@ -94,7 +94,9 @@ V.matrix = async function (main, r) {
   const segA = A.segments?.length ? A.segments : null, segB = B?.segments?.length ? B.segments : null;
   const al = B ? (segA && segB ? RH.alignSegments(segA, segB) : RH.alignPlain(RH.docText(A), RH.docText(B))) : { rows: (segA || RH.chunksOf(A)).map(s => ({ ref: s.ref, a: [s], b: [] })), method: 'original only' };
   const langA = A.lang === 'grc' ? 'grc' : (A.lang === 'lat' || A.lang === 'la') ? 'la' : RH.scriptOf(RH.docText(A).slice(0, 500)) === 'grc' ? 'grc' : A.lang === 'eng' ? 'en' : 'la';
-  const groups = [...new Set(al.rows.map(x => x.ref.split('.')[0]))];
+  // works cited by book.section get a section picker; flat numbering (e.g. Heraclitus' fragments) shows as one list
+  const deep = al.rows.some(x => x.ref.includes('.'));
+  const groups = deep ? [...new Set(al.rows.map(x => x.ref.split('.')[0]))] : ['all'];
   const g = r.params.g && groups.includes(r.params.g) ? r.params.g : groups[0];
   const gsel = RH.select(groups.map(x => [x, (A.segments ? 'Book/section ' : '¶ ') + x]), g); gsel.onchange = () => RH.go('matrix', { a: A.id, b: B?.id || '', g: gsel.value });
   main.append(h('div', { class: 'toolbar' }, h('span', { class: 'muted small' }, `Alignment: ${al.method} · ${al.rows.length} rows`), groups.length > 1 ? gsel : '',
@@ -103,7 +105,7 @@ V.matrix = async function (main, r) {
   const wrap = h('div', { class: 'matrixwrap' }); main.append(wrap);
   const table = h('div', { class: 'matrix' }); const panel = h('aside', { class: 'wordpanel' }, h('p', { class: 'muted small' }, 'Click a word in the original.'));
   wrap.append(table, panel);
-  const rows = al.rows.filter(x => x.ref.split('.')[0] === g || groups.length === 1);
+  const rows = al.rows.filter(x => !deep || x.ref.split('.')[0] === g || groups.length === 1);
   const LIMIT = 400;
   const tokenize = t => esc(t).split(/([\p{L}\p{M}]+)/u).map(w => /^[\p{L}\p{M}]+$/u.test(w) ? `<span class="w">${w}</span>` : w).join('');
   rows.slice(0, LIMIT).forEach((row, i) => {

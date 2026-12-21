@@ -72,7 +72,8 @@ V.archive = async function (main, r) {
       h('button', { class: 'primary', onclick: () => fileIn.click() }, '＋ Add files'),
       h('button', { onclick: addNote }, '📝 Paste text / note'),
       h('button', { onclick: importFromWeb }, '🌐 Import from web'),
-      h('button', { onclick: () => RH.go('classics') }, '🏺 From classics library')));
+      h('button', { onclick: () => RH.go('classics') }, '🏺 From classics library'),
+      h('button', { onclick: RH.packsDialog }, '📚 Reading packs')));
   const flt = h('input', { type: 'search', placeholder: 'Filter by title, author, tag…', value: q, oninput: RH.debounce(e => setP('f', e.target.value), 300) });
   main.append(h('div', { class: 'filters' }, flt,
     RH.select([['', 'All kinds'], ...Object.keys(KIND_ICON).map(k => [k, KIND_ICON[k] + ' ' + k])], kindF), RH.select([['', 'All eras'], ...RH.ERAS], eraF),
@@ -86,6 +87,7 @@ V.archive = async function (main, r) {
     main.append(h('div', { class: 'card empty-state' }, h('h3', {}, 'Your archive is empty — a few ways in:'),
       h('ul', {}, h('li', {}, h('b', {}, 'Drop PDFs, text, HTML or TEI XML'), ' onto this page — their text is extracted and indexed for search.'),
         h('li', {}, h('a', { href: '#/classics' }, 'Classics library'), ' — 2,275 Greek and Latin works (807 with English), loaded straight into the archive.'),
+        h('li', {}, h('a', { href: '#', onclick: e => { e.preventDefault(); RH.packsDialog(); } }, 'Reading packs'), ' — ready-made sets of primary texts, original beside translation (e.g. John 1, Heraclitus, Aristotle on logos).'),
         h('li', {}, h('a', { href: '#/web' }, 'Web search'), ' — import a Wikipedia article or an Internet Archive book (incl. public-domain Loebs).'),
         h('li', {}, 'Or ', h('a', { href: '#', onclick: e => { e.preventDefault(); RH.loadStarter(); } }, 'load a small starter set'), ' to see everything working.'))));
     return;
@@ -106,6 +108,34 @@ async function addNote() {
   const d = await RH.saveDocDraft({ title: title.value.trim() || text.value.trim().slice(0, 60), text: text.value, source: src.value, kind: 'note' });
   RH.go('doc/' + d.id);
 }
+/* ---------- reading packs: ready-made sets of texts shipped with the hub (data/packs/) ---------- */
+RH.loadPack = async function (entry) {
+  const j = await RH.fetchJSON('data/packs/' + entry.file, {}, 60000);
+  const had = new Set(S.docs.keys()); const ids = (j.docs || []).map(d => d.id);
+  await RH.importHub(j, { quiet: true });
+  const fresh = ids.filter(id => !had.has(id)).length;
+  await RH.logStep('source', `Added reading pack: ${j.pack?.title || entry.title} (${ids.length} texts)`, ids.map(id => ({ t: 'doc', id })));
+  RH.index.dirty = true;
+  return { fresh, total: ids.length, collection: j.docs?.[0]?.collection || '' };
+};
+RH.packsDialog = async function () {
+  let list;
+  try { list = await RH.fetchJSON('data/packs/index.json'); }
+  catch (e) { toast('Reading packs need the hub opened through the bridge or a local server (python3 scripts/hub_bridge.py), not as a file.', 7000); return; }
+  const body = h('div', { class: 'form' }, h('p', { class: 'small muted' }, 'Sets of primary texts in the original beside a public-domain translation, aligned for the Translation matrix. Loading one again refreshes it; nothing is duplicated.'));
+  for (const p of list) {
+    const have = (p.docs || []).filter(id => S.docs.has(id)).length;
+    const btn = h('button', { class: 'primary sm', onclick: async () => {
+      btn.disabled = true; btn.textContent = 'Loading…';
+      try { const r = await RH.loadPack(p); toast(`📚 ${p.title}: ${r.fresh} new text${r.fresh === 1 ? '' : 's'}${r.total - r.fresh ? `, ${r.total - r.fresh} refreshed` : ''}`); document.querySelector('.modal-bg')?.remove(); RH.go('archive', { c: r.collection }); }
+      catch (e) { toast('Could not load the pack: ' + e.message, 6000); btn.disabled = false; btn.textContent = 'Load'; }
+    } }, have ? 'Reload' : 'Load');
+    body.append(h('div', { class: 'card' }, h('h3', {}, p.title), h('p', { class: 'small' }, p.about), h('p', { class: 'small muted' }, p.contents),
+      h('div', { class: 'acts' }, btn, have ? h('span', { class: 'small muted' }, `${have} of ${p.docs.length} texts already in your archive`) : '')));
+  }
+  await RH.modal('📚 Reading packs', body, [['Close', () => null]]);
+};
+
 async function importFromWeb() {
   const sel = RH.select([['wikipedia', 'Wikipedia article (title)'], ['archive', 'Internet Archive item (identifier or URL)'], ['url', 'Any web page URL (if the site allows it)']], 'wikipedia');
   const inp = h('input', { type: 'text', placeholder: 'e.g. Logos  ·  loebclassicalli00homeuoft  ·  https://…' });

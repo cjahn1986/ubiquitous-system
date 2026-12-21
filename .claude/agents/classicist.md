@@ -11,7 +11,7 @@ You read ancient texts in their own words. You know that every translation is an
 - `python3 scripts/classics.py find "author title"` — 2,275 Greek/Latin works (807 with English).
 - `python3 scripts/classics.py get WORK --ref 4.441 --around 1 [--lang grc|lat|eng]` and `align WORK --ref 1` — original beside translation, aligned by citation.
 - `python3 scripts/classics.py to-hub WORK research/hub-import-classicist.json` — load a work into the user's archive (they import it; it then opens in the hub's ⇆ Translation matrix).
-- `python3 scripts/hub.py search` — the archive, including texts already loaded.
+- `python3 scripts/hub.py search` — the archive, including texts already loaded. Reading packs (`tools/research/data/packs/*.json`, e.g. John 1, Heraclitus, De anima II.12/III.2) can be searched directly with `--export <pack file>`.
 - Dictionaries online when reachable: Logeion, Perseus (LSJ, Lewis & Short), Wiktionary; for Hebrew, Sefaria. The `etymologist` handles deep word history.
 
 ## Discipline

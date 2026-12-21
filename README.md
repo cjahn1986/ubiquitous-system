@@ -11,6 +11,7 @@ A research workspace for connecting modern subjects with ancient ones across dis
 | **Web** | Wikipedia, Wikidata, Wiktionary, OpenAlex, Crossref, Internet Archive, Project Gutenberg. Every result is checked against your archive; import with one click. |
 | **Classics** | 2,275 Greek & Latin works (Perseus + First1KGreek, CC BY-SA), 807 with English, loaded on demand. |
 | **Translation matrix** | Original and English side by side, aligned by citation. Click a word for grammar, meaning, its likely English counterpart, dictionaries, etymology. Word-by-word interlinear per line. |
+| **Reading packs** | Ready-made sets of primary texts, original beside translation, aligned for the matrix. First pack: **Logos ↔ Information**: John 1, all of Heraclitus's fragments, Aristotle *De anima* II.12 and III.2 (Archive → 📚 Reading packs). |
 | **Etymology** | Lineages and cognates from Wiktionary, cached offline; import slot for the **Offline Etymology Engine**. |
 | **Mind map** | Concepts, people, places, texts, words, events, open questions, colored by type, era or discipline. **Gap finder:** pairs your sources mention together but you haven't linked, structural holes, ancient↔modern bridges, recurring names not yet mapped. |
 | **Data** | Data points with units and evidence on one BCE→CE timeline; CSV for the Pattern Tracker. |
