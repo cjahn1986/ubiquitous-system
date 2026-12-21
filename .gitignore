@@ -1,3 +1,7 @@
 
 # Research Hub — your private research data (exports/imports for the agents)
 /research/
+
+# Python bytecode
+__pycache__/
+*.pyc
