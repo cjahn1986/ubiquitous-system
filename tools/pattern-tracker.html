@@ -4,15 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3b6efe">
+<meta name="theme-color" content="#0f0f12">
 <link rel="icon" href="icon.svg">
 <script>if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 <title>Pattern Tracker — log real data, find real patterns</title>
 <style>
-  :root{ --bg:#f7f7f8; --card:#fff; --ink:#1a1a1e; --muted:#6b6b76; --line:#e5e5ea; --bg2:#f0f0f3;
-    --accent:#3b6efe; --good:#1a9d6a; --warn:#c2740f; --bad:#d64545;}
-  @media(prefers-color-scheme:dark){ :root{ --bg:#0f0f12; --card:#17171c; --ink:#ececf0; --muted:#9a9aa6;
-    --line:#2a2a33; --bg2:#1c1c22; --accent:#6b93ff; --good:#3ac08a; --warn:#eaa14b; --bad:#f06a6a;}}
+  :root{ color-scheme:dark; --bg:#0f0f12; --card:#17171c; --ink:#ececf0; --muted:#9a9aa6; --line:#2a2a33; --bg2:#1c1c22; --accent:#6b93ff; --good:#3ac08a; --warn:#eaa14b; --bad:#f06a6a;}
   *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);
     font:14.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
   .wrap{max-width:940px;margin:0 auto;padding:24px 16px 60px}
@@ -44,6 +41,10 @@
   textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12.5px;min-height:60px}
   footer{color:var(--muted);font-size:12.5px;margin-top:18px;line-height:1.55} footer b{color:var(--ink)}
   .warn{color:var(--warn)}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition:none!important}}
+  .ins,.mcard{animation:rise .45s ease both} @keyframes rise{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+  canvas.nullc{width:100%;height:56px;display:block;margin-top:7px;background:var(--card);border-radius:7px}
+  .orc{font-size:12px;margin-left:4px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -103,6 +104,23 @@ function pear(a,b){const ma=mean(a),mb=mean(b);let num=0,da=0,dbb=0;
   return da&&dbb?num/Math.sqrt(da*dbb):0;}
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 function permP(a,b,obs,N=400){let c=0,R=Math.abs(obs);for(let t=0;t<N;t++)if(Math.abs(pear(a,shuffle(b)))>=R)c++;return c/N;}
+// same shuffle test, but keep every shuffled result so we can SHOW what chance looks like
+function permDist(a,b,obs,N=600){const nul=new Float32Array(N);let c=0,R=Math.abs(obs);
+  for(let t=0;t<N;t++){nul[t]=pear(a,shuffle(b));if(Math.abs(nul[t])>=R-1e-12)c++;}return{p:(c+1)/(N+1),nul};}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const orc=q=>`<a class="orc" href="orchestra.html?agent=pattern-theorist&q=${encodeURIComponent(q)}">🎼 ask the orchestra</a>`;
+function drawNull(cv,nul,obs){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||300,H=56;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);const B=41,bins=new Array(B).fill(0),X=v=>6+(v+1)/2*(W-12),bw=(W-12)/B;
+  const hot=css('--warn')||'#eaa14b',mut=css('--muted')||'#888',ink=css('--ink')||'#eee';let i=0;const step=RM?nul.length:12;
+  (function tick(){const end=Math.min(nul.length,i+step);for(;i<end;i++)bins[Math.max(0,Math.min(B-1,Math.floor((nul[i]+1)/2*B)))]++;
+    g.clearRect(0,0,W,H);const mx=Math.max(3,...bins);
+    for(let b=0;b<B;b++){if(!bins[b])continue;const c=-1+(b+.5)*2/B,tail=Math.abs(c)>=Math.abs(obs)-1/B,h=(H-16)*bins[b]/mx;
+      g.globalAlpha=tail?.95:.4;g.fillStyle=tail?hot:mut;g.fillRect(6+b*bw+.5,H-4-h,bw-1,h);}
+    g.globalAlpha=1;g.strokeStyle=hot;g.lineWidth=2;g.beginPath();g.moveTo(X(obs),2);g.lineTo(X(obs),H-4);g.stroke();
+    g.fillStyle=ink;g.font='600 10px system-ui,sans-serif';g.textAlign=obs>0.4?'right':'left';g.fillText(`yours r=${obs.toFixed(2)} vs ${fmtN(i)} shuffles`,X(obs)+(obs>0.4?-4:4),11);
+    if(i<nul.length)requestAnimationFrame(tick);})();}
+const fmtN=n=>Number(n).toLocaleString('en-US');
 function autoc(y,lag){const m=mean(y);let num=0,den=0;for(let i=0;i<y.length;i++)den+=(y[i]-m)**2;
   for(let i=0;i<y.length-lag;i++)num+=(y[i]-m)*(y[i+lag]-m);return den?num/den:0;}
 function cycle(y){if(y.length<10)return null;let best={lag:0,ac:-2};
@@ -161,6 +179,7 @@ function renderInsights(){
     else if(y.length>=10) facts+=`<div>Cycle: none clear</div>`;
     const o=outliers(y,dates);
     if(o.length) facts+=`<div>Anomalies: <b class="warn">${o.map(x=>x.d+' ('+x.v+')').join(', ')}</b></div>`;
+    facts+=`<div>${orc(`Is my ${m.replace(/\(.*?\)/g,'').trim()} data cyclical?`)}</div>`;
     out+=`<div class="mcard"><div><h3>${m}</h3><div class="facts">${y.length} points · avg ${mean(y).toFixed(1)}</div>
       <canvas class="sp" data-m="${m}" height="48"></canvas></div><div class="facts">${facts}</div></div>`;
   });
@@ -168,13 +187,15 @@ function renderInsights(){
   const corr=[];
   for(let i=0;i<db.metrics.length;i++)for(let j=i+1;j<db.metrics.length;j++){
     const {a,b}=paired(db.metrics[i],db.metrics[j]); if(a.length<8)continue;
-    const r=pear(a,b),p=permP(a,b,r); corr.push({m1:db.metrics[i],m2:db.metrics[j],r,p,n:a.length});}
+    const r=pear(a,b),pd=permDist(a,b,r); corr.push({m1:db.metrics[i],m2:db.metrics[j],r,p:pd.p,nul:pd.nul,n:a.length});}
   corr.sort((x,y)=>Math.abs(y.r)-Math.abs(x.r));
   let chtml='';
   corr.slice(0,4).forEach(c=>{
     const solid=Math.abs(c.r)>0.4&&c.p<0.05;
     chtml+=insight(solid?'solid':'weak', solid?'worth investigating':'weak/uncertain', solid?'var(--good)':'var(--warn)',
-      `<b>${c.m1}</b> ${c.r>0?'↑ with ↑':'↑ with ↓'} <b>${c.m2}</b> — r=${c.r.toFixed(2)}, p=${c.p.toFixed(2)} (n=${c.n}). <span style="color:var(--muted)">Moving together ≠ one causing the other.</span>`);
+      `<b>${c.m1}</b> ${c.r>0?'↑ with ↑':'↑ with ↓'} <b>${c.m2}</b> — r=${c.r.toFixed(2)}, p=${c.p.toFixed(3)} (n=${c.n}). <span style="color:var(--muted)">Moving together ≠ one causing the other.</span>${orc(`Is the link between ${c.m1} and ${c.m2} in my data a real pattern?`)}
+       <canvas class="nullc" data-ci="${corr.indexOf(c)}" aria-label="Your correlation compared with 600 shuffles of the same data"></canvas>
+       <div style="font-size:11.5px;color:var(--muted)">Grey: what shuffled data gives by pure chance. Orange: results as strong as yours. Less orange = more real.</div>`);
   });
   box.innerHTML=(out||'')+(chtml?('<div style="margin-top:10px"></div>'+chtml):'')
     || '<div class="ins none">Add a few entries (or load the example) and patterns appear here.</div>';
@@ -182,6 +203,7 @@ function renderInsights(){
   box.querySelectorAll('.sp').forEach(cv=>{const m=cv.dataset.m,{y,dates}=series(m);spark(cv,y);
     const o=outliers(y,dates);if(o.length){const g=cv.getContext('2d');const W=cv.clientWidth||300,H=48,mn=Math.min(...y),mx=Math.max(...y),rg=(mx-mn)||1;
       g.fillStyle='#f06a6a';o.forEach(pt=>{const i=dates.indexOf(pt.d);const x=4+i/(y.length-1)*(W-8),yy=H-4-(pt.v-mn)/rg*(H-8);g.beginPath();g.arc(x*2,yy*2,6,0,7);g.fill();});}});
+  box.querySelectorAll('canvas.nullc').forEach(cv=>{const c=corr[+cv.dataset.ci];if(c)drawNull(cv,c.nul,c.r);});
 }
 function renderAll(){renderMetrics();renderTable();renderInsights();}
 
