@@ -38,6 +38,8 @@ def populated(conn, pdf_doc):
     gateway.add_entity(conn, "Dioscorides", "person", aliases=["Pedanius"])
     qid = gateway.add_question(conn, "Was mandrake an anaesthetic?", aspects=["Effect"])
     gateway.include_claim(conn, qid, a, aspect="Effect")
+    gateway.propose_claim(conn, document_id=pdf_doc, page_no=2, quote="never settled in the sources",
+                          statement="c", kind="assertion", grade="C", actor="claude")
     for t in db.PROTECTED:
         assert conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] > 0, t
     return conn
@@ -113,7 +115,7 @@ def test_v1_database_migrates_to_v2_without_data_loss(conn, pdf_doc, home):
     c.close()
 
 
-def test_v2_database_migrates_to_v3_without_data_loss(conn, src, home):
+def test_v2_database_migrates_to_current_without_data_loss(conn, src, home):
     from synoptic import fixtures
     st = fixtures.build_study(conn, src, actor="tester")
     before = {t: conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
@@ -124,7 +126,7 @@ def test_v2_database_migrates_to_v3_without_data_loss(conn, src, home):
     conn.close()
     assert db.ensure_schema() == 2
     c = db.connect()
-    assert db.schema_version(c) == 3
+    assert db.schema_version(c) == db.SCHEMA_VERSION
     assert set(db.DOC_META_COLUMNS) <= {r[1] for r in c.execute("PRAGMA table_info(documents)")}
     for t, n in before.items():
         assert c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] == n + (1 if t == "audit_log" else 0), t
@@ -135,4 +137,31 @@ def test_v2_database_migrates_to_v3_without_data_loss(conn, src, home):
     with pytest.raises(sqlite3.IntegrityError):
         with c:
             c.execute("UPDATE documents SET citekey = 'ledger' WHERE id = ?", (st["docs"]["herbal"],))
+    c.close()
+
+
+def test_v3_database_migrates_to_v4_and_proposals_are_protected(conn, src, home):
+    from synoptic import fixtures
+    st = fixtures.build_study(conn, src, actor="tester")
+    tables = ("documents", "pages", "claims", "claim_links", "questions", "question_claims")
+    before = {t: conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables}
+    fixtures.make_v3_database(conn)
+    assert db.schema_version(conn) == 3
+    assert not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'proposals'").fetchone()
+    conn.close()
+    assert db.ensure_schema() == 3
+    c = db.connect()
+    assert db.schema_version(c) == 4
+    for t, n in before.items():
+        assert c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] == n, t
+    pid, _ = gateway.propose_claim(c, document_id=st["docs"]["ledger"], page_no=2, statement="x",
+                                   quote="never settled in the sources", kind="assertion", grade="C",
+                                   actor="claude")
+    raw = sqlite3.connect(db.db_path())
+    with pytest.raises(sqlite3.OperationalError, match="syn_gateway"):
+        raw.execute("UPDATE proposals SET status = 'accepted' WHERE id = ?", (pid,))
+    raw.close()
+    with pytest.raises(sqlite3.DatabaseError, match="immutable"):
+        with c:
+            c.execute("UPDATE proposals SET statement = 'y' WHERE id = ?", (pid,))
     c.close()

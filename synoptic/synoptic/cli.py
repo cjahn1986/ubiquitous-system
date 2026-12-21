@@ -8,8 +8,8 @@ import sys
 import textwrap
 from pathlib import Path
 
-from . import __version__, bridge, cite, db, gateway, library, lookup, provenance, queries, synopsis
-from .db import CLAIM_KINDS, CSL_TYPES, ENTITY_TYPES, GRADES, STANCES, STATUSES
+from . import __version__, bridge, cite, db, extraction, gateway, library, lookup, provenance, queries, synopsis
+from .db import CLAIM_KINDS, CSL_TYPES, ENTITY_TYPES, GRADES, PROPOSAL_STATUSES, STANCES, STATUSES
 
 BIB_LABELS = (("doi", "doi"), ("pmid", "pmid"), ("csl_type", "type"), ("container", "in"),
               ("volume", "vol."), ("issue", "no."), ("page_range", "pp."), ("publisher", "publisher"),
@@ -40,7 +40,7 @@ def _out(args, data, human: str) -> None:
 
 def _wrap(text: str, indent: str = "    ", width: int = 100) -> str:
     return textwrap.fill(" ".join((text or "").split()), width=width, initial_indent=indent,
-                         subsequent_indent=indent)
+                         subsequent_indent=" " * len(indent))
 
 
 # ---------------------------------------------------------------- commands
@@ -170,7 +170,13 @@ def cmd_claim_show(args):
         verb = l["stance"] if l["direction"] == "out" else PASSIVE[l["stance"]]
         lines.append(f"  {verb} claim {l['other']}: {l['other_statement'][:80]}")
     lines.append(f"  added {c['created_at']} by {c['created_by']}")
-    _out(args, {"claim": dict(c), "entities": _rows(ents), "links": links}, "\n".join(lines))
+    origin = extraction.claim_origin(conn, args.id)
+    if origin:
+        lines.append(f"  from proposal {origin['proposal_id']} by {origin['proposed_by']}"
+                     + (f" (batch {origin['batch']})" if origin["batch"] else "")
+                     + f", accepted by {origin['accepted_by']}"
+                     + (f", edited: {', '.join(origin['edited'])}" if origin["edited"] else ", unchanged"))
+    _out(args, {"claim": dict(c), "entities": _rows(ents), "links": links, "origin": origin}, "\n".join(lines))
 
 
 def cmd_claims(args):
@@ -480,6 +486,177 @@ def cmd_serve(args):
           actor=args.actor)
 
 
+# ----------------------------------------------------- assisted extraction (Phase 4)
+
+def cmd_extract(args):
+    conn = _conn(True)
+    try:
+        text = extraction.worksheet(conn, args.doc, pages=args.pages, question_id=args.question,
+                                    batch=args.batch, actor=args.actor or "claude")
+    except ValueError as e:
+        raise gateway.GatewayError(str(e)) from None
+    _emit(args, text, "the extraction worksheet")
+
+
+def _flag_text(flags: dict) -> str:
+    return f"  [flagged: {'; '.join(extraction.flag_lines(flags))}]" if flags else ""
+
+
+def cmd_propose_add(args):
+    conn = _conn()
+    pid, flags = gateway.propose_claim(
+        conn, document_id=args.doc, page_no=args.page, quote=args.quote, statement=args.statement,
+        kind=args.kind, grade=args.grade, entities=args.entity or [], question_id=args.question,
+        aspect=args.aspect, rationale=args.rationale, batch=args.batch, actor=args.actor)
+    _out(args, {"proposal_id": pid, "flags": flags},
+         f"? proposal {pid} pending review (document {args.doc}, page {args.page}){_flag_text(flags)}")
+
+
+def cmd_propose_import(args):
+    text = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8")
+    try:
+        defaults, items = extraction.parse_batch(text)
+    except extraction.BatchError as e:
+        raise gateway.GatewayError(f"nothing imported: {e}") from None
+    for key, value in (("document", args.doc), ("batch", args.batch), ("question", args.question)):
+        if value is not None:
+            defaults[key] = value
+    conn = _conn()
+    results = gateway.propose_many(conn, items, defaults=defaults, actor=args.actor)
+    lines = []
+    for r in results:
+        if r["status"] == "stored":
+            lines.append(f"  {r['index']:>3}. stored as proposal {r['id']}{_flag_text(r['flags'])}")
+        elif r["status"] == "duplicate":
+            lines.append(f"  {r['index']:>3}. duplicate: {r['reason']}")
+        else:
+            lines.append(f"  {r['index']:>3}. refused: {r['reason']}")
+    counts = {k: sum(1 for r in results if r["status"] == k) for k in ("stored", "duplicate", "refused")}
+    flagged = sum(1 for r in results if r.get("flags"))
+    summary = (f"{len(results)} item(s): {counts['stored']} stored ({flagged} flagged), "
+               f"{counts['duplicate']} duplicate, {counts['refused']} refused."
+               + (" Review with `syn proposals` or the dashboard's Review screen." if counts["stored"] else ""))
+    _out(args, {"results": results, "summary": counts | {"flagged": flagged}},
+         "\n".join(lines + [summary]) if lines else "The batch has no proposals.")
+    return 1 if counts["refused"] or counts["duplicate"] else 0
+
+
+def _proposal_lines(p: dict, full: bool = False) -> list[str]:
+    head = (f"#{p['id']} [{p['kind'][:5]} {p['grade']}] {p['status']}"
+            + (f" → claim {p['claim_id']}" if p.get("claim_id") else "")
+            + f"  {p['statement']}")
+    lines = [head, f"      doc {p['document_id']} p.{p['page_no']}: “{' '.join(p['quote'].split())[:90]}”"]
+    meta = [f"by {p['proposed_by']}"] + ([f"batch {p['batch']}"] if p["batch"] else [])
+    if p["question_id"]:
+        meta.append(f"question {p['question_id']}" + (f" / {p['aspect']}" if p["aspect"] else ""))
+    lines.append("      " + ", ".join(meta))
+    if p["flags"]:
+        lines.append("      flagged: " + "; ".join(extraction.flag_lines(p["flags"])))
+    if full:
+        if p["entity_specs"]:
+            lines.append("      entities: " + ", ".join(p["entity_specs"]))
+        if p["rationale"]:
+            lines.append(_wrap(p["rationale"], "      rationale: "))
+        ctx = p.get("context")
+        if ctx:
+            lines.append(_wrap(f"{ctx['before']}»{ctx['match']}«{ctx['after']}", "      in context: "))
+        if p["status"] != "pending":
+            lines.append(f"      {p['status']} by {p['decided_by']} at {p['decided_at']}"
+                         + (f": {p['decision_note']}" if p["decision_note"] else ""))
+        for field, (before, after) in (p.get("edits") or {}).items():
+            fmt = (lambda v: ", ".join(gateway.entity_spec(e) for e in v) or "(none)") \
+                if field == "entities" else _show
+            lines.append(f"      edited {field}: {fmt(before)} → {fmt(after)}")
+    return lines
+
+
+def cmd_proposals(args):
+    conn = _conn(True)
+    rows = extraction.proposals(conn, status=args.status, document_id=args.doc, batch=args.batch,
+                                proposed_by=args.by)
+    lines = [l for p in rows for l in _proposal_lines(p)]
+    empty = "No pending proposals." if args.status == "pending" else "No proposals match."
+    _out(args, rows, "\n".join(lines) if rows else empty)
+
+
+def cmd_propose_show(args):
+    p = extraction.proposal(_conn(True), args.id)
+    if p is None:
+        raise gateway.GatewayError(f"no proposal {args.id}")
+    _out(args, p, "\n".join(_proposal_lines(p, full=True)))
+
+
+def _decide(args, ids, act, verb: str) -> int:
+    conn = _conn()
+    done, failed = [], []
+    for pid in ids:
+        try:
+            done.append((pid, act(conn, pid)))
+        except gateway.GatewayError as e:
+            if len(ids) == 1:
+                raise
+            failed.append((pid, str(e)))
+    lines = [verb(pid, result) for pid, result in done] + [f"! proposal {pid}: {err}" for pid, err in failed]
+    _out(args, {"done": [{"proposal_id": pid, "result": r} for pid, r in done],
+                "failed": [{"proposal_id": pid, "error": e} for pid, e in failed]}, "\n".join(lines))
+    return 2 if failed else 0
+
+
+def cmd_propose_accept(args):
+    edits = {"statement": args.statement, "kind": args.kind, "grade": args.grade, "quote": args.quote,
+             "aspect": args.aspect}
+    if args.no_entities:
+        edits["entities"] = []
+    elif args.entity:
+        edits["entities"] = args.entity
+    if args.question is not None:
+        edits["question_id"] = args.question or ""
+    edits = {k: v for k, v in edits.items() if v is not None}
+    if edits and len(args.ids) > 1:
+        raise gateway.GatewayError("edits apply to one proposal at a time; accept the others separately")
+    return _decide(args, args.ids,
+                   lambda conn, pid: gateway.accept_proposal(conn, pid, edits=edits, note=args.note, actor=args.actor),
+                   lambda pid, cid: f"+ proposal {pid} accepted as claim {cid}" + (" (with edits)" if edits else ""))
+
+
+def cmd_propose_reject(args):
+    return _decide(args, args.ids,
+                   lambda conn, pid: gateway.reject_proposal(conn, pid, args.reason, actor=args.actor),
+                   lambda pid, _: f"- proposal {pid} rejected")
+
+
+def cmd_propose_withdraw(args):
+    return _decide(args, args.ids,
+                   lambda conn, pid: gateway.withdraw_proposal(conn, pid, args.reason, actor=args.actor),
+                   lambda pid, _: f"- proposal {pid} withdrawn")
+
+
+def _pct(x) -> str:
+    return "—" if x is None else f"{round(100 * x)}%"
+
+
+def cmd_propose_stats(args):
+    rows = extraction.stats(_conn(True))
+    if not rows:
+        _out(args, [], "No proposals yet.")
+        return
+    lines = []
+    for r in rows:
+        label = f"{r['proposed_by']}" + (f" / batch {r['batch']}" if r["batch"] else " (all batches)")
+        lines += [label,
+                  f"    submitted {r['submitted']}: refused on entry {r['refused']}, duplicates {r['duplicates']}, "
+                  f"stored {r['stored']}",
+                  f"    accepted {r['accepted']} ({r['accepted_unchanged']} unchanged, {r['accepted_edited']} edited), "
+                  f"rejected {r['rejected']}, withdrawn {r['withdrawn']}, pending {r['pending']}",
+                  f"    acceptance rate {_pct(r['acceptance_rate'])} · edit rate {_pct(r['edit_rate'])} · "
+                  f"refusal rate {_pct(r['refusal_rate'])}"]
+        if r["edited_fields"]:
+            lines.append("    fields edited: " + ", ".join(f"{k} {v}" for k, v in r["edited_fields"].items()))
+        if r["refusal_reasons"]:
+            lines.append("    refusals: " + ", ".join(f"{k} {v}" for k, v in r["refusal_reasons"].items()))
+    _out(args, rows, "\n".join(lines))
+
+
 def cmd_check(args):
     from .check import run_check
     sys.exit(0 if run_check(run_tests=not args.skip_tests, verbose=args.verbose) else 1)
@@ -623,12 +800,57 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--fill-only", action="store_true", help="only fill fields that are empty now")
     sp.add_argument("--apply", action="store_true", help="write the changes (otherwise a dry run)")
 
+    sp = add("extract", cmd_extract, "print an extraction worksheet for a document (rules, page texts, "
+                                     "existing claims, JSON template) for an extractor to fill in")
+    sp.add_argument("doc", type=int)
+    sp.add_argument("--pages", help="e.g. 1-3,5 (default: all)")
+    sp.add_argument("--question", type=int, help="aim the proposals at a question and its aspects")
+    sp.add_argument("--batch", help="batch label (default: docN-YYYYMMDD-HHMM)")
+    sp.add_argument("-o", "--output", help="write to FILE instead of printing")
+
+    prop = sub.add_parser("propose", help="propose claims for review; accept, reject or withdraw proposals")
+    rsub = prop.add_subparsers(dest="propose_cmd", required=True, metavar="ACTION")
+    sp = add("add", cmd_propose_add, "propose one claim (quote-checked; pending until reviewed)", rsub)
+    sp.add_argument("--doc", type=int, required=True); sp.add_argument("--page", type=int, required=True)
+    sp.add_argument("--quote", required=True, help="verbatim words from the page")
+    sp.add_argument("--statement", required=True)
+    sp.add_argument("--kind", choices=CLAIM_KINDS, required=True)
+    sp.add_argument("--grade", choices=GRADES, type=str.upper, required=True)
+    sp.add_argument("--entity", action="append", metavar="NAME[:TYPE[:ROLE]]")
+    sp.add_argument("--question", type=int); sp.add_argument("--aspect")
+    sp.add_argument("--rationale", help="why the quote supports the statement")
+    sp.add_argument("--batch")
+    sp = add("import", cmd_propose_import, "load a batch of proposals (JSON) from FILE or - (stdin); "
+                                           "reports each item", rsub)
+    sp.add_argument("file")
+    sp.add_argument("--doc", type=int, help="default document for items that name none")
+    sp.add_argument("--batch", help="override the batch label")
+    sp.add_argument("--question", type=int, help="default question for items that name none")
+    sp = add("show", cmd_propose_show, "show a proposal with its flags and the quote in context", rsub)
+    sp.add_argument("id", type=int)
+    sp = add("accept", cmd_propose_accept, "accept proposals as claims (owner); optional edits for one", rsub)
+    sp.add_argument("ids", type=int, nargs="+", metavar="ID")
+    sp.add_argument("--statement"); sp.add_argument("--kind", choices=CLAIM_KINDS)
+    sp.add_argument("--grade", choices=GRADES, type=str.upper); sp.add_argument("--quote")
+    sp.add_argument("--entity", action="append", metavar="NAME[:TYPE[:ROLE]]", help="replace the entities")
+    sp.add_argument("--no-entities", action="store_true", help="accept without entities")
+    sp.add_argument("--question", type=int, help="change the target question (0 = none)")
+    sp.add_argument("--aspect"); sp.add_argument("--note", help="note on the decision and the inclusion")
+    sp = add("reject", cmd_propose_reject, "reject proposals (owner); the rows stay with the reason", rsub)
+    sp.add_argument("ids", type=int, nargs="+", metavar="ID"); sp.add_argument("--reason", required=True)
+    sp = add("withdraw", cmd_propose_withdraw, "take back your own pending proposals", rsub)
+    sp.add_argument("ids", type=int, nargs="+", metavar="ID"); sp.add_argument("--reason", required=True)
+    add("stats", cmd_propose_stats, "how the extractors are doing: refusals, acceptances, edits, rejections", rsub)
+    sp = add("proposals", cmd_proposals, "list proposals (default: pending)")
+    sp.add_argument("--status", choices=PROPOSAL_STATUSES + ("all",), default="pending")
+    sp.add_argument("--doc", type=int); sp.add_argument("--batch"); sp.add_argument("--by", help="proposer")
+
     sp = add("log", cmd_log, "show the audit log"); sp.add_argument("--limit", type=int, default=30)
     sp = add("serve", cmd_serve, "start the dashboard (local only)")
     sp.add_argument("--host", default="127.0.0.1"); sp.add_argument("--port", type=int, default=8765)
     sp.add_argument("--open", action="store_true", help="open it in your browser")
     sp.add_argument("--read-only", action="store_true", help="hide the forms and refuse all writes")
-    sp = add("check", cmd_check, "run the acceptance checks for Phases 1-3 (BRIEF.md sections 9, 11 and 12)")
+    sp = add("check", cmd_check, "run the acceptance checks for Phases 1-4 (BRIEF.md sections 9, 11, 12 and 13)")
     sp.add_argument("--skip-tests", action="store_true", help="skip the pytest suite")
     sp.add_argument("-v", "--verbose", action="store_true")
     return p
@@ -637,7 +859,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
-        args.func(args)
+        rc = args.func(args)
     except gateway.GatewayError as e:
         print(f"syn: rejected: {e}", file=sys.stderr)
         return 2
@@ -656,7 +878,7 @@ def main(argv: list[str] | None = None) -> int:
     except (FileNotFoundError, IsADirectoryError, PermissionError) as e:
         print(f"syn: {e}", file=sys.stderr)
         return 2
-    return 0
+    return rc or 0
 
 
 if __name__ == "__main__":

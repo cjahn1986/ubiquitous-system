@@ -10,7 +10,7 @@ import sqlite3
 from collections import Counter
 from datetime import datetime, timezone
 
-from . import __version__, cite, queries, synopsis
+from . import __version__, cite, extraction, queries, synopsis
 from .db import CLAIM_KINDS, GRADES, STANCES
 
 PASSIVE = {"supports": "supported by", "contradicts": "contradicted by",
@@ -30,8 +30,11 @@ def build(conn: sqlite3.Connection, qid: int) -> dict | None:
     links = synopsis.matrix(conn, qid).links
     stance_counts = Counter(l["stance"] for l in links)
 
-    claims = []
+    claims, origins = [], {}
     for m in members:
+        origin = extraction.claim_origin(conn, m["id"])
+        if origin:
+            origins[m["id"]] = origin
         rel = [{"stance": l["stance"] if l["direction"] == "out" else PASSIVE[l["stance"]], "claim": l["other"]}
                for l in queries.claim_links(conn, m["id"]) if l["other"] in ids]
         claims.append({
@@ -39,7 +42,9 @@ def build(conn: sqlite3.Connection, qid: int) -> dict | None:
             "quote": " ".join(m["quote"].split()), "document_id": m["document_id"], "page": m["page_no"],
             "citekey": keys[m["document_id"]], "created_by": m["created_by"], "created_at": m["created_at"],
             "included_by": m["added_by"], "inclusion_note": m["inclusion_note"],
-            "entities": [e["name"] for e in queries.claim_entities(conn, m["id"])], "links": rel})
+            "entities": [e["name"] for e in queries.claim_entities(conn, m["id"])], "links": rel,
+            "origin": None if origin is None else {k: origin[k] for k in (
+                "proposal_id", "proposed_by", "batch", "accepted_by", "edited")}})
 
     used_ids = sorted({m["document_id"] for m in members})
     used = [conn.execute("SELECT * FROM documents WHERE id = ?", (d,)).fetchone() for d in used_ids]
@@ -56,7 +61,8 @@ def build(conn: sqlite3.Connection, qid: int) -> dict | None:
            OR (target_table = 'questions' AND target_id = ?)
            OR (target_table = 'question_claims' AND json_extract(payload, '$.question_id') = ?)
            OR (target_table = 'question_aspects' AND json_extract(payload, '$.question_id') = ?)
-        ORDER BY id""", ids + [qid, qid, qid]).fetchall()
+           OR (target_table = 'proposals' AND target_id IN ({','.join('?' * len(origins)) or 'NULL'}))
+        ORDER BY id""", ids + [qid, qid, qid] + [o["proposal_id"] for o in origins.values()]).fetchall()
 
     return {
         "question": {"id": q["id"], "title": q["title"], "description": q["description"],
@@ -64,6 +70,9 @@ def build(conn: sqlite3.Connection, qid: int) -> dict | None:
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generator": f"Synoptic {__version__}",
         "profile": profile, "links": {s: stance_counts.get(s, 0) for s in STANCES},
+        "assisted": {"claims": len(origins), "of": len(members),
+                     "proposers": sorted({o["proposed_by"] for o in origins.values()}),
+                     "edited": sum(1 for o in origins.values() if o["edited"])},
         "aspects": [a["label"] for a in synopsis.aspects(conn, qid)],
         "claims": claims,
         "gaps": [{"kind": g.kind, "label": synopsis.GAP_KINDS[g.kind], "message": g.message, "aspect": g.aspect}
@@ -98,6 +107,10 @@ def markdown(report: dict) -> str:
           "| Kind | " + " | ".join(GRADES) + " | Total |", "|---|" + "---|" * (len(GRADES) + 1)]
     for kind, row in report["profile"].items():
         L.append(f"| {kind} | " + " | ".join(str(row[g]) for g in GRADES) + f" | {sum(row.values())} |")
+    a = report.get("assisted") or {}
+    if a.get("claims"):
+        L += ["", f"{a['claims']} of {a['of']} claims came from assisted extraction (proposed by "
+              f"{', '.join(a['proposers'])}, accepted by a reviewer; {a['edited']} edited on acceptance)."]
     L += ["", "Grades: A direct/replicated · B single direct study or primary document · C secondary or expert · "
           "D anecdote/tradition · E speculative or unknown reliability.", ""]
 
@@ -120,6 +133,11 @@ def markdown(report: dict) -> str:
                 meta += f"; included by {c['included_by']}"
             if c["entities"]:
                 meta += "; entities: " + ", ".join(c["entities"])
+            o = c.get("origin")
+            if o:
+                meta += (f"; proposed by {o['proposed_by']}" + (f" (batch {o['batch']})" if o["batch"] else "")
+                         + f" as proposal #{o['proposal_id']}, accepted by {o['accepted_by']}"
+                         + (f", edited: {', '.join(o['edited'])}" if o["edited"] else ", unchanged"))
             L.append(meta + ".")
             if c["links"]:
                 L.append("  " + "; ".join(f"{l['stance']} #{l['claim']}" for l in c["links"]) + ".")

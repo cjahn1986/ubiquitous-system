@@ -15,7 +15,8 @@ import os
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 3  # 1 = Phase 1; 2 = Phase 2 (questions); 3 = Phase 3 (bibliographic metadata)
+SCHEMA_VERSION = 4  # 1 = Phase 1; 2 = Phase 2 (questions); 3 = Phase 3 (bibliographic metadata);
+#                     4 = Phase 4 (proposals from assisted extraction)
 
 ENTITY_TYPES = ("person", "place", "organization", "substance", "organism",
                 "concept", "event", "work", "other")
@@ -27,6 +28,7 @@ ROLES = ("subject", "object", "mentioned")
 DOC_KINDS = ("pdf", "image", "text", "note")
 PAGE_METHODS = ("text", "ocr", "none")
 INCLUSION_STATUSES = ("included", "excluded")
+PROPOSAL_STATUSES = ("pending", "accepted", "rejected", "withdrawn")
 # CSL item types (https://docs.citationstyles.org/en/stable/specification.html#appendix-iii-types)
 CSL_TYPES = ("article", "article-journal", "article-magazine", "article-newspaper", "bill", "book",
              "broadcast", "chapter", "dataset", "entry", "entry-dictionary", "entry-encyclopedia",
@@ -41,7 +43,7 @@ DOC_META_COLUMNS = ("doi", "pmid", "url", "container", "publisher", "volume", "i
 # Tables whose writes must come through the gateway.
 PROTECTED = ("meta", "documents", "pages", "entities", "entity_aliases", "claims",
              "claim_entities", "claim_links", "audit_log",
-             "questions", "question_aspects", "question_claims")
+             "questions", "question_aspects", "question_claims", "proposals")
 
 
 def _in(values: tuple[str, ...]) -> str:
@@ -188,6 +190,42 @@ CREATE TABLE IF NOT EXISTS question_claims (
     PRIMARY KEY (question_id, claim_id)
 );
 CREATE INDEX IF NOT EXISTS question_claims_claim ON question_claims(claim_id);
+
+-- Phase 4: claims proposed by an extractor, pending until the owner accepts or rejects them.
+CREATE TABLE IF NOT EXISTS proposals (
+    id            INTEGER PRIMARY KEY,
+    document_id   INTEGER NOT NULL REFERENCES documents(id),
+    page_no       INTEGER NOT NULL,
+    quote         TEXT NOT NULL,
+    statement     TEXT NOT NULL CHECK (length(trim(statement)) > 0),
+    kind          TEXT NOT NULL CHECK (kind IN {_in(CLAIM_KINDS)}),
+    grade         TEXT NOT NULL CHECK (grade IN {_in(GRADES)}),
+    entities      TEXT NOT NULL DEFAULT '[]',
+    question_id   INTEGER REFERENCES questions(id),
+    aspect        TEXT,
+    rationale     TEXT,
+    batch         TEXT,
+    proposed_by   TEXT NOT NULL,
+    proposed_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+    status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN {_in(PROPOSAL_STATUSES)}),
+    decided_by    TEXT,
+    decided_at    TEXT,
+    decision_note TEXT,
+    claim_id      INTEGER UNIQUE REFERENCES claims(id),
+    FOREIGN KEY (document_id, page_no) REFERENCES pages(document_id, page_no)
+);
+CREATE INDEX IF NOT EXISTS proposals_status ON proposals(status, document_id, page_no);
+
+CREATE TRIGGER IF NOT EXISTS proposals_immutable
+BEFORE UPDATE OF document_id, page_no, quote, statement, kind, grade, entities, question_id, aspect,
+                 rationale, batch, proposed_by, proposed_at ON proposals BEGIN
+    SELECT RAISE(ABORT, 'proposals are immutable: accept with edits, or reject and propose again');
+END;
+
+CREATE TRIGGER IF NOT EXISTS proposals_decided_once
+BEFORE UPDATE ON proposals WHEN old.status <> 'pending' BEGIN
+    SELECT RAISE(ABORT, 'a decided proposal stays decided (accepted, rejected or withdrawn)');
+END;
 """
 
 

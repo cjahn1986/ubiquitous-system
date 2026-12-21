@@ -204,9 +204,19 @@ FAKE_TITLE = "Mandrake alkaloids and surgical sleep"
 _FAKE_WORK = {"title": FAKE_TITLE, "year": 1999, "journal": "Journal of Imaginary Pharmacology"}
 
 
+def make_v3_database(conn) -> None:
+    """Turn a current database back into a Phase 3 (schema v3) one, for migration tests.
+    (DROP TABLE removes the table's triggers and indexes and fires no DELETE trigger.)"""
+    conn.execute("DROP TABLE IF EXISTS proposals")
+    conn.commit()
+    conn.execute("UPDATE meta SET value = '3' WHERE key = 'schema_version'")  # conn comes from db.connect()
+    conn.commit()
+
+
 def make_v2_database(conn) -> None:
     """Turn a current database back into a Phase 2 (schema v2) one, for migration tests."""
     from .db import DOC_META_COLUMNS
+    make_v3_database(conn)
     conn.execute("DROP INDEX IF EXISTS documents_citekey")
     for col in DOC_META_COLUMNS:
         conn.execute(f"ALTER TABLE documents DROP COLUMN {col}")

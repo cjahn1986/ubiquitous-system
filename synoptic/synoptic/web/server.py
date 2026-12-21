@@ -1,7 +1,8 @@
 """The Synoptic dashboard: a local web server (standard library only).
 
-Screens: Library (+ page viewer), Claims, Entities, Questions (+ synopsis), Audit log.
+Screens: Library (+ page viewer), Claims, Entities, Questions (+ synopsis), Review, Audit log.
 Downloads (Phase 3): references (BibTeX, CSL-JSON), provenance reports and graph exports.
+Review (Phase 4): accept (with edits) or reject proposed claims; each decision goes through the gateway.
 Reads use a read-only database connection. Writes (Phase 2) are POSTs that go through the
 gateway, exactly like `syn` commands, and are refused unless:
   * the Host header is local (blocks DNS-rebinding attacks from web pages), and
@@ -19,9 +20,10 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, parse_qsl, quote, urlencode, urlparse
 
-from .. import __version__, db, gateway, library
+from .. import __version__, db, extraction, gateway, library
 from . import exports
 from . import questions as qscreens
+from . import review as rscreens
 from . import screens
 from .render import APP_JS, Ctx, h, highlight, page_html  # noqa: F401  (highlight re-exported)
 
@@ -176,6 +178,9 @@ POST_ROUTES = [
     (r"/questions/(\d+)/aspect", act_question_aspect),
     (r"/questions/(\d+)/include", act_question_include),
     (r"/questions/(\d+)/exclude", act_question_exclude),
+    (r"/proposals/(\d+)/accept", rscreens.act_accept),
+    (r"/proposals/(\d+)/reject", rscreens.act_reject),
+    (r"/proposals/bulk", rscreens.act_bulk),
 ]
 
 
@@ -257,7 +262,9 @@ class Handler(BaseHTTPRequestHandler):
                 name, ctype, body = download
                 return self._send(200, body, ctype, headers={
                     "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
-            html = self.route(conn, path, self._ctx(qs, self.path))
+            ctx = self._ctx(qs, self.path)
+            ctx.pending = extraction.pending_count(conn)
+            html = self.route(conn, path, ctx)
         except sqlite3.Error as e:
             return self._send(500, page_html("Error", "", f"<h1>Database error</h1><p>{h(e)}</p>"))
         finally:
@@ -277,7 +284,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def route(self, conn, path, ctx):
         simple = {"/library": screens.library, "/claims": screens.claims, "/entities": screens.entities,
-                  "/questions": qscreens.questions, "/audit": screens.audit}
+                  "/questions": qscreens.questions, "/review": rscreens.review, "/audit": screens.audit}
         if path in simple:
             return simple[path](conn, ctx)
         for pattern, fn in ((r"/doc/(\d+)", screens.document), (r"/entity/(\d+)", screens.entity),

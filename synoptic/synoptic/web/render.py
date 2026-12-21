@@ -82,6 +82,17 @@ ul.gaps{list-style:none;padding:0;margin:0}ul.gaps li{padding:.45rem 0;border-bo
 .gap-uncompared,.gap-unassigned,.gap-unused_source{color:var(--accent)}
 .cand{display:flex;gap:.5rem;align-items:flex-start;padding:.3rem 0;border-bottom:1px solid var(--line)}
 .cand label{flex-direction:row;gap:.5rem;font-size:.9rem;color:var(--ink)}
+mark.prop{background:transparent;border-bottom:2px dashed var(--accent);padding:0}
+.navcount{display:inline-block;min-width:1.2rem;padding:0 .35rem;margin-left:.25rem;border-radius:9px;
+background:var(--accent);color:var(--panel);font-size:.75rem;text-align:center;font-variant:normal}
+.proposal{background:var(--panel);border:1px solid var(--line);border-left:4px dashed var(--accent);
+border-radius:4px;padding:.8rem 1rem;margin:.8rem 0}.proposal .head{display:flex;gap:.5rem;align-items:baseline;
+flex-wrap:wrap}.proposal .ctx{font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);
+padding:.5rem .7rem;border-radius:3px;margin:.5rem 0;white-space:pre-wrap}
+.proposal .actions{display:grid;grid-template-columns:3fr 2fr;gap:1rem;margin-top:.6rem}
+@media(max-width:900px){.proposal .actions{grid-template-columns:1fr}}
+.flag{display:inline-block;background:var(--mark);border-radius:3px;padding:0 .4rem;font-size:.8rem;margin-right:.3rem}
+.bulk{position:sticky;top:3.4rem;z-index:1;background:var(--bg);padding:.4rem 0}
 """
 
 APP_JS = """// Synoptic dashboard: selecting text on a page fills the quote box of the claim form.
@@ -104,6 +115,7 @@ STANCE_MARK = {"contradicts": "⚡", "supports": "✓", "qualifies": "~", "dupli
 class Ctx:
     """Per-request rendering context."""
     writable: bool = False
+    pending: int = 0  # proposals waiting for review (shown in the navigation)
     token: str = ""
     path: str = "/"
     flash: tuple[str, str] | None = None  # (kind, message)
@@ -116,9 +128,11 @@ def h(v) -> str:
 
 def page_html(title: str, active: str, body: str, ctx: Ctx | None = None) -> str:
     ctx = ctx or Ctx()
+    count = f'<span class="navcount" title="pending proposals">{ctx.pending}</span>' if ctx.pending else ""
     nav = "".join(f'<a href="/{k}" class="{"on" if k == active else ""}">{label}</a>'
                   for k, label in (("library", "Library"), ("claims", "Claims"), ("entities", "Entities"),
-                                   ("questions", "Questions"), ("audit", "Audit log")))
+                                   ("questions", "Questions"), ("review", "Review" + count),
+                                   ("audit", "Audit log")))
     mode = "writes via gateway" if ctx.writable else "read-only"
     flash = ""
     if ctx.flash:
@@ -144,24 +158,25 @@ def stance_marks(stances) -> str:
     return "".join(f' <span class="stance-{s}" title="{s}">{STANCE_MARK[s]}</span>' for s in sorted(stances or ()))
 
 
-def highlight(text: str, quotes: list[tuple[int, str]]) -> str:
-    """Escape page text and wrap each claim's quote in <mark> (best effort, tolerant of spacing)."""
-    spans = []
-    for cid, q in quotes:
-        words = re.findall(r"\w+", q)
-        if not words:
-            continue
-        pat = r"[\W_]*".join(re.escape(w) for w in words)
-        m = re.search(pat, text, flags=re.IGNORECASE)
-        if m:
-            spans.append((m.start(), m.end(), cid))
-    spans.sort()
+def highlight(text: str, quotes: list[tuple[int, str]], proposals: list[tuple[int, str]] = ()) -> str:
+    """Escape page text and wrap each claim's quote in <mark> (best effort, tolerant of spacing).
+    Pending proposals' quotes get a dashed <mark class=prop>; where they overlap a claim, the claim wins."""
+    from ..extraction import locate
+    taken: list[tuple[int, int, str]] = []
+    for prefix, items in (("q", quotes), ("p", proposals)):
+        for item_id, q in items:
+            span = locate(text, q)
+            if span and not any(s < span[1] and span[0] < e for s, e, _ in taken):
+                taken.append((span[0], span[1], f"{prefix}{item_id}"))
+    taken.sort()
     out, pos = [], 0
-    for s, e, cid in spans:
-        if s < pos:
-            continue
+    for s, e, ref in taken:
         out.append(h(text[pos:s]))
-        out.append(f'<mark id="q{cid}" title="claim #{cid}">{h(text[s:e])}</mark>')
+        if ref[0] == "q":
+            out.append(f'<mark id="{ref}" title="claim #{ref[1:]}">{h(text[s:e])}</mark>')
+        else:
+            out.append(f'<mark class="prop" id="{ref}" title="proposal #{ref[1:]} (pending review)">'
+                       f'{h(text[s:e])}</mark>')
         pos = e
     out.append(h(text[pos:]))
     return "".join(out)

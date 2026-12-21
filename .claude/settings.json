@@ -15,7 +15,9 @@
   },
   "permissions": {
     "ask": [
-      "Bash(syn lookup:*)"
+      "Bash(syn lookup:*)",
+      "Bash(syn propose accept:*)",
+      "Bash(syn propose reject:*)"
     ]
   }
 }

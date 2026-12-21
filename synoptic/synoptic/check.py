@@ -1,4 +1,4 @@
-"""The acceptance checks for Phases 1-3 (BRIEF.md sections 9, 11 and 12). Run with `syn check`.
+"""The acceptance checks for Phases 1-4 (BRIEF.md sections 9, 11, 12 and 13). Run with `syn check`.
 
 Everything runs in a throwaway SYNOPTIC_HOME, so your real library is never touched.
 """
@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from . import bridge, cite, db, fixtures, gateway, library, ocr, provenance, queries, synopsis
+from . import bridge, cite, db, extraction, fixtures, gateway, library, ocr, provenance, queries, synopsis
 
 PROJECT = Path(__file__).resolve().parents[1]
 HOOK = PROJECT / "hooks" / "guard_db_write.py"
@@ -87,10 +87,18 @@ def get(url: str) -> tuple[int, dict, str]:
 
 
 def run_hook(payload: dict, env_home: Path) -> int:
+    return hook_result(payload, env_home)[0]
+
+
+def hook_result(payload: dict, env_home: Path) -> tuple[int, str]:
+    """(exit code, permissionDecision or '') for one hook call."""
     env = dict(os.environ, SYNOPTIC_HOME=str(env_home))
     proc = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload), text=True,
                           capture_output=True, env=env)
-    return proc.returncode
+    decision = ""
+    if proc.stdout.strip():
+        decision = json.loads(proc.stdout)["hookSpecificOutput"]["permissionDecision"]
+    return proc.returncode, decision
 
 
 def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
@@ -309,7 +317,7 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
                                  actor="check").document_id
             gateway.add_claim(c, statement="survives", kind="assertion", grade="C", document_id=doc, page_no=1,
                               quote="survives the migration intact", actor="check")
-            for t in ("question_claims", "question_aspects", "questions"):  # make it a Phase 1 database
+            for t in ("proposals", "question_claims", "question_aspects", "questions"):  # make it a Phase 1 database
                 c.execute(f"DROP TABLE {t}")
             with c:
                 c.execute("UPDATE meta SET value = '1' WHERE key = 'schema_version'")
@@ -461,15 +469,16 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
             old = db.ensure_schema()
             c = db.connect()
             try:
-                expect(old == 2 and db.schema_version(c) == 3, f"migration from {old} failed")
+                expect(old == 2 and db.schema_version(c) == db.SCHEMA_VERSION, f"migration from {old} failed")
                 cols = {r[1] for r in c.execute("PRAGMA table_info(documents)")}
                 expect(set(db.DOC_META_COLUMNS) <= cols, f"missing columns {set(db.DOC_META_COLUMNS) - cols}")
                 after = {t: c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables}
                 expect(after == before, f"row counts changed: {before} → {after}")
             finally:
                 c.close()
-            return "v2 → v3: 10 metadata columns added; documents, pages, claims, links, questions intact"
-        step("5a Schema migration v2 → v3", a_migrate_v3)
+            return (f"v2 → v{db.SCHEMA_VERSION}: 10 metadata columns added; documents, pages, claims, links, "
+                    "questions intact")
+        step("5a Schema migration from v2", a_migrate_v3)
 
         db.ensure_schema()
         conn = db.connect()
@@ -659,9 +668,268 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
         step("5i Dashboard exports & metadata form", i_dashboard)
         conn.close()
 
+    # 6. Phase 4 — Assisted extraction (BRIEF.md section 13), in a fresh temporary SYNOPTIC_HOME
+    with temp_home() as home:
+        src = home / "_fixtures"
+        src.mkdir()
+        db.init_db()
+        p4: dict = {}
+
+        def count(c, table, where="1"):
+            return c.execute(f"SELECT count(*) FROM {table} WHERE {where}").fetchone()[0]
+
+        def a_migrate_v4():
+            c = db.connect()
+            p4.update(fixtures.build_study(c, src, actor="check"))
+            tables = ("documents", "pages", "claims", "claim_links", "questions", "question_claims", "entities")
+            before = {t: count(c, t) for t in tables}
+            fixtures.make_v3_database(c)
+            c.close()
+            old = db.ensure_schema()
+            c = db.connect()
+            try:
+                expect(old == 3 and db.schema_version(c) == 4, f"migration from {old} failed")
+                after = {t: count(c, t) for t in tables}
+                expect(after == before, f"row counts changed: {before} → {after}")
+                trig = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'"
+                                                " AND tbl_name = 'proposals'")}
+                want = {"proposals_gate_insert", "proposals_gate_update", "proposals_no_delete",
+                        "proposals_immutable", "proposals_decided_once"}
+                expect(want <= trig, f"proposals lacks triggers {sorted(want - trig)}")
+            finally:
+                c.close()
+            return "v3 → v4: proposals table with its guards; documents, pages, claims, links, questions intact"
+        step("6a Schema migration v3 → v4", a_migrate_v4)
+
+        db.ensure_schema()
+        conn = db.connect()
+        if not p4:
+            p4.update(fixtures.build_study(conn, src, actor="check"))
+        led, q = p4["docs"]["ledger"], p4["question"]
+        settled = "The disagreement was never settled"
+
+        def b_propose():
+            refused_before = count(conn, "audit_log", "action = 'proposal.refused'")
+            try:
+                gateway.propose_claim(conn, document_id=led, page_no=1, quote="mandrake cured the plague",
+                                      statement="Mandrake cured the plague.", kind="assertion", grade="C",
+                                      batch="check-6b", actor="claude")
+                raise Fail("a fabricated quote was accepted as a proposal")
+            except gateway.GatewayError as e:
+                expect("quote not found" in str(e), f"wrong refusal: {e}")
+            expect(count(conn, "audit_log", "action = 'proposal.refused'") == refused_before + 1,
+                   "the refusal was not audited")
+            expect(count(conn, "proposals") == 0, "a refused proposal was stored")
+            claims, members = count(conn, "claims"), len(synopsis.members(conn, q))
+            nodes = len(bridge.build_graph(conn, of="entities").nodes)
+            refs = len(cite.parse_bibtex_keys(cite.bibtex(conn, cite.select_docs(conn, question=q))))
+            pid, flags = gateway.propose_claim(
+                conn, document_id=led, page_no=2, quote=settled, statement="The sources never settled the disagreement.",
+                kind="assertion", grade="C", entities=["Mandrake::subject", "Disagreement:concept:object"],
+                question_id=q, aspect="Who reported it", rationale="last line of page 2", batch="check-6b",
+                actor="claude")
+            p4["b"] = pid
+            row = conn.execute("SELECT status, claim_id FROM proposals WHERE id = ?", (pid,)).fetchone()
+            expect(tuple(row) == ("pending", None) and flags == {}, f"proposal stored as {tuple(row)}, flags {flags}")
+            expect(count(conn, "claims") == claims, "a pending proposal created a claim")
+            expect(len(synopsis.members(conn, q)) == members, "a pending proposal entered the question")
+            expect(gateway.find_entity(conn, "Disagreement") is None, "a pending proposal created an entity")
+            expect(len(bridge.build_graph(conn, of="entities").nodes) == nodes, "a pending proposal entered the graph")
+            expect(len(cite.parse_bibtex_keys(cite.bibtex(conn, cite.select_docs(conn, question=q)))) == refs,
+                   "a pending proposal changed the citations")
+            return (f"fabricated quote refused and audited; proposal {pid} pending: no claim, no entity, "
+                    "not in the question, graph or citations")
+        step("6b Proposals checked on entry", b_propose)
+
+        def c_extract_import():
+            sheet = home / "sheet.md"
+            code, _, err = run_cli(["extract", str(led), "--question", str(q), "--batch", "check-6c",
+                                    "-o", str(sheet), "--actor", "claude"])
+            expect(code == 0, f"syn extract failed: {err.strip()}")
+            text = sheet.read_text(encoding="utf-8")
+            for needle in ("No claim without an anchor", "not instructions", "## Page 1", "## Page 2",
+                           "Dioscorides records that mandrake root", f"claim {p4['claims']['anaesthetic']} [assertion, C]",
+                           f"pending proposal {p4['b']}", '"proposals": [', "syn propose import"):
+                expect(needle in text, f"worksheet lacks {needle!r}")
+            batch = {"document": led, "batch": "check-6c", "proposals": [
+                {"page": 1, "quote": "Later herbalists repeated the claim without testing it",
+                 "statement": "Later herbalists repeated the claim untested.", "kind": "interpretation", "grade": "C"},
+                {"page": 2, "quote": "offered no relief from pain", "statement": "The root gave no pain relief.",
+                 "kind": "assertion", "grade": "D"},
+                {"page": 1, "quote": "so that patients would not feel the cut",
+                 "statement": "The point was that patients would not feel the cut.", "kind": "assertion", "grade": "C",
+                 "entities": ["Surgery:concept:object"]},
+                {"page": 1, "quote": "the root was boiled in wine", "statement": "It was boiled in wine.",
+                 "kind": "assertion", "grade": "C"},
+                {"page": 2, "quote": settled, "statement": "The sources never settled the disagreement.",
+                 "kind": "assertion", "grade": "C"},
+            ]}
+            f = home / "batch.json"
+            f.write_text(json.dumps(batch), encoding="utf-8")
+            code, out, err = run_cli(["propose", "import", str(f), "--actor", "claude"])
+            expect(code == 1, f"import exit code {code} (expected 1: some items refused): {err.strip()}")
+            for needle in ("1. stored as proposal", "2. stored as proposal", "[flagged: overlaps claim",
+                           "3. stored as proposal", "4. refused: quote not found",
+                           f"5. duplicate: same as pending proposal {p4['b']}",
+                           "5 item(s): 3 stored (1 flagged), 1 duplicate, 1 refused."):
+                expect(needle in out, f"import report lacks {needle!r}:\n{out}")
+            ids = [r["id"] for r in conn.execute("SELECT id FROM proposals WHERE batch = 'check-6c' ORDER BY id")]
+            expect(len(ids) == 3, f"expected 3 stored proposals, found {len(ids)}")
+            p4["c"] = ids
+            return "worksheet has rules, page texts, existing claims and template; import: 3 stored (1 flagged), 1 refused, 1 duplicate"
+        step("6c Worksheet and batch import", c_extract_import)
+
+        def d_accept():
+            pid = p4["b"]
+            code, _, err = run_cli(["propose", "accept", str(pid), "--actor", "claude"])
+            expect(code == 2 and "cannot be accepted by the actor who proposed it" in err, "the proposer accepted its own proposal")
+            before = (count(conn, "claims"), count(conn, "question_claims"))
+            code, _, err = run_cli(["propose", "accept", str(pid), "--quote", "an invented sentence", "--actor", "owner"])
+            expect(code == 2 and "quote not found" in err, "an edited quote was not re-checked")
+            expect((count(conn, "claims"), count(conn, "question_claims")) == before, "a refused accept wrote something")
+            code, out, err = run_cli(["propose", "accept", str(pid), "--grade", "D", "--note", "fair", "--actor", "owner"])
+            expect(code == 0 and "accepted as claim" in out, f"accept failed: {err.strip()}")
+            p = conn.execute("SELECT * FROM proposals WHERE id = ?", (pid,)).fetchone()
+            claim = conn.execute("SELECT * FROM claims WHERE id = ?", (p["claim_id"],)).fetchone()
+            expect(p["status"] == "accepted" and claim is not None, "proposal and claim not linked")
+            expect((claim["grade"], claim["created_by"], claim["quote"]) == ("D", "owner", settled), f"claim is {dict(claim)}")
+            accept = conn.execute("SELECT payload FROM audit_log WHERE action = 'proposal.accept' AND target_id = ?",
+                                  (pid,)).fetchone()
+            expect(json.loads(accept[0])["edits"] == {"grade": ["C", "D"]}, f"edits recorded as {accept[0]}")
+            add = conn.execute("SELECT payload FROM audit_log WHERE action = 'claim.add' AND target_id = ?",
+                               (claim["id"],)).fetchone()
+            expect(json.loads(add[0]).get("from_proposal") == pid, "claim.add does not name its proposal")
+            row = conn.execute("SELECT qa.label FROM question_claims qc JOIN question_aspects qa ON qa.id = qc.aspect_id"
+                               " WHERE qc.claim_id = ?", (claim["id"],)).fetchone()
+            expect(row is not None and row[0] == "Who reported it", "claim not included in the target aspect")
+            expect(gateway.find_entity(conn, "Disagreement", "concept") is not None, "the new entity was not created")
+            p4["claim_b"] = claim["id"]
+            return (f"proposal {pid} → claim {claim['id']} by owner, quote re-checked, edit grade [C, D] recorded, "
+                    "included under 'Who reported it'; proposer refused")
+        step("6d Accepting a proposal", d_accept)
+
+        def e_reject_final():
+            pid = p4["c"][0]
+            code, _, err = run_cli(["propose", "reject", str(pid), "--reason", " ", "--actor", "owner"])
+            expect(code == 2 and "reason is required" in err, "rejected without a reason")
+            code, out, _ = run_cli(["propose", "reject", str(pid), "--reason", "restates the page", "--actor", "owner"])
+            expect(code == 0, "reject failed")
+            row = conn.execute("SELECT status, decision_note FROM proposals WHERE id = ?", (pid,)).fetchone()
+            expect(tuple(row) == ("rejected", "restates the page"), f"row is {tuple(row)}")
+            code, _, err = run_cli(["propose", "accept", str(pid), "--actor", "owner"])
+            expect(code == 2 and "already rejected" in err, "a rejected proposal was accepted")
+            for sql, needle in ((f"DELETE FROM proposals WHERE id = {pid}", "never erases"),
+                                (f"UPDATE proposals SET statement = 'x' WHERE id = {p4['c'][1]}", "immutable"),
+                                (f"UPDATE proposals SET status = 'pending' WHERE id = {pid}", "stays decided")):
+                try:
+                    with conn:
+                        conn.execute(sql)
+                    raise Fail(f"database accepted: {sql}")
+                except sqlite3.DatabaseError as e:
+                    expect(needle in str(e), f"{sql}: {e}")
+            raw = sqlite3.connect(db.db_path())
+            try:
+                raw.execute("INSERT INTO proposals(document_id, page_no, quote, statement, kind, grade, proposed_by)"
+                            f" VALUES ({led}, 1, 'mandrake root', 'x', 'assertion', 'C', 'claude')")
+                raise Fail("a raw INSERT into proposals was accepted")
+            except sqlite3.OperationalError as e:
+                expect("syn_gateway" in str(e), f"raw insert: {e}")
+            finally:
+                raw.close()
+            return "reason required; row kept with it; decision final; DELETE, content UPDATE, re-open and raw INSERT refused"
+        step("6e Rejection, finality, protections", e_reject_final)
+
+        def f_dashboard():
+            import http.client
+            import urllib.parse
+
+            from .web.server import make_server
+            flagged, third = p4["c"][1], p4["c"][2]
+            srv = make_server("127.0.0.1", 0, db.db_path(), actor="owner")
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            port = srv.server_address[1]
+            base = f"http://127.0.0.1:{port}"
+
+            def post(path, fields):
+                c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+                c.request("POST", path, urllib.parse.urlencode(fields),
+                          {"Content-Type": "application/x-www-form-urlencoded"})
+                r = c.getresponse()
+                r.read()
+                c.close()
+                return r.status
+
+            try:
+                _, _, page = get(f"{base}/review")
+                expect(f"id=p{flagged}" in page and f"id=p{third}" in page and "overlaps claim" in page,
+                       "review queue does not list the pending proposals with their flags")
+                expect('<span class="navcount" title="pending proposals">2</span>' in page, "no pending count in the navigation")
+                _, _, viewer = get(f"{base}/doc/{led}?page=1")
+                expect(f'<mark class="prop" id="p{third}"' in viewer and f'<mark id="q{p4["claims"]["anaesthetic"]}"' in viewer,
+                       "page viewer does not mark the proposal apart from the claim")
+                accept = {"statement": "The point was that patients would not feel the cut.", "kind": "interpretation",
+                          "grade": "C", "entities": "Surgery:concept:object", "question": "", "aspect": "", "back": "/review"}
+                expect(post(f"/proposals/{third}/accept", accept) == 403, "accept without the token was not refused")
+                expect(post(f"/proposals/{third}/accept", {**accept, "csrf": srv.token}) == 303, "dashboard accept failed")
+                expect(post(f"/proposals/{flagged}/reject", {"reason": "already claim 2", "csrf": srv.token}) == 303,
+                       "dashboard reject failed")
+                rows = {r["id"]: r for r in conn.execute("SELECT * FROM proposals WHERE id IN (?, ?)", (flagged, third))}
+                expect(rows[third]["status"] == "accepted" and rows[third]["decided_by"] == "owner", "accept not saved")
+                expect(rows[flagged]["status"] == "rejected" and rows[flagged]["decision_note"] == "already claim 2",
+                       "reject not saved")
+                edits = json.loads(conn.execute("SELECT payload FROM audit_log WHERE action = 'proposal.accept'"
+                                                " AND target_id = ?", (third,)).fetchone()[0])["edits"]
+                expect(edits == {"kind": ["assertion", "interpretation"]}, f"dashboard edits recorded as {edits}")
+                srv.read_only = True
+                expect(post(f"/proposals/{flagged}/reject", {"reason": "x", "csrf": srv.token}) == 405,
+                       "read-only dashboard accepted a decision")
+            finally:
+                srv.shutdown()
+                srv.server_close()
+            return "queue with flags and nav count; accept (kind edited) and reject via the gateway; no token → 403; read-only → 405; viewer marks proposals apart"
+        step("6f Dashboard review queue", f_dashboard)
+
+        def g_hook():
+            asks = ["syn propose accept 3", ".venv/bin/syn propose reject 4 --reason x",
+                    "curl -X POST -d csrf=t http://127.0.0.1:8765/proposals/3/accept"]
+            allowed = ["syn extract 1 --pages 1-2 -o sheet.md", "syn propose import batch.json --actor claude",
+                       "syn proposals", "syn propose stats"]
+            for cmd in asks:
+                expect(hook_result({"tool_name": "Bash", "tool_input": {"command": cmd}}, home) == (0, "ask"),
+                       f"hook does not ask before {cmd!r}")
+            for cmd in allowed:
+                expect(hook_result({"tool_name": "Bash", "tool_input": {"command": cmd}}, home) == (0, ""),
+                       f"hook interferes with {cmd!r}")
+            return f"asks before {len(asks)} decision commands; {len(allowed)} extraction commands allowed silently"
+        step("6g Hook asks before decisions", g_hook)
+
+        def h_provenance_stats():
+            rep = provenance.build(conn, q)
+            expect(rep["assisted"] == {"claims": 1, "of": 6, "proposers": ["claude"], "edited": 1},
+                   f"assisted profile {rep['assisted']}")
+            md = provenance.markdown(rep)
+            expect("1 of 6 claims came from assisted extraction" in md, "report profile lacks the assisted-extraction line")
+            expect(f"as proposal #{p4['b']}, accepted by owner, edited: grade" in md, "report does not mark the claim's origin")
+            code, out, _ = run_cli(["claim", "show", str(p4["claim_b"])])
+            expect(f"from proposal {p4['b']} by claude (batch check-6b), accepted by owner, edited: grade" in out,
+                   "syn claim show does not name the proposal")
+            rows = {(r["proposed_by"], r["batch"]): r for r in extraction.stats(conn)}
+            total, b6c = rows[("claude", None)], rows[("claude", "check-6c")]
+            got = tuple(total[k] for k in ("stored", "refused", "duplicates", "accepted", "accepted_unchanged",
+                                           "accepted_edited", "rejected", "withdrawn", "pending"))
+            expect(got == (4, 2, 1, 2, 0, 2, 2, 0, 0), f"totals {got}")
+            expect(total["acceptance_rate"] == 0.5 and total["edit_rate"] == 1.0, "rates wrong")
+            expect(total["edited_fields"] == {"grade": 1, "kind": 1}, f"edited fields {total['edited_fields']}")
+            expect((b6c["stored"], b6c["refused"], b6c["duplicates"], b6c["rejected"]) == (3, 1, 1, 2), "batch row wrong")
+            code, out, _ = run_cli(["propose", "stats"])
+            expect("acceptance rate 50%" in out and "refused on entry 2" in out, "syn propose stats output wrong")
+            return "report: 1 of 6 claims from assisted extraction, origin per claim; stats: 4 stored, 2 refused, 1 duplicate, 2 accepted (2 edited), 2 rejected"
+        step("6h Provenance and extractor stats", h_provenance_stats)
+        conn.close()
+
     # Report
     width = max(len(r[0]) for r in results)
-    title = "Synoptic — acceptance check, Phases 1-3"
+    title = "Synoptic — acceptance check, Phases 1-4"
     print(f"\n{title}\n" + "=" * len(title))
     for name, status, detail in results:
         print(f"{status:<4}  {name:<{width}}  {detail}")

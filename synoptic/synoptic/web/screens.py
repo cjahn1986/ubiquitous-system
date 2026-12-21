@@ -1,7 +1,7 @@
 """Library, document, claims, entities and audit screens (with write forms when writable)."""
 from __future__ import annotations
 
-from .. import cite, queries, synopsis
+from .. import cite, extraction, queries, synopsis
 from ..db import CLAIM_KINDS, CSL_TYPES, ENTITY_TYPES, GRADES, STANCES, STATUSES
 from . import exports
 from .render import (PLURAL, Ctx, form, grade_badge, h, highlight, kind_badge, options, page_html, select)
@@ -134,7 +134,15 @@ def document(conn, doc_id: int, ctx: Ctx) -> str | None:
         for x in pages)
     cl = [c for c in queries.claims(conn, doc=doc_id) if c["page_no"] == pno]
     method = f"{p['method']}" + (f" · OCR confidence {p['ocr_confidence']}" if p and p["ocr_confidence"] is not None else "")
-    text = highlight(p["text"], [(c["id"], c["quote"]) for c in cl if c["status"] == "active"]) if p else ""
+    pend = [x for x in extraction.proposals(conn, document_id=doc_id) if x["page_no"] == pno]
+    text = highlight(p["text"], [(c["id"], c["quote"]) for c in cl if c["status"] == "active"],
+                     [(x["id"], x["quote"]) for x in pend]) if p else ""
+    pend_html = ""
+    if pend:
+        pend_html = ("<h3>Pending proposals <span class='small muted'>(dashed underline; not claims yet)</span></h3>"
+                     + "".join(f"<div class=small style='margin-bottom:.6rem'><a href='/review#p{x['id']}'>proposal #{x['id']}</a>"
+                               f" {kind_badge(x['kind'])} {grade_badge(x['grade'])} {h(x['statement'])}"
+                               f" <span class=muted>by {h(x['proposed_by'])}</span></div>" for x in pend))
     claims_html = "".join(
         f"<div class='{'' if c['status'] == 'active' else 'inactive'}' style='margin-bottom:1rem'>"
         f"<a href='/claims?id={c['id']}'>#{c['id']}</a> {kind_badge(c['kind'])} {grade_badge(c['grade'])} "
@@ -155,7 +163,7 @@ def document(conn, doc_id: int, ctx: Ctx) -> str | None:
 <h2>Page {pno} <span class="small muted">— extracted via {h(method)}</span></h2>
 <div class=pager>{pager}</div>
 <div class=cols><div class=pagetext>{text or '<span class=muted>(no text on this page)</span>'}</div>
-<div><h3 style="margin-top:0">Claims on this page</h3>{claims_html}
+<div><h3 style="margin-top:0">Claims on this page</h3>{claims_html}{pend_html}
 {('<h3>Add a claim</h3>' + add) if add else ''}</div></div>"""
     return page_html(d["title"], "library", body, ctx)
 
@@ -185,9 +193,18 @@ def claim_rows(conn, rows) -> str:
                    f"<blockquote>“{h(' '.join(c['quote'].split()))}”</blockquote>{status}</td>"
                    f"<td class=small><a href='/doc/{c['document_id']}?page={c['page_no']}#q{c['id']}'>"
                    f"{h(c['doc_title'])}</a><br>p. {c['page_no']}<br><span class=muted>{h(c['created_by'])}, "
-                   f"{h(c['created_at'][:10])}</span></td><td>{chips}{rel}</td></tr>")
+                   f"{h(c['created_at'][:10])}</span>{_origin(conn, c['id'])}</td><td>{chips}{rel}</td></tr>")
     out.append("</table>")
     return "".join(out)
+
+
+def _origin(conn, claim_id: int) -> str:
+    o = extraction.claim_origin(conn, claim_id)
+    if not o:
+        return ""
+    edited = f", edited {', '.join(o['edited'])}" if o["edited"] else ""
+    return (f"<br><span class=muted title='assisted extraction'>from <a href='/review?status=accepted#p{o['proposal_id']}'>"
+            f"proposal #{o['proposal_id']}</a> by {h(o['proposed_by'])}{h(edited)}</span>")
 
 
 def claim_actions(conn, ctx: Ctx, c) -> str:

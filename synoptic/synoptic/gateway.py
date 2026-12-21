@@ -185,20 +185,19 @@ def parse_entity_ref(spec: str) -> tuple[str, str | None, str]:
 
 # ---------------------------------------------------------------------- claims
 
-def add_claim(conn: sqlite3.Connection, *, statement: str, kind: str, grade: str, document_id: int,
-              page_no: int, quote: str, entities: Iterable[tuple[str, str | None, str]] = (),
-              actor: str | None = None) -> int:
-    """Add an anchored claim. The quote must appear verbatim (normalized) on the cited page."""
-    actor = resolve_actor(actor)
-    statement = (statement or "").strip()
-    quote = (quote or "").strip()
+def _check_claim(conn: sqlite3.Connection, *, statement: str, kind: str, grade: str, document_id,
+                 page_no, quote: str, what: str = "claim") -> tuple[str, str, str, int, int, str]:
+    """Validate a claim's content and its anchor. Returns the cleaned values; writes nothing."""
+    statement = (statement or "").strip() if isinstance(statement, str) else ""
+    quote = (quote or "").strip() if isinstance(quote, str) else ""
     if not statement:
-        raise GatewayError("claim statement is required")
-    _choice(kind, CLAIM_KINDS, "claim kind")
-    _choice((grade or "").upper(), GRADES, "evidence grade")
-    grade = grade.upper()
+        raise GatewayError(f"{what} statement is required")
+    _choice(kind, CLAIM_KINDS, f"{what} kind")
+    grade = grade.upper() if isinstance(grade, str) else grade
+    _choice(grade, GRADES, "evidence grade")
+    document_id, page_no = _int(document_id, "document"), _int(page_no, "page")
     if len(normalize(quote)) < MIN_QUOTE_CHARS:
-        raise GatewayError(f"quote is too short to anchor a claim (minimum {MIN_QUOTE_CHARS} characters)")
+        raise GatewayError(f"quote is too short to anchor a {what} (minimum {MIN_QUOTE_CHARS} characters)")
     page = conn.execute("SELECT text FROM pages WHERE document_id = ? AND page_no = ?",
                         (document_id, page_no)).fetchone()
     if page is None:
@@ -209,22 +208,52 @@ def add_claim(conn: sqlite3.Connection, *, statement: str, kind: str, grade: str
         raise GatewayError(
             f"quote not found on document {document_id}, page {page_no}. Anchors must be verbatim: "
             f"copy the words from `syn show {document_id} --page {page_no}`.")
+    return statement, kind, grade, document_id, page_no, quote
+
+
+def _int(value, what: str) -> int:
+    if isinstance(value, bool):
+        raise GatewayError(f"{what} must be a number (got {value!r})")
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        raise GatewayError(f"{what} must be a number (got {value!r})") from None
+    if isinstance(value, float) and value != number:
+        raise GatewayError(f"{what} must be a whole number (got {value!r})")
+    return number
+
+
+def _insert_claim(conn: sqlite3.Connection, actor: str, statement: str, kind: str, grade: str,
+                  document_id: int, page_no: int, quote: str,
+                  entities: Iterable[tuple[str, str | None, str]], extra: dict | None = None) -> int:
+    """Insert a checked claim, its entities and the audit row. The caller holds the transaction."""
+    cur = conn.execute(
+        "INSERT INTO claims(statement, kind, grade, document_id, page_no, quote, created_by)"
+        " VALUES (?,?,?,?,?,?,?)", (statement, kind, grade, document_id, page_no, quote, actor))
+    cid = cur.lastrowid
+    linked = []
+    for ref in entities:
+        eid, role, _ = _resolve_entity_ref(conn, ref, actor)
+        conn.execute("INSERT OR IGNORE INTO claim_entities(claim_id, entity_id, role) VALUES (?,?,?)",
+                     (cid, eid, role))
+        linked.append({"entity_id": eid, "role": role})
+    _audit(conn, actor, "claim.add", "claims", cid, {
+        "statement": statement, "kind": kind, "grade": grade, "document_id": document_id,
+        "page_no": page_no, "quote": quote, "entities": linked, **(extra or {})})
+    return cid
+
+
+def add_claim(conn: sqlite3.Connection, *, statement: str, kind: str, grade: str, document_id: int,
+              page_no: int, quote: str, entities: Iterable[tuple[str, str | None, str]] = (),
+              actor: str | None = None) -> int:
+    """Add an anchored claim. The quote must appear verbatim (normalized) on the cited page."""
+    actor = resolve_actor(actor)
+    statement, kind, grade, document_id, page_no, quote = _check_claim(
+        conn, statement=statement, kind=kind, grade=grade, document_id=document_id,
+        page_no=page_no, quote=quote)
     entities = list(entities)
     with conn:
-        cur = conn.execute(
-            "INSERT INTO claims(statement, kind, grade, document_id, page_no, quote, created_by)"
-            " VALUES (?,?,?,?,?,?,?)", (statement, kind, grade, document_id, page_no, quote, actor))
-        cid = cur.lastrowid
-        linked = []
-        for ref in entities:
-            eid, role, _ = _resolve_entity_ref(conn, ref, actor)
-            conn.execute("INSERT OR IGNORE INTO claim_entities(claim_id, entity_id, role) VALUES (?,?,?)",
-                         (cid, eid, role))
-            linked.append({"entity_id": eid, "role": role})
-        _audit(conn, actor, "claim.add", "claims", cid, {
-            "statement": statement, "kind": kind, "grade": grade, "document_id": document_id,
-            "page_no": page_no, "quote": quote, "entities": linked})
-    return cid
+        return _insert_claim(conn, actor, statement, kind, grade, document_id, page_no, quote, entities)
 
 
 def _active_claim(conn, claim_id: int) -> sqlite3.Row:
@@ -492,3 +521,335 @@ def set_document_meta(conn: sqlite3.Connection, doc_id: int, fields: dict, *, so
         conn.execute(f"UPDATE documents SET {sets} WHERE id = ?", [c[1] for c in changes.values()] + [doc_id])
         _audit(conn, actor, "document.meta", "documents", doc_id, {"changes": changes, "source": source})
     return changes
+
+
+# ------------------------------------------------------- proposals (Phase 4)
+#
+# An extractor (Claude, or anything else) proposes; the owner decides. A proposal is checked
+# like a claim when it is made, but it is not a claim until someone other than its proposer
+# accepts it. Refusals are audited so the extractor's error rate stays visible.
+
+PROPOSAL_FIELDS = ("document_id", "page_no", "quote", "statement", "kind", "grade", "entities",
+                   "question_id", "aspect", "rationale", "batch")
+EDITABLE = ("statement", "kind", "grade", "quote", "entities", "question_id", "aspect")
+# keys an import item may use, mapped to propose_claim's arguments
+ITEM_KEYS = {"document": "document_id", "document_id": "document_id", "page": "page_no",
+             "page_no": "page_no", "quote": "quote", "statement": "statement", "kind": "kind",
+             "grade": "grade", "entities": "entities", "question": "question_id",
+             "question_id": "question_id", "aspect": "aspect", "rationale": "rationale",
+             "batch": "batch"}
+_NOW = "strftime('%Y-%m-%dT%H:%M:%SZ','now')"
+
+
+def entity_spec(ref: dict) -> str:
+    """{'name','type','role'} -> 'NAME:TYPE:ROLE' (type may be empty)."""
+    return f"{ref['name']}:{ref.get('type') or ''}:{ref.get('role') or 'mentioned'}"
+
+
+def _check_entity_refs(conn, entities) -> list[dict]:
+    """Validate entity references for a proposal without creating anything.
+    Accepts 'NAME[:TYPE[:ROLE]]' strings, (name, type, role) tuples or {'name','type','role'} dicts."""
+    if entities is None:
+        return []
+    if isinstance(entities, (str, dict)):
+        entities = [entities]
+    if not isinstance(entities, (list, tuple)):
+        raise GatewayError("entities must be a list of NAME:TYPE:ROLE references")
+    out, seen = [], set()
+    for ref in entities:
+        if isinstance(ref, str):
+            name, type_, role = parse_entity_ref(ref)
+        elif isinstance(ref, dict):
+            name = str(ref.get("name") or "").strip()
+            type_ = (str(ref.get("type") or "").strip() or None)
+            role = (str(ref.get("role") or "").strip() or "mentioned")
+            if not name:
+                raise GatewayError(f"entity reference {ref!r} has no name")
+        elif isinstance(ref, (list, tuple)) and len(ref) == 3:
+            name, type_, role = ref
+            role = role or "mentioned"
+        else:
+            raise GatewayError(f"bad entity reference {ref!r}; use NAME:TYPE:ROLE")
+        _choice(role, ROLES, "entity role")
+        if type_:
+            _choice(type_, ENTITY_TYPES, "entity type")
+        if find_entity(conn, name, type_) is None and not type_:
+            raise GatewayError(f"unknown entity {name!r}: give a type (NAME:TYPE) to create it")
+        key = (name.casefold(), (type_ or "").casefold(), role)
+        if key not in seen:
+            seen.add(key)
+            out.append({"name": name, "type": type_, "role": role})
+    return out
+
+
+def _check_target(conn, question_id, aspect) -> tuple[int | None, str | None]:
+    if aspect is None or isinstance(aspect, str):
+        aspect = (aspect or "").strip() or None
+    if question_id in (None, ""):
+        if aspect:
+            raise GatewayError("an aspect needs a question")
+        return None, None
+    question_id = _int(question_id, "question")
+    _question(conn, question_id)
+    if aspect is not None:
+        if not isinstance(aspect, str):
+            raise GatewayError(f"aspect must be text (got {aspect!r})")
+        find_aspect(conn, question_id, aspect)
+    return question_id, aspect
+
+
+def _span(quote: str, page_text: str) -> tuple[int, int] | None:
+    q = normalize(quote).replace("- ", "")
+    p = normalize(page_text).replace("- ", "")
+    i = p.find(q)
+    return (i, i + len(q)) if i >= 0 and q else None
+
+
+def proposal_flags(conn: sqlite3.Connection, document_id: int, page_no: int, quote: str,
+                   exclude_id: int | None = None) -> dict:
+    """What a reviewer should know about a proposal's quote (read-only):
+    overlaps_claim -> active claims whose quotes overlap it on the same page;
+    previously_rejected -> rejected proposals with the same quote on the same page."""
+    page = conn.execute("SELECT text FROM pages WHERE document_id = ? AND page_no = ?",
+                        (document_id, page_no)).fetchone()
+    flags: dict = {}
+    if page is None:
+        return flags
+    mine = _span(quote, page["text"])
+    if mine:
+        overlaps = []
+        for c in conn.execute("SELECT id, quote FROM claims WHERE document_id = ? AND page_no = ?"
+                              " AND status = 'active' ORDER BY id", (document_id, page_no)):
+            other = _span(c["quote"], page["text"])
+            if other and other[0] < mine[1] and mine[0] < other[1]:
+                overlaps.append(c["id"])
+        if overlaps:
+            flags["overlaps_claim"] = overlaps
+    q = normalize(quote)
+    rejected = [r["id"] for r in conn.execute(
+        "SELECT id, quote FROM proposals WHERE document_id = ? AND page_no = ? AND status = 'rejected'"
+        " ORDER BY id", (document_id, page_no)) if r["id"] != exclude_id and normalize(r["quote"]) == q]
+    if rejected:
+        flags["previously_rejected"] = rejected
+    return flags
+
+
+def _refuse(conn, actor: str, reason: str, item: dict, duplicate_of: int | None = None) -> None:
+    """Audit a refused proposal (its own transaction), so refusals count against the extractor."""
+    payload = {k: item.get(k) for k in PROPOSAL_FIELDS if item.get(k) not in (None, "", [])}
+    payload["reason"] = reason
+    if duplicate_of:
+        payload["duplicate_of"] = duplicate_of
+    with conn:
+        _audit(conn, actor, "proposal.refused", "proposals", None, _jsonable(payload))
+
+
+def _jsonable(value):
+    try:
+        json.dumps(value)
+        return value
+    except (TypeError, ValueError):
+        return repr(value)
+
+
+class Duplicate(GatewayError):
+    """The same proposal (page, quote, statement) is already pending."""
+
+    def __init__(self, message: str, existing: int):
+        super().__init__(message)
+        self.existing = existing
+
+
+def propose_claim(conn: sqlite3.Connection, *, document_id, page_no, quote, statement, kind, grade,
+                  entities=(), question_id=None, aspect=None, rationale=None, batch=None,
+                  actor: str | None = None) -> tuple[int, dict]:
+    """Store a pending proposal after the same checks a claim gets. Returns (id, flags).
+    A refused proposal raises GatewayError (Duplicate for a repeat) and is written to the audit log."""
+    actor = resolve_actor(actor)
+    raw = {"document_id": document_id, "page_no": page_no, "quote": quote, "statement": statement,
+           "kind": kind, "grade": grade, "entities": entities, "question_id": question_id,
+           "aspect": aspect, "rationale": rationale, "batch": batch}
+    try:
+        statement, kind, grade, document_id, page_no, quote = _check_claim(
+            conn, statement=statement, kind=kind, grade=grade, document_id=document_id,
+            page_no=page_no, quote=quote, what="proposal")
+        refs = _check_entity_refs(conn, entities)
+        question_id, aspect = _check_target(conn, question_id, aspect)
+        for name, value in (("rationale", rationale), ("batch", batch)):
+            if value is not None and not isinstance(value, str):
+                raise GatewayError(f"{name} must be text (got {value!r})")
+        rationale = (rationale or "").strip() or None
+        batch = (batch or "").strip() or None
+        q, st = normalize(quote), normalize(statement)
+        for r in conn.execute("SELECT id, quote, statement FROM proposals WHERE document_id = ? AND"
+                              " page_no = ? AND status = 'pending'", (document_id, page_no)):
+            if normalize(r["quote"]) == q and normalize(r["statement"]) == st:
+                raise Duplicate(f"same as pending proposal {r['id']} (same page, quote and statement)",
+                                r["id"])
+    except GatewayError as e:
+        _refuse(conn, actor, str(e), raw, getattr(e, "existing", None))
+        raise
+    flags = proposal_flags(conn, document_id, page_no, quote)
+    with conn:
+        cur = conn.execute(
+            "INSERT INTO proposals(document_id, page_no, quote, statement, kind, grade, entities,"
+            " question_id, aspect, rationale, batch, proposed_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (document_id, page_no, quote, statement, kind, grade, json.dumps(refs, ensure_ascii=False),
+             question_id, aspect, rationale, batch, actor))
+        pid = cur.lastrowid
+        _audit(conn, actor, "proposal.add", "proposals", pid, {
+            "document_id": document_id, "page_no": page_no, "quote": quote, "statement": statement,
+            "kind": kind, "grade": grade, "entities": refs, "question_id": question_id,
+            "aspect": aspect, "rationale": rationale, "batch": batch, "flags": flags})
+    return pid, flags
+
+
+def propose_many(conn: sqlite3.Connection, items: Sequence, *, defaults: dict | None = None,
+                 actor: str | None = None) -> list[dict]:
+    """Propose each item independently. defaults may give document, batch and question.
+    Returns one result per item: {'index', 'status': stored|refused|duplicate, 'id', 'flags', 'reason'}."""
+    actor = resolve_actor(actor)
+    defaults = {ITEM_KEYS.get(k, k): v for k, v in (defaults or {}).items() if v not in (None, "")}
+    results = []
+    for i, item in enumerate(items, 1):
+        if not isinstance(item, dict):
+            reason = f"item {i} is not an object"
+            _refuse(conn, actor, reason, {})
+            results.append({"index": i, "status": "refused", "reason": reason})
+            continue
+        unknown = sorted(k for k in item if k not in ITEM_KEYS)
+        args = dict(defaults)
+        for k, v in item.items():
+            if k in ITEM_KEYS:
+                args[ITEM_KEYS[k]] = v
+        if unknown:
+            reason = f"unknown field(s): {', '.join(unknown)} (allowed: {', '.join(sorted(set(ITEM_KEYS)))})"
+            _refuse(conn, actor, reason, args)
+            results.append({"index": i, "status": "refused", "reason": reason})
+            continue
+        missing = [k for k in ("document_id", "page_no", "quote", "statement", "kind", "grade")
+                   if args.get(k) in (None, "")]
+        if missing:
+            names = {"document_id": "document", "page_no": "page"}
+            reason = "missing " + ", ".join(names.get(k, k) for k in missing)
+            _refuse(conn, actor, reason, args)
+            results.append({"index": i, "status": "refused", "reason": reason})
+            continue
+        try:
+            pid, flags = propose_claim(conn, actor=actor, **args)
+            results.append({"index": i, "status": "stored", "id": pid, "flags": flags})
+        except Duplicate as e:
+            results.append({"index": i, "status": "duplicate", "id": e.existing, "reason": str(e)})
+        except GatewayError as e:
+            results.append({"index": i, "status": "refused", "reason": str(e)})
+    return results
+
+
+def _pending(conn, proposal_id) -> sqlite3.Row:
+    proposal_id = _int(proposal_id, "proposal")
+    row = conn.execute("SELECT * FROM proposals WHERE id = ?", (proposal_id,)).fetchone()
+    if row is None:
+        raise GatewayError(f"no proposal {proposal_id}")
+    if row["status"] != "pending":
+        raise GatewayError(f"proposal {proposal_id} is already {row['status']}; a decision is final"
+                           " (propose again to try again)")
+    return row
+
+
+def _same_actor(a: str, b: str) -> bool:
+    return (a or "").strip().casefold() == (b or "").strip().casefold()
+
+
+def accept_proposal(conn: sqlite3.Connection, proposal_id: int, *, edits: dict | None = None,
+                    note: str | None = None, actor: str | None = None) -> int:
+    """Turn a pending proposal into a claim, in one transaction: the claim (quote checked again),
+    its entities, its inclusion in the target question/aspect, the decision and the audit rows.
+    edits may change statement, kind, grade, quote, entities, question_id and aspect; each change is
+    recorded as [proposed, accepted]. The actor who proposed it cannot accept it. Returns the claim id."""
+    actor = resolve_actor(actor)
+    p = _pending(conn, proposal_id)
+    if _same_actor(actor, p["proposed_by"]):
+        raise GatewayError(f"proposal {p['id']} was proposed by {p['proposed_by']!r}; a proposal cannot"
+                           " be accepted by the actor who proposed it (the owner reviews it)")
+    edits = {k: v for k, v in (edits or {}).items() if v is not None}
+    bad = sorted(set(edits) - set(EDITABLE))
+    if bad:
+        raise GatewayError(f"cannot edit {', '.join(bad)} (editable: {', '.join(EDITABLE)})")
+    proposed = {k: p[k] for k in EDITABLE}
+    proposed["entities"] = json.loads(p["entities"] or "[]")
+    final = dict(proposed)
+    if "question_id" in edits and edits["question_id"] in ("", 0) and "aspect" not in edits:
+        edits["aspect"] = None
+    final.update(edits)
+    statement, kind, grade, document_id, page_no, quote = _check_claim(
+        conn, statement=final["statement"], kind=final["kind"], grade=final["grade"],
+        document_id=p["document_id"], page_no=p["page_no"], quote=final["quote"])
+    refs = _check_entity_refs(conn, final["entities"])
+    question_id, aspect = _check_target(conn, final["question_id"] or None, final["aspect"])
+    final.update(statement=statement, kind=kind, grade=grade, quote=quote, entities=refs,
+                 question_id=question_id, aspect=aspect)
+    changed = {}
+    for k in EDITABLE:
+        before, after = proposed[k], final[k]
+        if k == "entities":
+            same = [entity_spec(r) for r in before] == [entity_spec(r) for r in after]
+        elif k in ("statement", "quote"):
+            same = (before or "") == (after or "")
+        else:
+            same = before == after
+        if not same:
+            changed[k] = [before, after]
+    note = (note or "").strip() or None
+    with conn:
+        cid = _insert_claim(conn, actor, statement, kind, grade, document_id, page_no, quote,
+                            [(r["name"], r["type"], r["role"]) for r in refs],
+                            extra={"from_proposal": p["id"]})
+        if question_id:
+            aspect_id = find_aspect(conn, question_id, aspect) if aspect else None
+            conn.execute("INSERT INTO question_claims(question_id, claim_id, aspect_id, note, added_by)"
+                         " VALUES (?,?,?,?,?)", (question_id, cid, aspect_id, note, actor))
+            _audit(conn, actor, "question.included", "question_claims", cid,
+                   {"question_id": question_id, "claim_id": cid, "aspect": aspect, "note": note,
+                    "from_proposal": p["id"]})
+        conn.execute(f"UPDATE proposals SET status = 'accepted', decided_by = ?, decided_at = {_NOW},"
+                     " decision_note = ?, claim_id = ? WHERE id = ?", (actor, note, cid, p["id"]))
+        _audit(conn, actor, "proposal.accept", "proposals", p["id"], {
+            "claim_id": cid, "edits": changed, "note": note, "proposed_by": p["proposed_by"],
+            "batch": p["batch"]})
+    return cid
+
+
+def reject_proposal(conn: sqlite3.Connection, proposal_id: int, reason: str,
+                    actor: str | None = None) -> None:
+    """Reject a pending proposal. The row stays, with the reason."""
+    actor = resolve_actor(actor)
+    reason = (reason or "").strip() if isinstance(reason, str) else ""
+    if not reason:
+        raise GatewayError("a reason is required to reject a proposal")
+    p = _pending(conn, proposal_id)
+    if _same_actor(actor, p["proposed_by"]):
+        raise GatewayError(f"proposal {p['id']} is yours ({p['proposed_by']!r}): withdraw it instead"
+                           " (`syn propose withdraw`)")
+    with conn:
+        conn.execute(f"UPDATE proposals SET status = 'rejected', decided_by = ?, decided_at = {_NOW},"
+                     " decision_note = ? WHERE id = ?", (actor, reason, p["id"]))
+        _audit(conn, actor, "proposal.reject", "proposals", p["id"],
+               {"reason": reason, "proposed_by": p["proposed_by"], "batch": p["batch"]})
+
+
+def withdraw_proposal(conn: sqlite3.Connection, proposal_id: int, reason: str,
+                      actor: str | None = None) -> None:
+    """The proposer takes back its own pending proposal. The row stays, with the reason."""
+    actor = resolve_actor(actor)
+    reason = (reason or "").strip() if isinstance(reason, str) else ""
+    if not reason:
+        raise GatewayError("a reason is required to withdraw a proposal")
+    p = _pending(conn, proposal_id)
+    if not _same_actor(actor, p["proposed_by"]):
+        raise GatewayError(f"only the proposer ({p['proposed_by']!r}) can withdraw proposal {p['id']};"
+                           " reviewers reject")
+    with conn:
+        conn.execute(f"UPDATE proposals SET status = 'withdrawn', decided_by = ?, decided_at = {_NOW},"
+                     " decision_note = ? WHERE id = ?", (actor, reason, p["id"]))
+        _audit(conn, actor, "proposal.withdraw", "proposals", p["id"],
+               {"reason": reason, "batch": p["batch"]})

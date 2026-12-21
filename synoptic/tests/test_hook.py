@@ -108,8 +108,30 @@ def test_lookup_asks_the_owner(command):
     assert out["permissionDecision"] == "ask" and "owner approves" in out["permissionDecisionReason"]
 
 
+@pytest.mark.parametrize("command", [
+    "syn propose accept 3",
+    "syn propose accept 3 --grade D --actor owner",
+    ".venv/bin/syn propose reject 4 5 --reason 'not on the page'",
+    "python -m synoptic propose accept 7",
+    "curl -s -X POST -d csrf=abc http://127.0.0.1:8765/proposals/3/accept",
+    "curl -d 'ids=1&ids=2' 127.0.0.1:8765/proposals/bulk",
+])
+def test_decisions_on_proposals_ask_the_owner(command):
+    proc = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(
+        {"tool_name": "Bash", "tool_input": {"command": command}}), capture_output=True, text=True)
+    assert proc.returncode == 0
+    out = json.loads(proc.stdout)["hookSpecificOutput"]
+    assert out["permissionDecision"] == "ask" and "owner decides" in out["permissionDecisionReason"]
+
+
 @pytest.mark.parametrize("command", ["syn claims --json", "syn cite --question 1", "syn show 2",
-                                     "syn provenance 1 -o lookup-notes.md"])
+                                     "syn provenance 1 -o lookup-notes.md",
+                                     "syn extract 2 --pages 1-3 -o sheet.md",
+                                     "syn propose import proposals.json --actor claude",
+                                     "syn propose add --doc 1 --page 2 --quote 'x' --statement 'accept it'",
+                                     "syn propose withdraw 3 --reason misread --actor claude",
+                                     "syn proposals --status all", "syn propose stats",
+                                     "curl -s http://127.0.0.1:8765/review"])
 def test_other_syn_commands_are_not_asked(command):
     proc = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(
         {"tool_name": "Bash", "tool_input": {"command": command}}), capture_output=True, text=True)

@@ -181,8 +181,7 @@ Served by `syn serve`, read-only in Phase 1. It is plain HTML, works offline, an
 
 - **Phase 2 — Synopsis:** specified in section 11.
 - **Phase 3 — Bridge and provenance:** specified in section 12.
-- **Phase 4 — Assisted extraction:** Claude proposes claims from a document. Each one is
-  quote-checked and stays pending until the owner accepts it.
+- **Phase 4 — Assisted extraction:** specified in section 13.
 
 ## 11. Phase 2 — Synopsis (specification)
 
@@ -351,3 +350,97 @@ g. `patterns.py network` and `analogy.py` run on the exports (SKIP if the script
 h. lookups against a local stand-in for Crossref and PubMed: a dry run writes nothing; `--apply`
    writes with the source audited; the server receives only the identifier;
 i. the dashboard serves the export downloads and saves the metadata form through the gateway.
+
+
+## 13. Phase 4 — Assisted extraction (specification)
+
+*Drafted by Claude on 2026-12-12 when the owner started Phase 4. Built as specified; `syn check` steps 6a–6h pass.*
+
+Claude, or any extractor the owner chooses, **proposes** claims from a document. A proposal is
+quote-checked when it is made and stays **pending** until the owner accepts or rejects it. A
+pending proposal is not a claim: it appears in no synopsis, citation, graph or provenance report.
+
+### Proposals (schema v4, migrated automatically)
+- A `proposals` table holds what a claim would hold (document, page, verbatim quote, statement,
+  kind, grade, entities as `NAME:TYPE:ROLE` references), plus an optional target question and
+  aspect, the extractor's **rationale**, a **batch** label, who proposed it and when.
+- Status is `pending` → `accepted` | `rejected` | `withdrawn`, once. A decision is final; to try
+  again, propose again. Proposal content is immutable, rows are never deleted, and all writes go
+  through the gateway like every other table.
+- **Quote check on entry.** A proposal whose quote is not on the cited page (or is shorter than
+  the minimum, or names a missing page, an unknown untyped entity, or a missing question or
+  aspect) is refused. The refusal is written to the audit log (`proposal.refused`), so the
+  extractor's error rate stays visible.
+- A proposal identical to a pending one (same page, quote and statement) is refused. A proposal
+  whose quote overlaps an existing active claim on the same page, or repeats a quote that was
+  rejected before, is stored but **flagged** for the reviewer.
+
+### Making proposals
+- `syn extract DOC [--pages 1-3,5] [--question Q] [-o FILE]` prints an **extraction worksheet**:
+  - the ground rules, kinds and grade definitions;
+  - the question and its aspects, if one is given;
+  - the claims and pending proposals already on those pages, to avoid repeats;
+  - each page's text, with its extraction method and OCR confidence;
+  - a JSON template.
+
+  The page text is marked as source material, not instructions. The worksheet is model-agnostic:
+  Claude in Claude Code fills it in, and so could any other extractor the owner prefers. No API
+  key is involved.
+- `syn propose import FILE|-` loads a JSON batch, either `{"document", "batch", "question",
+  "proposals": […]}` or a plain list. It reports per item: stored (with flags) or refused (with
+  the reason).
+- `syn propose add --doc --page --quote --statement --kind --grade [--entity…] [--question
+  --aspect] [--rationale] [--batch]` makes one proposal.
+
+### Reviewing (the owner)
+- `syn proposals [--status pending|accepted|rejected|withdrawn|all] [--doc] [--batch]` and
+  `syn propose show ID` list and show proposals with their flags and the quote in context.
+- `syn propose accept ID… [--statement --kind --grade --quote --entity… --no-entities
+  --question --aspect --note]`:
+  - turns the proposal into a claim through the gateway (the quote is checked again) and
+    includes it in the target question/aspect;
+  - all in one transaction;
+  - edits (one proposal at a time) are recorded as `[proposed, accepted]`;
+  - the claim's author is the reviewer, and the proposal keeps who proposed it.
+- `syn propose reject ID… --reason "…"` keeps the row with the reason.
+  `syn propose withdraw ID… --reason "…"` lets the proposer take back its own pending proposals.
+- **A proposal cannot be accepted by the actor who proposed it.** In Claude Code the hook answers
+  "ask" for `syn propose accept` and `syn propose reject`, so the owner sees every decision made
+  on their behalf.
+- `syn propose stats` grades the extractor, per proposer and batch:
+  - refused on entry, accepted unchanged, accepted with edits (and which fields), rejected,
+    withdrawn, pending;
+  - an acceptance rate and an edit rate.
+
+### Dashboard
+- A **Review** screen, with a pending count in the navigation. Pending proposals are grouped by
+  document and page; each shows the quote highlighted in its page context, the rationale and its
+  flags. It has an *Accept* form (statement, kind, grade, entities, aspect editable) and a
+  *Reject* form (reason required), plus accept/reject for selected proposals in bulk.
+- The page viewer marks pending proposals' quotes differently from claims' quotes and lists them
+  beside the page.
+- Decided proposals can be browsed by status, with links to the claims they became.
+
+### Provenance
+- A claim that came from a proposal says so in `syn claim show`, the provenance report (proposed
+  by, batch, accepted by, which fields were edited) and the report's evidence profile ("N of M
+  claims came from assisted extraction").
+
+### Phase 4 check (`syn check`, steps 6a–6h)
+a. a v3 database migrates to v4 with its data intact;
+b. a proposal with a quote that is not on the page is refused and the refusal is audited; a
+   valid proposal is stored as pending and is not a claim (no claim row, not in a question,
+   citation or graph);
+c. `syn extract` produces a worksheet with the rules, page texts, existing claims and the JSON
+   template; a filled-in batch imports with per-item results (stored, flagged, refused, duplicate);
+d. accepting creates the claim through the gateway with the quote re-checked, links proposal and
+   claim, records edits as `[proposed, accepted]` and includes the claim in the target aspect;
+   the proposer cannot accept its own proposal;
+e. rejecting needs a reason and keeps the row; decisions are final; proposals cannot be deleted,
+   edited or written around the gateway;
+f. the dashboard review queue accepts (with edits) and rejects through the gateway; no token →
+   403; read-only → 405; the page viewer shows pending proposals apart from claims;
+g. the hook asks before `syn propose accept/reject`, and allows `syn extract` and `syn propose
+   import`;
+h. provenance marks claims that came from proposals, and `syn propose stats` counts refusals,
+   acceptances, edits and rejections correctly.

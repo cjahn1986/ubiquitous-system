@@ -9,6 +9,8 @@ Read-only `sqlite3 synoptic.db "SELECT ..."` and every `syn ...` command are all
 
 It also makes Claude Code ASK the owner before any `syn lookup` runs (BRIEF.md section 12):
 a lookup sends a DOI, PMID or title to an outside service, so the owner approves each one.
+And it asks before `syn propose accept` / `syn propose reject`, or a POST to the dashboard's
+review routes (BRIEF.md section 13): Claude proposes, the owner decides.
 
 Protocol: reads the hook JSON on stdin; exit 0 = allow, exit 2 = block (reason on stderr,
 which Claude Code shows to Claude); exit 0 with a JSON `permissionDecision: "ask"` on stdout =
@@ -38,6 +40,15 @@ COPY_CMDS = ("cp", "install", "rsync", "scp", "ln")
 LOOKUP_RE = re.compile(r"(?:\bsyn(?:\.exe)?|-m\s+synoptic(?:\.cli)?)\s+lookup\b", re.IGNORECASE)
 ASK_LOOKUP = ("Synoptic: `syn lookup` sends a DOI, PMID or title to an outside service (Crossref, OpenAlex "
               "or PubMed). Nothing from the documents' text is sent. The owner approves each lookup.")
+
+# `syn propose accept|reject` in any of the same spellings
+DECIDE_RE = re.compile(r"(?:\bsyn(?:\.exe)?|-m\s+synoptic(?:\.cli)?)\s+propose\s+(accept|reject)\b",
+                       re.IGNORECASE)
+# an HTTP client posting to the dashboard's review routes
+DASH_DECIDE_RE = re.compile(r"\b(curl|wget|http|httpie|python3?)\b.*/proposals/(\d+/)?(accept|reject|bulk)\b",
+                            re.IGNORECASE)
+ASK_DECIDE = ("Synoptic: this accepts or rejects proposed claims. Claude proposes and the owner decides "
+              "(BRIEF.md section 13), so the owner approves each decision made on their behalf.")
 
 HELP = ("Synoptic ground rule 7: all database writes go through the `syn` gateway "
         "(e.g. `syn add`, `syn claim add`, `syn claim supersede`, `syn entity add`). "
@@ -127,9 +138,14 @@ def decide(payload: dict) -> str | None:
 
 
 def needs_owner(payload: dict) -> str | None:
-    """A reason to ask the owner first (an outside lookup), or None."""
-    if payload.get("tool_name") == "Bash" and LOOKUP_RE.search((payload.get("tool_input") or {}).get("command", "")):
+    """A reason to ask the owner first (an outside lookup, or a decision on a proposal), or None."""
+    if payload.get("tool_name") != "Bash":
+        return None
+    command = (payload.get("tool_input") or {}).get("command", "")
+    if LOOKUP_RE.search(command):
         return ASK_LOOKUP
+    if DECIDE_RE.search(command) or DASH_DECIDE_RE.search(command):
+        return ASK_DECIDE
     return None
 
 

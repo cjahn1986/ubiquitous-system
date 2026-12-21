@@ -5,28 +5,29 @@ library, extract their text (OCR for scans), and record **claims** anchored to v
 on specific pages, linked to **entities**. Everything runs on your machine. No accounts, no API keys.
 
 The design is in [`BRIEF.md`](BRIEF.md). The research ground rules are in [`CLAUDE.md`](CLAUDE.md).
-**Status: Phase 3.** Phase 1: library + OCR, claims, entities, `syn` gateway, write hook, dashboard.
+**Status: Phase 4 (complete).** Phase 1: library + OCR, claims, entities, `syn` gateway, write hook, dashboard.
 Phase 2: questions laid side by side (synopsis grid, agreement matrix, timeline, gap finder) and
 writing from the dashboard. Phase 3: bibliographic metadata and citations (BibTeX, CSL-JSON),
 a provenance report per question, a bridge to the Ubiquitous System's pattern engine, and
-owner-approved metadata lookups.
+owner-approved metadata lookups. Phase 4: assisted extraction. Claude (or any extractor) proposes
+quote-checked claims, and you accept or reject each one in a review queue.
 
 ## 1. Get the code
 
 Synoptic lives in the `synoptic/` folder of the Ubiquitous System repository, on the
-`synoptic-phase3` branch (it is not on `main` yet). Clone that branch:
+`synoptic-phase4` branch (it is not on `main` yet). Clone that branch:
 
 ```bash
-git clone -b synoptic-phase3 https://github.com/cjahn1986/ubiquitous-system.git
+git clone -b synoptic-phase4 https://github.com/cjahn1986/ubiquitous-system.git
 ```
 
 ```bash
 cd ubiquitous-system/synoptic
 ```
 
-Already cloned? Run `git fetch origin synoptic-phase3` and then `git checkout synoptic-phase3`.
+Already cloned? Run `git fetch origin synoptic-phase4` and then `git checkout synoptic-phase4`.
 If `cd ubiquitous-system/synoptic` says "No such file or directory", you are in the wrong
-folder or on the wrong branch: `git branch --show-current` should print `synoptic-phase3`.
+folder or on the wrong branch: `git branch --show-current` should print `synoptic-phase4`.
 
 ## 2. Install the prerequisites
 
@@ -92,9 +93,9 @@ syn init
 syn check
 ```
 
-`syn check` runs the full Phase 1–3 checks in a throwaway folder and prints a PASS/FAIL table.
+`syn check` runs the full Phase 1–4 checks in a throwaway folder and prints a PASS/FAIL table.
 A step that needs an optional package you have not installed (the pattern engine) shows SKIP, not FAIL.
-An existing Phase 1 or Phase 2 database is upgraded automatically the next time you run any `syn` command.
+An existing Phase 1, 2 or 3 database is upgraded automatically the next time you run any `syn` command.
 Your real library lives in `synoptic/data/`. Set `SYNOPTIC_HOME` to keep it somewhere else.
 
 ## 4. Use it
@@ -159,6 +160,27 @@ only with `--apply`, through the gateway, recording the source (`crossref`, `ope
 in the audit log. The User-Agent is generic. Set `SYNOPTIC_CONTACT` to an email address only if
 you want Crossref's "polite pool" and NCBI to be able to contact you.
 
+### Assisted extraction (Phase 4)
+
+Claude proposes; you decide. A proposal is checked against its page like a claim, but it is not a
+claim (not in any synopsis, citation, graph or report) until someone other than its proposer accepts it.
+
+```bash
+syn extract 2 --pages 1-5 --question 1 -o sheet.md   # worksheet: rules, page texts, existing claims, JSON template
+# ...Claude (or another extractor) fills in the JSON template from sheet.md...
+syn propose import proposals.json --actor claude     # each item: stored, flagged, duplicate or refused
+syn proposals                                        # the queue, with flags (overlaps a claim, quote rejected before)
+syn propose show 4                                   # the quote in its page context, rationale, entities
+syn propose accept 4 --grade D                       # becomes a claim; your edits are recorded as [proposed, accepted]
+syn propose reject 5 --reason "not what the page says"
+syn propose stats                                    # refusals, acceptances, edits and rejections per extractor and batch
+```
+
+In Claude Code, just ask: "extract claims from document 2, pages 1-5, for question 1". Claude
+writes the worksheet, fills it in and imports it as `claude`. No API key is involved. Claude cannot
+accept its own proposals, and the hook asks you before any `syn propose accept` or `reject` runs.
+Decisions are final; to try again, propose again.
+
 ## 5. The dashboard
 
 ```bash
@@ -177,6 +199,11 @@ This opens <http://127.0.0.1:8765/>, on your machine only. The screens are:
   matrix, the gaps and the timeline, with forms to add aspects, include candidate claims and exclude claims,
   and downloads: the provenance report (Markdown, JSON), the references (BibTeX, CSL-JSON) and the
   entity, claim and source graphs (edgelist, JSON, GraphML).
+- **Review** (with the pending count in the navigation): proposals grouped by document and page, each with
+  the quote highlighted in context, the rationale and its flags; *Accept* (statement, kind, grade, entities,
+  question and aspect editable) and *Reject* (reason required), bulk decisions for selected proposals, decided
+  proposals by status, and a table of how each extractor is doing. The page viewer marks pending proposals with
+  a dashed underline, apart from claims.
 - **Audit log**: every write that went through the gateway.
 
 Writes from the dashboard are recorded under your username (or `syn serve --actor NAME`).
@@ -192,6 +219,7 @@ Use `syn serve --read-only` for a view with no forms. Stop it with Ctrl+C.
 | Never erase | SQLite triggers refuse every DELETE and any change to a claim's content |
 | Everything is logged | an append-only `audit_log`, written in the same transaction as each change |
 | Nothing leaves the machine unasked | only `syn lookup` goes online, sends just the identifier or title, and says so first. In Claude Code, the hook makes Claude ask you before every `syn lookup` |
+| Claude proposes, you decide | proposals are quote-checked and stay pending; the proposer cannot accept its own; refusals are counted; the hook asks you before `syn propose accept/reject` |
 | Dashboard writes are deliberate | each request must name this machine as its host, and each form carries a per-session token, so other websites cannot write to your library |
 
 ## Environment variables
