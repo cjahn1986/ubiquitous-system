@@ -31,6 +31,9 @@ README.md            human-facing overview
   ChEMBL mechanism, Europe PMC + ClinicalTrials.gov *evidence ladder*: counts, never verdicts),
   plant-visionary (curated lineage timelines + what-if sparks with a literature *novelty meter*),
   pattern-theorist (pattern-lens radar + live 1,000-shuffle null test on numbers or tracker data).
+  Each twin was audited by its specialist (Dec 2026): drift-aware verdicts (no "solid" below n=20; detrended
+  local-peak cycles; differenced pairs vs a max-over-pairs null), rule of five only for drug-like organics,
+  title/abstract evidence queries + a safety rung, ChEMBL phase read correctly, corrected visionary sparks.
   Every animation reports real state (route width = relevance, ring = sources answered, dots = findings).
   Produces the conductor-format answer + a markdown **brief for the real conductor** (copy/paste into
   Claude Code) and a local journal (`ube.journal`). URL params: `?q=…&agent=<id>`.

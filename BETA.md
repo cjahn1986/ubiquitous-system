@@ -64,6 +64,10 @@ lookups need a connection; the tools themselves don't).
 - The Orchestra's twins **fetch and count; they don't read or judge**. Evidence counts show how much
   something has been studied, not what was found. That's the full team's job (the brief hands it off).
 - Routing is a transparent keyword + entity heuristic; it can miss. Click agents to override it.
+- Each twin was audited by its own specialist (Dec 2026). The null tests now allow for drift: trends need
+  20+ points and must survive an effective-sample-size check before "solid"; cycles need a repeating peak
+  after detrending; tracker pairs compare day-to-day changes against the strongest of all pairs tried.
+  Europe PMC is searched in titles/abstracts only, and is slow: allow up to 25 s.
 - Public APIs sometimes say "busy" (PubChem especially). The app retries politely, then marks that source red.
 - The interface is dark-mode only, by design.
 - The analogy ranker is a **transparent heuristic**, not an oracle — it scores "test this first,"
