@@ -1,0 +1,162 @@
+{
+ "version": 1,
+ "app": "research-hub",
+ "docs": [],
+ "nodes": [
+  {
+   "id": "n_mxxm76ss9mt0q",
+   "label": "Logos"
+  },
+  {
+   "id": "n_mxxm76st933di",
+   "label": "Information"
+  },
+  {
+   "id": "n_064b6bb08f",
+   "label": "Ratio (λόγος as proportion)",
+   "type": "concept",
+   "era": "timeless",
+   "discipline": "mathematics",
+   "notes": "λόγος is the Greek mathematical word for ratio (Euclid, Elements V def. 3). Logarithms were defined as counts of compounded ratios (Napier 1614; Halley 1695: 'numeri rationum exponentes').",
+   "by": "conductor",
+   "refs": [],
+   "created": "2026-12-21T18:35:19Z"
+  },
+  {
+   "id": "n_39c161fca8",
+   "label": "Form (eidos / forma)",
+   "type": "concept",
+   "era": "classical",
+   "discipline": "philosophy",
+   "notes": "Aristotle's εἶδος, Latin forma; informare = 'to give form to'. In Aristotle form is defined as 'the logos of the essence' (Metaph. Δ.2 1013a26-29). In De anima II.12 the sense receives sensible forms 'without the matter' (424a17-24).",
+   "by": "conductor",
+   "refs": [
+    {
+     "t": "doc",
+     "id": "pack-li-deanima-grc",
+     "anchor": "2.12.1"
+    }
+   ],
+   "created": "2026-12-21T18:35:19Z"
+  },
+  {
+   "id": "n_5ea0b09c8b",
+   "label": "Did the 'ratio' sense of logos travel with what informatio named?",
+   "type": "question",
+   "notes": "Open after the debate. Would settle it: a scholastic or early-modern text explaining informatio sensus as receiving a proportio; or proportion words appearing near informatio more than a forma baseline. The Aristotle half can now be read in the reading pack: De anima II.12 (424a24 κατὰ τὸν λόγον, 424a27 λόγος τις, 424a31 λύεται ὁ λόγος) and III.2 (426a27-b7 λόγος δ' ἡ συμφωνία). The Latin half (Aquinas, Sent. De anima II lect. 24; Augustine) is not yet in the archive. Unchecked leads: Calcidius, Eriugena on Maximus, Albert the Great, the Latin Averroes, Bradshaw 1997 (Apeiron 30).",
+   "by": "conductor",
+   "refs": [
+    {
+     "t": "doc",
+     "id": "pack-li-deanima-grc",
+     "anchor": "2.12.2"
+    },
+    {
+     "t": "doc",
+     "id": "pack-li-deanima-grc",
+     "anchor": "3.2.9"
+    }
+   ],
+   "created": "2026-12-21T18:35:19Z"
+  },
+  {
+   "id": "n_7cf642cafd",
+   "label": "Does Shannon's measure owe Greek ratio theory anything the decibel doesn't?",
+   "type": "question",
+   "notes": "Open after the debate. Would settle it: a feature of Shannon's measure inherited from Greek ratio theory that dB and pH lack, or evidence that Hartley, Nyquist or Shannon drew on that tradition rather than telephone practice. Needs Hartley 1928 and Shannon 1948 in the archive.",
+   "by": "conductor",
+   "refs": [
+    {
+     "t": "doc",
+     "id": "pack-li-deanima-grc",
+     "anchor": "2.12.2"
+    },
+    {
+     "t": "doc",
+     "id": "pack-li-deanima-grc",
+     "anchor": "3.2.9"
+    }
+   ],
+   "created": "2026-12-21T18:35:19Z"
+  }
+ ],
+ "links": [
+  {
+   "id": "l_mxxm76svn8d6b",
+   "from": "n_mxxm76ss9mt0q",
+   "to": "n_mxxm76st933di",
+   "req": "",
+   "status": "unsupported",
+   "verdict": {
+    "status": "unsupported",
+    "note": "Debated 2026-12-19 (advocate and skeptic, two rounds each). No documented descent of 'information' through logos: the advocate's own informatio test came back negative, and the broad 'ordering principle' kinship could not be stated so that it could fail. What survives runs through two concepts in between: Ratio and Form. (The full debate record was not preserved; this verdict was rebuilt from the session summary.)",
+    "by": "conductor",
+    "at": "2026-12-21T18:35:19Z"
+   }
+  },
+  {
+   "id": "l_e3ffb22811",
+   "from": "n_mxxm76ss9mt0q",
+   "to": "n_064b6bb08f",
+   "label": "one of its senses: mathematical ratio",
+   "status": "supported",
+   "by": "conductor",
+   "created": "2026-12-21T18:35:19Z"
+  },
+  {
+   "id": "l_159c529080",
+   "from": "n_064b6bb08f",
+   "to": "n_mxxm76st933di",
+   "label": "Shannon's log counts compounded ratios (via Hartley 1928) — shared with decibels, pH, entropy",
+   "status": "supported",
+   "by": "conductor",
+   "created": "2026-12-21T18:35:19Z"
+  },
+  {
+   "id": "l_da40c8e99c",
+   "from": "n_mxxm76ss9mt0q",
+   "to": "n_39c161fca8",
+   "label": "form = 'the logos of the essence'; blended sensibles are ratios",
+   "status": "supported",
+   "by": "conductor",
+   "created": "2026-12-21T18:35:19Z"
+  },
+  {
+   "id": "l_58077f0670",
+   "from": "n_39c161fca8",
+   "to": "n_mxxm76st933di",
+   "label": "eidos → forma → informatio → 'information' (standard history)",
+   "status": "supported",
+   "by": "conductor",
+   "created": "2026-12-21T18:35:19Z"
+  },
+  {
+   "id": "l_74be7251f7",
+   "from": "n_39c161fca8",
+   "to": "n_5ea0b09c8b",
+   "label": "open question",
+   "by": "conductor",
+   "created": "2026-12-21T18:35:19Z"
+  },
+  {
+   "id": "l_f9bbef67c8",
+   "from": "n_064b6bb08f",
+   "to": "n_7cf642cafd",
+   "label": "open question",
+   "by": "conductor",
+   "created": "2026-12-21T18:35:19Z"
+  }
+ ],
+ "trails": [],
+ "data": [],
+ "steps": [
+  {
+   "id": "st_6e42d801c0",
+   "kind": "conclusion",
+   "text": "Debate verdict on Logos ↔ Information: UNSUPPORTED as a direct link. The quotations all checked out, but no documented path carries 'information' down through logos, and the 'shared ordering principle' version can't be stated so that it could fail. What exists between them: (1) Ratio: λόγος means ratio, and Shannon's logarithm counts compounded ratios (true, but shared by every log measure); (2) Form: Aristotle defines form through logos, and 'information' descends from forma. Two open questions are on the map; the first can now be tested against De anima II.12 and III.2 in the reading pack. (Rebuilt from the session summary; the full debate record was not preserved.)",
+   "refs": [],
+   "time": "2026-12-21T18:35:19Z",
+   "by": "conductor"
+  }
+ ]
+}

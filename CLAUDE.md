@@ -10,6 +10,7 @@ conversationally; open-data, no-keys, privacy-first ethos throughout.
 tools/               self-contained browser apps (no build, no deps, open in a browser)
 tools/research/      the Research Hub (multi-file, still no build; see below)
 research/            the user's PRIVATE hub exports/imports + caches — git-ignored, never commit
+findings/            research results the user chose to keep (PUBLIC): hub-import files + README index
 scripts/             Python helpers the agents run (need: numpy scipy pandas networkx
                      scikit-learn sympy rdkit pubchempy mendeleev biopython matplotlib)
 README.md            human-facing overview
