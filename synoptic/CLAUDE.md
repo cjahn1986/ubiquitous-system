@@ -100,7 +100,7 @@ report · E speculative, untested, or source of unknown reliability.
   in the repo root's `.claude/settings.json`. It blocks direct database writes (exit 2) and answers
   `permissionDecision: "ask"` for any `syn lookup`.
 - Setup: `bash install.sh` (venv in `synoptic/.venv`, never the system Python; PEP 668). Users need
-  `python3-venv` on Ubuntu/Debian. Synoptic is on the `synoptic-phase*` branches (latest: `synoptic-phase4`), not `main`, until merged.
+  `python3-venv` on Ubuntu/Debian. Synoptic is on `main` (merged from the `synoptic-phase*` branches).
 - Schema v4 (Phase 4) adds `proposals` (immutable content; status changes once; `claim_id` links an
   accepted proposal to its claim). Refusals are `proposal.refused` audit rows, not proposal rows.
 - Tests: `python -m pytest`. Full acceptance: `syn check` (BRIEF.md sections 9, 11, 12 and 13; step 5g

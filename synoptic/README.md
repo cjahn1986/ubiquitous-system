@@ -14,20 +14,18 @@ quote-checked claims, and you accept or reject each one in a review queue.
 
 ## 1. Get the code
 
-Synoptic lives in the `synoptic/` folder of the Ubiquitous System repository, on the
-`synoptic-phase4` branch (it is not on `main` yet). Clone that branch:
+Synoptic lives in the `synoptic/` folder of the Ubiquitous System repository, on `main`:
 
 ```bash
-git clone -b synoptic-phase4 https://github.com/cjahn1986/ubiquitous-system.git
+git clone https://github.com/cjahn1986/ubiquitous-system.git
 ```
 
 ```bash
 cd ubiquitous-system/synoptic
 ```
 
-Already cloned? Run `git fetch origin synoptic-phase4` and then `git checkout synoptic-phase4`.
-If `cd ubiquitous-system/synoptic` says "No such file or directory", you are in the wrong
-folder or on the wrong branch: `git branch --show-current` should print `synoptic-phase4`.
+Already cloned? Run `git checkout main` and then `git pull`. If `cd ubiquitous-system/synoptic`
+says "No such file or directory", you are in the wrong folder or on an old copy: pull `main` first.
 
 ## 2. Install the prerequisites
 
