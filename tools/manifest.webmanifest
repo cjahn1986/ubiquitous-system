@@ -1,7 +1,7 @@
 {
   "name": "Ubiquitous System",
   "short_name": "UbiqSystem",
-  "description": "A workshop for seeing the structure under things — and putting it to use. The Orchestra (agent team), pattern tracker, knowledge-node explorer, decision matrix.",
+  "description": "A workshop for seeing the structure under things — and putting it to use. Research Hub, the Orchestra (agent team), pattern tracker, knowledge-node explorer, decision matrix.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
