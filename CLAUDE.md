@@ -24,6 +24,10 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
 - **plant-visionary** — poppy/cannabis/tobacco in depth; history + bold hypotheses, labeled.
 - **pattern-theorist** — the science of patterns; **core discipline: test every pattern
   against a null before believing it.** Its hands are `scripts/patterns.py`.
+- **Research team (Source Hunt)** — `research-lead` (start here) + `archive-diver`, `scholar-tracker`,
+  `obscurity-hunter`, `media-archivist`, `origin-tracer`, `fidelity-auditor` (read-only). All bound by
+  `research/PROTOCOL.md`: **never fabricate** (a source = something `scripts/sourcehunt.py` fetched and saved;
+  everything else is a *lead*), **oldest first**, **obscure first**. Skill: `.claude/skills/source-hunt`.
 
 ## Tools (in `tools/`, open the file in a browser; the UI is dark-mode only)
 - **orchestra.html** — the agent stage. One question in; the conductor routes it (transparent keyword +
@@ -48,6 +52,9 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
   OpenAlex) and generates **known / adjacent / theoretic** uses. Runs client-side; a
   blocked source degrades gracefully. In-session, only Wikipedia + the allow-listed science
   APIs are reachable (see Network); the rest work in the user's own browser.
+- **source-hunt.html** — the live research console for Source Hunt (served by `python3 scripts/sourcehunt.py serve`
+  at http://127.0.0.1:8777; opened as a file it is an offline viewer for any `run.json`). Live source lanes + event
+  stream, then Oldest first / Timeline / Rare finds / Verification ledger / Analysis / Export (brief for research-lead).
 - **decision-matrix.html** — interactive weighted decision matrix (mirror of `scripts/decide.py`); shows
   the perturbation win-share and copies a "challenge my decision" brief for the conductor.
 - Cross-links: Node Explorer analogies and Pattern Tracker insights open the Orchestra pre-filled.
@@ -57,6 +64,10 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
   a *verdict vs a null*, not just a number. `--demo` on any command to see it work.
 - **decide.py** — weighted decision matrix (SAW + TOPSIS + weight-perturbation stability);
   reports when methods disagree or the ranking is fragile. `--demo` ranks this roadmap.
+- **sourcehunt.py** (+ package `scripts/sourcehunt/`, stdlib only) — hunt | show | audit | add-url | lead | sources |
+  runs | serve. 12 keyless connectors; runs saved (gitignored) in `research/runs/<id>/` with every raw response by
+  sha256. Tests: `python3 -I -m unittest discover -s scripts/sourcehunt/tests`. Design: `research/README.md`;
+  extra archives with search links: `research/registry.json`.
 - **answerback.py** — builds (`--template ID`) and checks (`--check FILE`) the conductor's answer-back
   block (schema `ube.answer/1`); mirrors the Orchestra's parser, so OK here means it renders there.
 - **analogy.py** — structural-analogy strength scorer (bridge/surprise/mechanism/specificity);
@@ -80,6 +91,9 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
   (`CLAUDE_CODE_REMOTE` check). Failures print one line and point to `/tmp/install_pkgs.log`.
 
 ## Roadmap (ranked by `decide.py --demo`)
+0. **Source Hunt (v0.1, Dec 2026)** — general research system: engine + agents + live console. Next: Synoptic
+   import of hunted items, citation-chain walker, Wikimedia/Wikisource connectors (rate-limited here), saved
+   "watch" hunts that re-run and diff.
 1. ~~Serendipity ranker~~ **SHIPPED** — node-explorer ranks theoretic uses by analogy strength;
    `scripts/analogy.py` is the reproducible agent-side mirror.
 2. ~~"Who already solved this?"~~ **SHIPPED (beta)** — each theoretic analogy links to the literature

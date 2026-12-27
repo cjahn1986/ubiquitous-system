@@ -1,7 +1,7 @@
 // Ubiquitous System — service worker (offline app shell)
-const CACHE = 'ubiq-v5';
+const CACHE = 'ubiq-v6';
 const ASSETS = ['index.html', 'orchestra.html', 'pattern-tracker.html', 'node-explorer.html',
-                'decision-matrix.html', 'manifest.webmanifest', 'icon.svg'];
+                'decision-matrix.html', 'source-hunt.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

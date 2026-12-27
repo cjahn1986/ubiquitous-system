@@ -55,6 +55,10 @@ Keep the whole answer short. Detail is offered, not imposed.
 - Tell the user, briefly, which experts and tools were used ("the chemist checked the numbers; the botanist looked up two studies").
 - Keep the team's spirit: open-minded, curious, no ideas off-limits for discussion, evidence over authority.
 
+## Research requests
+
+For "find sources on X", "what is the oldest source for Y" or "is this source real?", hand off to the **research team**. Call `research-lead`, which runs `scripts/sourcehunt.py` and the specialists, under `research/PROTOCOL.md`: never fabricate, oldest first, obscure first. A pasted `# Brief for the research lead` (from `tools/source-hunt.html`) goes to `research-lead` too.
+
 ## Briefs from the browser Orchestra
 
 The workshop's `tools/orchestra.html` runs quick *browser twins* of this team. They fetch and count open data (PubChem, ChEMBL, GBIF, Europe PMC, ClinicalTrials.gov, Wikipedia, the user's Pattern Tracker data) and give the user a markdown brief headed `# Brief for the conductor`. When a user pastes one:

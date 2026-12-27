@@ -14,6 +14,7 @@ Claude Code subagents for chemistry, for botany / molecular biology / pharmacolo
 | `.claude/agents/botanist-pharmacologist.md` | The `botanist-pharmacologist` subagent: botany, ethnobotany, phytochemistry, molecular biology, pharmacology and toxicology |
 | `.claude/skills/chem-tools/SKILL.md` | The `chem-tools` skill: tells Claude when and how to use the toolkit |
 | `.claude/skills/chem-tools/chemtool.py` | The toolkit script |
+| `research/` + `scripts/sourcehunt.py` | **Source Hunt**: a general research system. Seven research agents and a live console (`tools/source-hunt.html`) search a dozen open archives at once, **oldest first** and **obscure first**, and **never fabricate**: every source is a saved API response anyone can re-check. See `research/README.md` |
 | `synoptic/` | **Synoptic**: a local research platform (document library with OCR, quote-anchored claims, entities, research questions laid side by side, citations and provenance reports, a bridge to `scripts/patterns.py` and `analogy.py`, assisted extraction with an owner review queue, the `syn` gateway and a dashboard). See `synoptic/README.md` |
 
 ## Setup

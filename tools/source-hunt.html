@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f0f12">
+<title>Source Hunt · research console</title>
+<style>
+  :root{color-scheme:dark;--bg:#0f0f12;--card:#17171c;--ink:#ececf0;--muted:#9a9aa6;--line:#2a2a33;--bg2:#1c1c22;--accent:#6b93ff;
+    --good:#3ac08a;--warn:#eaa14b;--bad:#f06a6a;--con:#a18cff;--old:#e9c46a}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  a{color:var(--accent)} .wrap{max-width:1280px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:0} .sub{color:var(--muted);margin:4px 0 12px;max-width:900px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .badges{display:flex;gap:6px;flex-wrap:wrap} .badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid}
+  .b-old{color:var(--old);border-color:var(--old)} .b-obs{color:var(--con);border-color:var(--con)} .b-fab{color:var(--good);border-color:var(--good)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+  .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 5px;font-weight:700}
+  input,textarea,select{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit}
+  input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  button{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;cursor:pointer}
+  button:hover{border-color:var(--accent)} button.go{background:var(--accent);color:#0b0b10;font-weight:700;border:0;padding:9px 18px}
+  button:disabled{opacity:.5;cursor:default}
+  .form{display:grid;grid-template-columns:2fr 1.4fr .5fr .5fr .45fr .45fr auto;gap:8px;align-items:end}
+  .form label{font-size:11.5px;color:var(--muted);display:block;margin-bottom:3px}
+  .form input{width:100%} @media(max-width:900px){.form{grid-template-columns:1fr 1fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px} .chip{font-size:12px;padding:3px 9px;border-radius:20px;border:1px solid var(--line);cursor:pointer;user-select:none;background:var(--bg2)}
+  .chip.on{border-color:var(--accent);color:var(--ink)} .chip.off{color:var(--muted);text-decoration:line-through}
+  .grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:12px} @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  .lanes{display:grid;gap:4px}
+  .lane{display:grid;grid-template-columns:130px 1fr 54px 64px;gap:8px;align-items:center;font-size:12.5px}
+  .lane .bar{height:8px;background:var(--bg2);border-radius:6px;overflow:hidden;position:relative}
+  .lane .bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);width:0;transition:width .3s}
+  .lane.work .bar i{background:linear-gradient(90deg,var(--accent),var(--con));animation:pulse 1.1s ease-in-out infinite}
+  .lane.done .bar i{background:var(--good)} .lane.err .bar i{background:var(--bad);width:100%!important}
+  .lane .n{text-align:right;font-variant-numeric:tabular-nums} .lane .st{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @keyframes pulse{50%{opacity:.55}}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--line)}
+  .work .dot{background:var(--accent)} .done .dot{background:var(--good)} .err .dot{background:var(--bad)}
+  .stats{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)} .stats b{color:var(--ink);font-size:16px;display:block}
+  .ticker{height:210px;overflow:auto;font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg2);border-radius:9px;padding:6px 8px}
+  .ticker div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ticker .e-record{color:var(--good)} .ticker .e-rejected,.ticker .e-http_error,.ticker .e-net_error{color:var(--bad)}
+  .ticker .e-retry{color:var(--warn)} .ticker .e-verify{color:var(--con)} .ticker .e-phase{color:var(--old);font-weight:700}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:12px}
+  .tab{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);padding:8px 12px}
+  .tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+  table{border-collapse:collapse;width:100%;font-size:12.8px} th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;position:sticky;top:0;background:var(--card)} tr.row{cursor:pointer} tr.row:hover td{background:var(--bg2)}
+  .yr{font-variant-numeric:tabular-nums;font-weight:700;color:var(--old);white-space:nowrap}
+  .g{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:20px;border:1px solid;white-space:nowrap}
+  .g-verified{color:var(--good);border-color:var(--good)} .g-corroborated{color:#7fd6b2;border-color:#7fd6b2} .g-registered{color:var(--accent);border-color:var(--accent)}
+  .g-single-source{color:var(--muted);border-color:var(--muted)} .g-flagged{color:var(--bad);border-color:var(--bad)}
+  .obs{display:inline-block;width:60px;height:7px;background:var(--bg2);border-radius:5px;overflow:hidden;vertical-align:middle;margin-right:5px}
+  .obs i{display:block;height:100%;background:var(--con)}
+  .fam{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-right:3px;white-space:nowrap}
+  .muted{color:var(--muted)} .small{font-size:12px} .warnc{color:var(--warn)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:12.5px}
+  .tscroll{max-height:560px;overflow:auto}
+  svg.tl{width:100%;height:auto;display:block;background:var(--bg2);border-radius:10px}
+  svg.tl text{fill:var(--muted);font:10px system-ui,sans-serif} svg.tl circle{cursor:pointer;transition:r .2s}
+  svg.tl circle:hover{stroke:var(--ink);stroke-width:2}
+  .drawer{position:fixed;top:0;right:0;width:min(560px,100%);height:100%;background:var(--card);border-left:1px solid var(--line);overflow:auto;padding:16px;transform:translateX(105%);transition:transform .25s;z-index:20}
+  .drawer.open{transform:none} .drawer h3{margin:0 0 6px;font-size:16px}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;font-size:12.5px} .kv div:nth-child(odd){color:var(--muted)}
+  .chk{font-size:12.5px;padding:5px 8px;border-radius:7px;background:var(--bg2);margin:4px 0;border-left:3px solid var(--line)}
+  .chk.pass{border-left-color:var(--good)} .chk.fail{border-left-color:var(--bad)} .chk.warn{border-left-color:var(--warn)} .chk.inconclusive{border-left-color:var(--muted)}
+  .hbar{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;font-size:12px;margin:3px 0}
+  .hbar .t{height:10px;background:var(--bg2);border-radius:5px;overflow:hidden} .hbar .t i{display:block;height:100%;background:var(--accent);transition:width .5s}
+  .two3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .word{display:inline-block;margin:3px;padding:2px 8px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font-size:12px;cursor:pointer}
+  .word:hover{border-color:var(--accent)}
+  .note{font-size:12px;color:var(--muted);margin:8px 0 0}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;transition:.3s;pointer-events:none;z-index:30}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  .offline{border:1px dashed var(--warn);color:var(--warn)}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
+  .drop.over{border-color:var(--accent);color:var(--ink)}
+  pre.brief{white-space:pre-wrap;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;max-height:300px;overflow:auto}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>🔎 Source Hunt</h1></div>
+    <div class="badges">
+      <span class="badge b-old" title="Every source is asked for its OLDEST items first; each work is dated by its earliest known version, and results run from the oldest year to the present.">① oldest first</span>
+      <span class="badge b-obs" title="A transparent 0-100 score lifts rarely cited, rarely used, grey-literature and non-English material instead of burying it.">② obscure first</span>
+      <span class="badge b-fab" title="Nothing typed in or generated can become a source. Every record is backed by a saved response from a public API, with its request URL, so anyone can re-check it.">③ never fabricate</span>
+    </div>
+  </div>
+  <p class="sub">Ask once; a dozen open archives, libraries and indexes answer at the same time. Watch each one work, then read the results <b>oldest first</b>, with the rare finds lifted up and every item's evidence one click away.</p>
+
+  <div id="modebox"></div>
+
+  <section class="card" id="askcard">
+    <div class="form">
+      <div><label for="q">Topic, person, phrase or idea</label><input id="q" placeholder="e.g. phlogiston" autocomplete="off"></div>
+      <div><label for="also">Other wordings (old spellings, languages), comma-separated</label><input id="also" placeholder="phlogistique, phlogistic"></div>
+      <div><label for="after">From year</label><input id="after" inputmode="numeric" placeholder="any"></div>
+      <div><label for="before">To year</label><input id="before" inputmode="numeric" placeholder="any"></div>
+      <div><label for="limit">Per source</label><input id="limit" inputmode="numeric" value="25"></div>
+      <div><label for="vn">Deep checks</label><input id="vn" inputmode="numeric" value="40"></div>
+      <div><button class="go" id="go">Hunt ▸</button></div>
+    </div>
+    <div class="chips" id="srcchips" aria-label="Sources to ask (click to switch off)"></div>
+    <div class="filters"><label class="small muted" for="runsel">Past hunts:</label><select id="runsel"><option value="">(none yet)</option></select>
+      <button id="openrun">Open</button><span class="small muted">· or drop a <code>run.json</code> anywhere on this page</span></div>
+  </section>
+
+  <section class="card" id="live" hidden>
+    <div class="top"><div class="lbl" style="margin:0">Live: <span id="livetitle"></span></div><div class="stats" id="stats"></div></div>
+    <div class="grid2" style="margin-top:8px">
+      <div><div class="lbl">Sources at work (bar = requests answered; colour = state)</div><div class="lanes" id="lanes"></div></div>
+      <div><div class="lbl">Event stream (every request, record, rejection and check)</div><div class="ticker" id="ticker" aria-live="off"></div></div>
+    </div>
+    <div class="lbl">Arriving on the timeline (oldest left)</div><svg class="tl" id="livetl" viewBox="0 0 1000 90" aria-label="Records arriving, placed by year"></svg>
+  </section>
+
+  <section id="results" hidden>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-t="oldest">① Oldest first</button><button class="tab" data-t="timeline">Timeline</button>
+      <button class="tab" data-t="rare">② Rare finds</button><button class="tab" data-t="ledger">③ Verification ledger</button>
+      <button class="tab" data-t="analysis">Analysis</button><button class="tab" data-t="export">Export &amp; hand-off</button>
+    </div>
+    <div class="card" style="margin-top:0;border-top-left-radius:0">
+      <div class="filters" id="filters">
+        <label title="the search words are in the title or summary; untick to also see full-text mentions (some key sources hide there)"><input type="checkbox" id="ontopic" checked> on-topic only</label>
+        <label><input type="checkbox" id="earliest" checked> earliest version of each work</label>
+        <select id="fkind"><option value="">all kinds</option></select>
+        <select id="fgrade"><option value="">all grades</option><option>verified</option><option>corroborated</option><option>registered</option><option>single-source</option><option>flagged</option></select>
+        <input id="ftext" placeholder="filter titles, authors" style="width:180px">
+        <span class="small muted" id="fcount"></span>
+      </div>
+      <div id="view"></div>
+    </div>
+  </section>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Record details"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https?:\/\/[^\s"'<>]+$/i.test(String(u||''))?String(u):'';
+const link=(u,t)=>safe(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t||u)}</a>`:esc(t||'');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NOW=new Date().getFullYear();
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200);}
+const KCOL={book:'#e9c46a',article:'#6b93ff',preprint:'#8fb3ff',thesis:'#f4a261',report:'#e76f51',newspaper:'#d4a373',manuscript:'#ffd166',
+  map:'#90be6d',image:'#43aa8b',audio:'#f72585',video:'#b5179e',dataset:'#4cc9f0',software:'#4895ef',patent:'#adb5bd',web:'#a18cff',other:'#6c757d'};
+const GORDER=['verified','corroborated','registered','single-source','flagged'];
+let LIVE=false,SOURCES=[],OFF=new Set(),RUN=null,TAB='oldest',lanes={},liveDots=[],es=null,curRid=null;
+
+// ---------- mode: live (served by sourcehunt.py serve) or offline (file) ----------
+async function boot(){
+  try{const r=await fetch('/api/sources');if(!r.ok)throw 0;SOURCES=await r.json();LIVE=true;}catch(e){LIVE=false;}
+  if(!LIVE){$('modebox').innerHTML=`<div class="card offline small">Offline viewer: this page was opened as a file, so it can show saved hunts but not run new ones.
+    To hunt live, run <code>python3 scripts/sourcehunt.py serve</code> in the repo and open <code>http://127.0.0.1:8777</code>.
+    <div class="drop" id="drop" style="margin-top:10px">Drop a <b>run.json</b> here (from <code>research/runs/&lt;id&gt;/</code>), or <input type="file" id="file" accept=".json,application/json"></div></div>`;
+    $('askcard').hidden=true;$('file').onchange=e=>readFile(e.target.files[0]);return;}
+  renderChips();loadRuns();
+  const p=new URLSearchParams(location.search);if(p.get('run'))openRun(p.get('run'));if(p.get('q')){$('q').value=p.get('q');}
+}
+function renderChips(){$('srcchips').innerHTML=SOURCES.map(s=>`<span class="chip ${OFF.has(s.id)?'off':'on'}" data-s="${esc(s.id)}" title="${esc(s.about+' · '+s.era+' · family: '+s.family)}">${esc(s.name)}</span>`).join('');
+  $('srcchips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const s=c.dataset.s;OFF.has(s)?OFF.delete(s):OFF.add(s);renderChips();});}
+async function loadRuns(){try{const rs=await (await fetch('/api/runs')).json();
+  $('runsel').innerHTML=rs.length?rs.map(r=>`<option value="${esc(r.id)}">${esc(r.id.slice(0,15))} · ${esc(r.query)} · ${r.records} rec${r.running?' (running)':''}</option>`).join(''):'<option value="">(none yet)</option>';}catch(e){}}
+$('openrun').onclick=()=>{const v=$('runsel').value;if(v)openRun(v);};
+
+// ---------- start a hunt ----------
+$('go').onclick=startHunt;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')startHunt();});
+async function startHunt(){
+  const q=$('q').value.trim();if(!q){$('q').focus();return;}
+  const body={query:q,also:$('also').value.split(',').map(s=>s.trim()).filter(Boolean),sources:SOURCES.map(s=>s.id).filter(s=>!OFF.has(s)),
+    before:$('before').value.trim(),after:$('after').value.trim(),limit:$('limit').value.trim(),verify:$('vn').value.trim()};
+  $('go').disabled=true;
+  try{const r=await fetch('/api/hunt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();
+    if(!r.ok)throw new Error(j.error||r.status);watch(j.id,q);}catch(e){toast('Could not start: '+e.message);}
+  finally{$('go').disabled=false;}
+}
+
+// ---------- live monitoring ----------
+function watch(rid,q){
+  curRid=rid;if(es)es.close();lanes={};liveDots=[];RUN=null;$('results').hidden=true;$('live').hidden=false;$('livetitle').textContent=q||rid;
+  $('ticker').innerHTML='';$('lanes').innerHTML='';$('livetl').innerHTML='';
+  const S={req:0,resp:0,bytes:0,rec:0,rej:0,err:0,ver:0};
+  const stats=()=>$('stats').innerHTML=[['requests',S.req],['answered',S.resp],['downloaded',(S.bytes/1e6).toFixed(1)+' MB'],['records',S.rec],['rejected by gate',S.rej],['checked',S.ver],['errors',S.err]]
+    .map(([k,v])=>`<div><b>${esc(v)}</b>${esc(k)}</div>`).join('');
+  stats();
+  es=new EventSource('/api/events/'+encodeURIComponent(rid));
+  es.onmessage=m=>{let ev;try{ev=JSON.parse(m.data);}catch(e){return;}
+    const c=ev.connector||'';
+    if(ev.type==='run_start'){(ev.sources||[]).forEach(s=>lane(s.id,s.name));tick(ev,'hunt started: '+(ev.queries||[]).join(' | '));}
+    else if(ev.type==='request'){S.req++;if(lanes[c]){lanes[c].req++;lanes[c].state='work';upd(c);}tick(ev,'GET '+short(ev.url));}
+    else if(ev.type==='response'){S.resp++;S.bytes+=ev.bytes||0;if(lanes[c]){lanes[c].resp++;lanes[c].ms=ev.ms;upd(c);}tick(ev,`${ev.status} ${(ev.bytes/1024).toFixed(0)} kB in ${ev.ms} ms  ${short(ev.url)}`);}
+    else if(ev.type==='connector_start'){if(lanes[c]){lanes[c].starts++;lanes[c].state='work';upd(c);}}
+    else if(ev.type==='connector_done'){if(lanes[c]){const L=lanes[c];L.dones++;if(ev.error)L.err=ev.error;if(L.dones>=L.starts)L.state=L.err&&!L.rec?'err':'done';upd(c);}
+      tick(ev,`${c}: ${ev.records} records${ev.error?' · '+ev.error:''}${ev.query?' · '+ev.query:''}`);}
+    else if(ev.type==='record'){S.rec++;if(lanes[c]){lanes[c].rec++;upd(c);}liveDot(ev);tick(ev,`${ev.year||'????'}  ${ev.title}`);}
+    else if(ev.type==='rejected'){S.rej++;tick(ev,'REJECTED '+ev.uid+': '+ev.reason);}
+    else if(ev.type==='retry'){tick(ev,'retry '+(ev.status||'')+' '+short(ev.url));}
+    else if(ev.type==='http_error'||ev.type==='net_error'){S.err++;if(lanes[c]){lanes[c].err=(ev.status?'HTTP '+ev.status:ev.error)||'error';upd(c);}tick(ev,'ERROR '+(ev.status||ev.error||'')+' '+short(ev.url));}
+    else if(ev.type==='phase'){tick(ev,'── '+ev.name+' ──');}
+    else if(ev.type==='verify'){S.ver++;tick(ev,`${ev.grade}  ${ev.uid}`);}
+    else if(ev.type==='analysis'){tick(ev,`${ev.works} distinct works from ${ev.records} records`);}
+    else if(ev.type==='run_done'){tick(ev,`done: ${ev.records} records, ${ev.works} works`);Object.keys(lanes).forEach(k=>{if(lanes[k].state==='work')lanes[k].state='done';upd(k);});}
+    stats();};
+  es.addEventListener('end',()=>{es.close();setTimeout(()=>openRun(rid,true),300);loadRuns();});
+  es.onerror=()=>{};
+}
+function lane(id,name){lanes[id]={name,req:0,resp:0,rec:0,starts:0,dones:0,state:'idle',err:'',ms:0};
+  const d=document.createElement('div');d.className='lane';d.id='lane-'+id;
+  d.innerHTML=`<div><span class="dot"></span>${esc(name)}</div><div><div class="bar"><i></i></div><div class="st"></div></div><div class="n">0</div><div class="n small muted">–</div>`;$('lanes').appendChild(d);}
+function upd(id){const L=lanes[id],d=$('lane-'+id);if(!d)return;d.className='lane '+(L.state==='work'?'work':L.state==='done'?'done':L.state==='err'?'err':'');
+  d.querySelector('i').style.width=(L.req?Math.min(100,100*L.resp/L.req):0)+'%';
+  d.querySelector('.st').textContent=L.err?L.err:`${L.resp}/${L.req} answered`+(L.ms?` · ${L.ms} ms`:'');
+  d.children[2].textContent=L.rec;d.children[3].textContent=L.state==='done'?'done':L.state==='err'?'failed':L.state==='work'?'working':'–';}
+function short(u){try{const x=new URL(u);return x.host+x.pathname.slice(0,40)+(x.search?'?…':'');}catch(e){return String(u||'').slice(0,60);}}
+function tick(ev,txt){const t=$('ticker'),d=document.createElement('div');d.className='e-'+ev.type;d.textContent=(ev.t||'').slice(11,19)+'  '+txt;t.appendChild(d);
+  while(t.children.length>400)t.removeChild(t.firstChild);t.scrollTop=t.scrollHeight;}
+function liveDot(ev){if(!ev.year)return;liveDots.push(ev);const svg=$('livetl');
+  const ys=liveDots.map(e=>e.year),lo=Math.min(...ys,NOW-50),x=y=>20+960*(y-lo)/Math.max(1,NOW-lo);
+  svg.innerHTML=axis(lo,90,x)+liveDots.map((e,i)=>`<circle cx="${x(e.year).toFixed(1)}" cy="${(14+((i*37)%56)).toFixed(0)}" r="3.5" fill="${KCOL[e.kind]||'#888'}" opacity=".85"><title>${esc(e.year+' · '+e.title)}</title></circle>`).join('');}
+function axis(lo,h,x){const span=NOW-lo,step=span>1500?250:span>600?100:span>250?50:span>80?20:10,t=[];for(let y=Math.ceil(lo/step)*step;y<=NOW;y+=step)t.push(y);
+  return t.map(y=>`<line x1="${x(y)}" x2="${x(y)}" y1="4" y2="${h-14}" stroke="#2a2a33"/><text x="${x(y)}" y="${h-3}" text-anchor="middle">${y}</text>`).join('');}
+
+// ---------- open a finished run ----------
+async function openRun(rid,fromLive){try{const r=await fetch('/api/run/'+encodeURIComponent(rid));if(!r.ok)throw 0;RUN=await r.json();curRid=rid;if(!fromLive)$('live').hidden=true;show();}
+  catch(e){toast('That run is not saved yet; watching it live.');watch(rid);}}
+function readFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{try{RUN=JSON.parse(rd.result);if(!RUN.records)throw 0;curRid=RUN.id;show();}catch(e){toast('Not a Source Hunt run.json');}};rd.readAsText(f);}
+document.addEventListener('dragover',e=>{e.preventDefault();$('drop')?.classList.add('over');});
+document.addEventListener('dragleave',()=>$('drop')?.classList.remove('over'));
+document.addEventListener('drop',e=>{e.preventDefault();$('drop')?.classList.remove('over');readFile(e.dataTransfer.files[0]);});
+
+function show(){
+  $('results').hidden=false;
+  const kinds=[...new Set(RUN.records.map(r=>r.kind))].sort();
+  $('fkind').innerHTML='<option value="">all kinds</option>'+kinds.map(k=>`<option>${esc(k)}</option>`).join('');
+  render();$('results').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));TAB=t.dataset.t;render();});
+['ontopic','earliest','fkind','fgrade'].forEach(id=>$(id).onchange=render);$('ftext').oninput=render;
+
+function filtered(){const ot=$('ontopic').checked,ea=$('earliest').checked,k=$('fkind').value,g=$('fgrade').value,t=$('ftext').value.trim().toLowerCase();
+  return RUN.records.filter(r=>(!ot||onT(r))&&(!ea||r.scores.earliest_in_work)&&(!k||r.kind===k)&&(!g||r.grade===g)
+    &&(!t||(r.title+' '+(r.creators||[]).join(' ')).toLowerCase().includes(t)));}
+const onT=r=>r.scores.on_topic??((r.scores.match||0)>=0.34);
+const byYear=(a,b)=>(a.year==null)-(b.year==null)||(a.year||0)-(b.year||0);
+const gchip=g=>`<span class="g g-${esc(g)}">${esc(g)}</span>`;
+const obsbar=r=>`<span class="obs"><i style="width:${r.scores.obscurity||0}%"></i></span><span class="small">${r.scores.obscurity??''}</span>`;
+const fams=r=>(r.scores.families||[]).map(f=>`<span class="fam">${esc(f)}</span>`).join('');
+
+function render(){
+  const rs=filtered();$('fcount').textContent=`${rs.length} shown of ${RUN.records.length} records`;
+  $('filters').style.display=['export','analysis','ledger'].includes(TAB)?'none':'flex';
+  const v=$('view');
+  if(TAB==='oldest')v.innerHTML=tableOf(rs.sort(byYear),'oldest');
+  else if(TAB==='rare')v.innerHTML=`<p class="note">Score 0-100 = 45% rarely cited or used + 20% found by few independent sources + 20% grey literature or non-text + 15% not English. Hover a bar for its parts.</p>`+tableOf(rs.sort((a,b)=>(b.scores.obscurity||0)-(a.scores.obscurity||0)),'rare');
+  else if(TAB==='timeline')v.innerHTML=timeline(rs);
+  else if(TAB==='ledger')v.innerHTML=ledger();
+  else if(TAB==='analysis')v.innerHTML=analysis();
+  else v.innerHTML=exportView();
+  v.querySelectorAll('[data-uid]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('a'))return;openDrawer(e.dataset.uid);});
+  v.querySelectorAll('[data-hunt]').forEach(e=>e.onclick=()=>{if(!LIVE){toast('Start the server to hunt live.');return;}$('q').value=e.dataset.hunt;$('also').value='';scrollTo({top:0,behavior:RM?'auto':'smooth'});$('q').focus();toast('Edit if you like, then press Hunt.');});
+  v.querySelectorAll('[data-also]').forEach(e=>e.onclick=()=>{const a=$('also');a.value=(a.value?a.value+', ':'')+e.dataset.also;toast('Added "'+e.dataset.also+'" as another wording.');});
+  wireExport();
+}
+function tableOf(rs,mode){if(!rs.length)return '<p class="muted">Nothing matches these filters.</p>';
+  return `<div class="tscroll"><table><thead><tr><th>Year</th><th>Title</th><th>Kind</th><th>Found by (families)</th><th>Grade</th><th>${mode==='rare'?'Rare score':'Rarely seen'}</th></tr></thead><tbody>${
+  rs.slice(0,600).map(r=>`<tr class="row" data-uid="${esc(r.uid)}"><td class="yr">${esc(r.year??'?')}${r.scores.editions_span?`<div class="small muted" title="same work appears with these dates">→${esc(r.scores.editions_span[1])}</div>`:''}</td>
+    <td>${link(r.url,r.title.slice(0,180))}<div class="small muted">${esc((r.creators||[]).slice(0,3).join('; '))}${r.venue?' · '+esc(r.venue.slice(0,80)):''}${onT(r)?'':' · <span class="warnc" title="the search words are not all in the title or summary">full-text mention</span>'}</div></td>
+    <td><span class="dot" style="background:${KCOL[r.kind]||'#888'}"></span>${esc(r.kind)}${r.language&&!/^en/i.test(r.language)?' <span class="small muted">'+esc(r.language)+'</span>':''}</td>
+    <td>${fams(r)}</td><td>${gchip(r.grade)}</td><td title="${esc(Object.entries(r.scores.obscurity_parts||{}).map(([k,v])=>k+' '+v).join(' · '))}">${obsbar(r)}</td></tr>`).join('')}</tbody></table></div>`;}
+
+function timeline(rs){const ys=rs.filter(r=>r.year);if(!ys.length)return '<p class="muted">No dated records with these filters.</p>';
+  const lo=Math.min(...ys.map(r=>r.year)),kinds=[...new Set(ys.map(r=>r.kind))],H=40+kinds.length*34,x=y=>110+870*(y-lo)/Math.max(1,NOW-lo);
+  const lanesSvg=kinds.map((k,i)=>`<text x="8" y="${30+i*34}" fill="${KCOL[k]||'#888'}">${esc(k)}</text><line x1="108" x2="985" y1="${26+i*34}" y2="${26+i*34}" stroke="#22222a"/>`).join('');
+  const dots=ys.map((r,j)=>{const i=kinds.indexOf(r.kind),rad=3+5*(r.scores.obscurity||0)/100,stroke=r.grade==='flagged'?'#f06a6a':r.grade==='verified'?'#3ac08a':'none';
+    return `<circle data-uid="${esc(r.uid)}" cx="${x(r.year).toFixed(1)}" cy="${(26+i*34+((j*7)%15)-7).toFixed(1)}" r="${rad.toFixed(1)}" fill="${KCOL[r.kind]||'#888'}" fill-opacity=".8" stroke="${stroke}" stroke-width="1.5"><title>${esc(r.year+' · '+r.title.slice(0,140)+' · '+r.grade)}</title></circle>`;}).join('');
+  return `<p class="note">Oldest at the left. One row per kind of material; dot size = rare score; green ring = verified, red ring = flagged. Click a dot for its evidence.</p>
+    <svg class="tl" viewBox="0 0 1000 ${H}">${axis(lo,H,x)}${lanesSvg}${dots}</svg>`;}
+
+function ledger(){const R=RUN.records,W=R.filter(r=>r.scores.earliest_in_work),cnt={};W.forEach(r=>cnt[r.grade]=(cnt[r.grade]||0)+1);
+  const tot=W.length||1,col={verified:'var(--good)',corroborated:'#7fd6b2',registered:'var(--accent)','single-source':'var(--muted)',flagged:'var(--bad)'};
+  const bar=`<div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin:6px 0">${GORDER.filter(g=>cnt[g]).map(g=>`<div title="${g}: ${cnt[g]}" style="width:${100*cnt[g]/tot}%;background:${col[g]}"></div>`).join('')}</div>
+    <div class="small">${GORDER.filter(g=>cnt[g]).map(g=>`${gchip(g)} ${cnt[g]}`).join(' &nbsp; ')}</div>`;
+  const checks={};R.forEach(r=>(r.checks||[]).forEach(c=>{const k=c.check;checks[k]=checks[k]||{};checks[k][c.result]=(checks[k][c.result]||0)+1;}));
+  const fl=R.filter(r=>r.grade==='flagged');
+  return `<div class="lbl">Grades of the ${W.length} distinct works</div>${bar}
+    <p class="note"><b>verified</b> = an independent registry or library confirms it AND 2+ independent source families found it · <b>corroborated</b> = 2+ families · <b>registered</b> = registry/library only · <b>single-source</b> = only its own source vouches for it (still a real, saved response) · <b>flagged</b> = a check failed. Families that share data (e.g. Open Library is part of the Internet Archive) count once.</p>
+    <div class="lbl">Checks run</div><table><thead><tr><th>Check</th><th>pass</th><th>fail</th><th>warn</th><th>info</th><th>inconclusive</th></tr></thead><tbody>${
+      Object.entries(checks).map(([k,v])=>`<tr><td>${esc(k)}</td>${['pass','fail','warn','info','inconclusive'].map(x=>`<td>${v[x]||''}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="lbl">Flagged (${fl.length})</div>${fl.length?fl.map(r=>`<div class="chk fail" data-uid="${esc(r.uid)}" style="cursor:pointer"><b>${esc(r.title.slice(0,120))}</b> (${esc(r.year??'?')}): ${esc(r.scores.grade_reason||'')}</div>`).join(''):'<p class="muted small">None.</p>'}
+    <div class="lbl">Rejected by the never-fabricate gate (${(RUN.rejected||[]).length})</div>${(RUN.rejected||[]).slice(0,50).map(x=>`<div class="chk warn small">${esc(x.uid)}: ${esc(x.reason)}</div>`).join('')||'<p class="muted small">None: every record was found in its saved response.</p>'}
+    <div class="lbl">Leads: unverified pointers, never counted as sources (${(RUN.leads||[]).length})</div>${(RUN.leads||[]).map(l=>`<div class="chk inconclusive small">${esc(l.text)} <span class="muted">(by ${esc(l.by)})</span></div>`).join('')||'<p class="muted small">None.</p>'}
+    ${LIVE?`<div class="filters"><input id="leadtxt" placeholder="note a lead to chase (a title, an archive, a name)" style="flex:1"><button id="leadbtn">Add lead</button></div>`:''}
+    <div class="lbl">Re-check everything yourself</div><p class="small">Run <code>python3 -I scripts/sourcehunt.py audit ${esc(RUN.id)}</code>: it re-hashes all ${Object.keys(RUN.ledger||{}).length} saved responses and re-finds every record inside them. Each record's drawer shows the exact public request URL and the source's raw answer.</p>`;}
+
+function analysis(){const W=RUN.records.filter(r=>r.scores.earliest_in_work&&onT(r)),cnt=(arr)=>{const m={};arr.forEach(k=>{if(k)m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+  const hb=(rows,max)=>rows.map(([k,v])=>`<div class="hbar"><span title="${esc(k)}">${esc(String(k).slice(0,16))}</span><div class="t"><i style="width:${(100*v/max).toFixed(1)}%"></i></div><span class="small">${v}</span></div>`).join('');
+  const dec=cnt(W.filter(r=>r.year).map(r=>String(Math.floor(r.year/10)*10)+'s')).sort((a,b)=>parseInt(a[0])-parseInt(b[0]));
+  const decMax=Math.max(1,...dec.map(d=>d[1]));
+  const kinds=cnt(W.map(r=>r.kind)),langs=cnt(W.map(r=>r.language||'unknown')),src={},only={};
+  RUN.records.forEach(r=>src[r.provenance.connector]=(src[r.provenance.connector]||0)+1);
+  W.forEach(r=>{if((r.found_by||[]).length===1)only[r.found_by[0]]=(only[r.found_by[0]]||0)+1;});
+  const people=cnt(W.flatMap(r=>(r.creators||[]).slice(0,3))).slice(0,14);
+  const qw=new Set((RUN.queries||[RUN.query]).join(' ').toLowerCase().split(/\W+/));
+  const STOP=new Set('the and of in on for to a an by with from at as is are its their his her de la le les des du et der die das und von zur zum il della di en el los las une un dans sur par avec pour'.split(' '));
+  const early=W.filter(r=>r.year).sort(byYear).slice(0,Math.max(15,Math.ceil(W.length/3)));
+  const words=cnt(early.flatMap(r=>r.title.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z]+/).filter(w=>w.length>4&&!STOP.has(w)&&!qw.has(w)))).filter(x=>x[1]>1).slice(0,30);
+  return `<div class="two3">
+    <div><div class="lbl">Works per decade (earliest versions, on-topic)</div>${hb(dec,decMax)||'<p class="muted small">No dated works.</p>'}</div>
+    <div><div class="lbl">What kind of material</div>${hb(kinds,Math.max(1,...kinds.map(k=>k[1])))}<div class="lbl">Languages</div>${hb(langs.slice(0,8),Math.max(1,...langs.map(k=>k[1])))}</div>
+    <div><div class="lbl">Records per source · <span title="works ONLY this source found">unique works</span></div>${Object.entries(src).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="hbar"><span>${esc(k)}</span><div class="t"><i style="width:${100*v/Math.max(...Object.values(src))}%"></i></div><span class="small">${v} · ${only[k]||0}</span></div>`).join('')}
+      <p class="note">A source with many unique works is reaching material the others miss; one with none adds little for this topic.</p></div>
+    <div><div class="lbl">Words that recur in the OLDEST titles (click to search them too)</div>${words.map(([w,n])=>`<span class="word" data-also="${esc(w)}" title="${n} early titles">${esc(w)} <span class="muted">${n}</span></span>`).join('')||'<p class="muted small">Not enough early titles yet.</p>'}
+      <p class="note">Old vocabulary is the key to older sources: adding these as "other wordings" makes the next hunt reach further back.</p></div>
+    <div><div class="lbl">People who recur (click to hunt them)</div>${people.map(([p,n])=>`<span class="word" data-hunt="${esc(p)}">${esc(p)} <span class="muted">${n}</span></span>`).join('')||'<p class="muted small">No repeated names.</p>'}</div>
+  </div>`;}
+
+function exportView(){return `<div class="filters"><button data-x="csv">⤓ CSV</button><button data-x="bib">⤓ BibTeX</button><button data-x="json">⤓ run.json</button><button data-x="md">⤓ Report (.md)</button><button data-x="copy">📋 Copy brief for the research lead</button></div>
+  <p class="note">The brief hands this hunt to the agent team in Claude Code (run <code>claude --agent research-lead</code> in the repo). The agents read the strongest sources, chase leads, and feed anchored quotes into Synoptic.</p>
+  <pre class="brief" id="brieftxt">${esc(brief())}</pre>`;}
+function brief(){const W=RUN.records.filter(r=>r.scores.earliest_in_work&&onT(r)).sort(byYear);
+  const rare=[...W].sort((a,b)=>(b.scores.obscurity||0)-(a.scores.obscurity||0)).slice(0,10);
+  const L=[`# Brief for the research lead`,`Source Hunt run ${RUN.id} · query: ${RUN.query}${(RUN.queries||[]).length>1?' · wordings: '+RUN.queries.join(', '):''}`,
+    `Saved at research/runs/${RUN.id}/ (run.json, raw/, report.md). Re-check: python3 -I scripts/sourcehunt.py audit ${RUN.id}`,'',
+    `## Oldest first (earliest version of each on-topic work)`];
+  W.slice(0,20).forEach(r=>L.push(`- ${r.year??'?'} · ${r.title.slice(0,140)} · ${r.kind} · ${r.grade} · ${r.url}`));
+  L.push('',`## Rare finds`);rare.forEach(r=>L.push(`- [${r.scores.obscurity}] ${r.year??'?'} · ${r.title.slice(0,140)} · ${r.url}`));
+  const fl=RUN.records.filter(r=>r.grade==='flagged');if(fl.length){L.push('',`## Flagged`);fl.forEach(r=>L.push(`- ${r.title.slice(0,120)}: ${r.scores.grade_reason}`));}
+  if((RUN.leads||[]).length){L.push('',`## Leads (unverified)`);RUN.leads.forEach(l=>L.push(`- ${l.text} (by ${l.by})`));}
+  L.push('',`## Please`,`1. Push the timeline further back: find older wordings, languages and archives; re-hunt with --also.`,
+    `2. Read the oldest and the rarest items; confirm dates and authorship from the scans themselves.`,
+    `3. Chase leads only through sourcehunt.py (hunt or add-url); never cite a lead or anything not in the run.`,
+    `4. Put the sources worth keeping into Synoptic and anchor claims to verbatim quotes.`,
+    `5. Report with the usual sureness labels and say which sources were used and which were not.`);
+  return L.join('\n');}
+function wireExport(){document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x,R=RUN.records;
+  if(x==='copy'){navigator.clipboard.writeText(brief()).then(()=>toast('Brief copied.'),()=>toast('Copy failed; select the text instead.'));return;}
+  if(x==='json')return dl(`run-${RUN.id}.json`,JSON.stringify(RUN,null,1),'application/json');
+  if(x==='csv'){const cols=['year','title','kind','creators','venue','language','grade','obscurity','found_by','url','doi','request_url','retrieved_at','sha256'];
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    return dl(`hunt-${RUN.id}.csv`,[cols.join(',')].concat(R.map(r=>[r.year,r.title,r.kind,(r.creators||[]).join('; '),r.venue,r.language,r.grade,r.scores.obscurity,(r.found_by||[]).join(' '),r.url,(r.identifiers||{}).doi,r.provenance.request_url,r.provenance.retrieved_at,r.provenance.response_sha256].map(q).join(','))).join('\n'),'text/csv');}
+  if(x==='bib'){const bib=R.filter(r=>r.scores.earliest_in_work).map((r,i)=>{const k=(String((r.creators||[''])[0]).split(/[ ,]/)[0]||'anon').replace(/[^A-Za-z]/g,'')+(r.year||'nd')+'_'+i;
+      const typ={book:'book',article:'article',thesis:'phdthesis',report:'techreport'}[r.kind]||'misc';const f=(n,v)=>v?`  ${n} = {${String(v).replace(/[{}]/g,'')}},\n`:'';
+      return `@${typ}{${k},\n${f('title',r.title)}${f('author',(r.creators||[]).join(' and '))}${f('year',r.year)}${f('journal',typ==='article'?r.venue:'')}${f('publisher',typ==='book'?r.venue:'')}${f('doi',(r.identifiers||{}).doi)}${f('url',r.url)}${f('note','Source Hunt '+RUN.id+'; grade '+r.grade)}}`;}).join('\n\n');
+    return dl(`hunt-${RUN.id}.bib`,bib,'application/x-bibtex');}
+  if(x==='md')return dl(`report-${RUN.id}.md`,brief(),'text/markdown');});}
+function dl(n,t,ty){const b=new Blob([t],{type:ty}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
+
+// ---------- record drawer: everything needed to re-check one item ----------
+function idLinks(ids){const L={doi:v=>'https://doi.org/'+v,ia:v=>'https://archive.org/details/'+v,openlibrary:v=>'https://openlibrary.org/works/'+v,
+  pmid:v=>'https://pubmed.ncbi.nlm.nih.gov/'+v,pmcid:v=>'https://europepmc.org/article/PMC/'+v,arxiv:v=>'https://arxiv.org/abs/'+v,osti:v=>'https://www.osti.gov/biblio/'+v,
+  oclc:v=>'https://search.worldcat.org/title/'+v,isbn:v=>'https://openlibrary.org/isbn/'+v,zenodo:v=>'https://zenodo.org/records/'+v,openalex:v=>'https://openalex.org/'+v,ntrs:v=>'https://ntrs.nasa.gov/citations/'+v};
+  return Object.entries(ids||{}).map(([k,v])=>`<span class="fam">${esc(k)}</span> ${L[k]?link(L[k](encodeURI(String(v))),String(v)):esc(v)}`).join('<br>');}
+function openDrawer(uid){const r=RUN.records.find(x=>x.uid===uid);if(!r)return;const d=$('drawer'),p=r.provenance;
+  const wit=RUN.records.filter(x=>x.cluster===r.cluster&&x.uid!==r.uid).sort(byYear);
+  d.innerHTML=`<div class="top"><span class="yr" style="font-size:18px">${esc(r.year??'?')}</span><button id="dclose">✕ close</button></div>
+    <h3>${esc(r.title)}</h3><div class="small muted">${esc((r.creators||[]).join('; '))}</div>
+    <div style="margin:8px 0">${gchip(r.grade)} <span class="small muted">${esc(r.scores.grade_reason||'')}${r.scores.grade_from_work?' (shared from another witness of the same work)':''}</span></div>
+    <div class="kv"><div>kind</div><div>${esc(r.kind)}${r.language?' · '+esc(r.language):''}</div><div>published in</div><div>${esc(r.venue||'–')}</div>
+      <div>date as given</div><div>${esc(r.date||'–')}</div><div>open</div><div>${link(r.url,'landing page')}${r.access_url?' · '+link(r.access_url,'file / full text'):''}</div>
+      <div>identifiers</div><div>${idLinks(r.identifiers)||'–'}</div><div>cited by</div><div>${esc(r.cited_by??r.scores.cited_by_work??'unknown')}</div>
+      <div>rare score</div><div>${obsbar(r)} <span class="small muted">${esc(Object.entries(r.scores.obscurity_parts||{}).map(([k,v])=>k+' '+v).join(' · '))}</span></div>
+      <div>found by</div><div>${esc((r.found_by||[]).join(', '))} ${fams(r)}</div></div>
+    ${r.snippet?`<div class="lbl">Summary from the source</div><div class="small">${esc(r.snippet)}</div>`:''}
+    <div class="lbl">Provenance (where this record came from)</div>
+    <div class="kv"><div>source</div><div>${esc(p.connector)}</div><div>request</div><div style="word-break:break-all">${link(p.request_url,p.request_url)}</div>
+      <div>retrieved</div><div>${esc(p.retrieved_at)} · HTTP ${esc(p.http_status)}</div><div>response</div><div>sha256 ${esc(p.response_sha256.slice(0,20))}… ${LIVE?`· <a href="/api/raw/${encodeURIComponent(RUN.id)}/${esc(p.response_sha256)}" target="_blank" rel="noopener">raw answer</a>`:''}</div></div>
+    <div class="lbl">Checks (each has a link to repeat it yourself)</div>${(r.checks||[]).map(c=>`<div class="chk ${esc(c.result)}"><b>${esc(c.check)}</b>: ${esc(c.result)} · ${esc(c.detail)} ${c.recheck?link(c.recheck,'↗ re-check'):''}</div>`).join('')}
+    ${wit.length?`<div class="lbl">Other witnesses of the same work (${wit.length})</div>${wit.map(w=>`<div class="small"><span class="yr">${esc(w.year??'?')}</span> ${link(w.url,w.title.slice(0,110))} <span class="muted">(${esc(w.provenance.connector)})</span></div>`).join('')}`:''}
+    <div class="filters" style="margin-top:12px">${(r.creators||[])[0]?`<button data-hunt2="${esc(r.creators[0])}">Hunt this author</button>`:''}<button data-hunt2="${esc(r.title.split(/[.:;]/)[0].slice(0,80))}">Hunt this title</button></div>`;
+  d.classList.add('open');$('dclose').onclick=()=>d.classList.remove('open');
+  d.querySelectorAll('[data-hunt2]').forEach(b=>b.onclick=()=>{d.classList.remove('open');if(!LIVE){toast('Start the server to hunt live.');return;}$('q').value=b.dataset.hunt2;$('also').value='';scrollTo({top:0,behavior:RM?'auto':'smooth'});$('q').focus();toast('Press Hunt to follow this thread.');});}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('drawer').classList.remove('open');});
+document.addEventListener('click',async e=>{if(e.target.id==='leadbtn'){const t=$('leadtxt').value.trim();if(!t)return;
+  const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({run:RUN.id,text:t,by:'you'})});
+  if(r.ok){RUN.leads=(RUN.leads||[]).concat([{text:t,by:'you',status:'unverified lead'}]);render();toast('Lead noted. It is not a source until a hunt finds it.');}}});
+boot();
+</script>
+</body>
+</html>
