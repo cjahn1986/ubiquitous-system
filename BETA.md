@@ -42,7 +42,10 @@ lookups need a connection; the tools themselves don't).
 - Load example data in Pattern Tracker first, then ask "Is my sleep data cyclical?": it should find the
   weekly rhythm and test it against 1,000 shuffles.
 - **Copy brief** → paste into Claude Code in this repo. Does the real conductor verify and correct it?
-  Paste its answer back; it's kept in the journal.
+  It should end with a small JSON block (the brief asks for it). **Paste its whole reply back**: the
+  Orchestra matches it to your question by its answer-back id and shows the team's answer, including
+  *where the browser twins were wrong*. For an older question, use "Paste a team answer for an earlier
+  question" under the journal. Anything without the block is saved as plain text.
 
 **Pattern Tracker** (`pattern-tracker.html`)
 - Click "Load example data" — trends, a ~weekly cycle, a sleep↔mood correlation, and an
