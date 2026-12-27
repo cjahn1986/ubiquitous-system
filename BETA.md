@@ -11,9 +11,15 @@ except the public APIs; your tracked concepts live only in your browser.
 2. **Local server (most reliable):**
    ```bash
    git clone https://github.com/cjahn1986/ubiquitous-system
-   cd ubiquitous-system/tools && python3 -m http.server 8000
+   ```
+   ```bash
+   cd ubiquitous-system/tools && python3 -m http.server 8000 --bind 127.0.0.1
    ```
    then open `http://localhost:8000/`. (A served origin is required for install/offline.)
+   Start the server from inside `tools/`, and keep `--bind 127.0.0.1`: `http.server` shares
+   the folder it is started in, and without `--bind` it listens on every network interface,
+   so starting it in your home folder would offer your whole home folder to your network.
+   Stop it with Ctrl+C.
 3. **Just a file:** download `tools/index.html` and open it. Works, but no install/offline,
    and some browsers block cross-site API calls from `file://`.
 

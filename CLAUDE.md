@@ -11,6 +11,7 @@ tools/               self-contained browser apps (no build, no deps, open in a b
 scripts/             Python helpers the agents run (stack: `pip install -r requirements.txt`)
 requirements.txt     the Python stack, annotated by which script/agent uses each package
 README.md            human-facing overview
+synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BRIEF.md, tests; `syn` CLI)
 ```
 
 ## Agents

@@ -14,17 +14,31 @@ Claude Code subagents for chemistry, for botany / molecular biology / pharmacolo
 | `.claude/agents/botanist-pharmacologist.md` | The `botanist-pharmacologist` subagent: botany, ethnobotany, phytochemistry, molecular biology, pharmacology and toxicology |
 | `.claude/skills/chem-tools/SKILL.md` | The `chem-tools` skill: tells Claude when and how to use the toolkit |
 | `.claude/skills/chem-tools/chemtool.py` | The toolkit script |
+| `synoptic/` | **Synoptic**: a local research platform (document library with OCR, quote-anchored claims, entities, research questions laid side by side, citations and provenance reports, a bridge to `scripts/patterns.py` and `analogy.py`, assisted extraction with an owner review queue, the `syn` gateway and a dashboard). See `synoptic/README.md` |
 
 ## Setup
 
+Use a virtual environment: Ubuntu 23.04+, Debian 12+ and recent Fedora and Homebrew Pythons refuse a
+system-wide `pip install` with `error: externally-managed-environment` (PEP 668). On Ubuntu/Debian,
+first `sudo apt install python3-venv python3-full`. Then, from the repository folder:
+
 ```bash
-python3 -m venv .venv && source .venv/bin/activate   # optional: a separate "toolbox" for this project
-pip install -r requirements.txt
+python3 -m venv .venv
 ```
 
-`requirements.txt` lists the whole stack, with notes on which script uses what. In Claude Code **cloud**
+```bash
+source .venv/bin/activate
+```
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+`requirements.txt` lists the whole stack, with notes on which script uses what. Activate the venv again
+(`source .venv/bin/activate`) in each new terminal before running `scripts/`. In Claude Code **cloud**
 sessions you don't need to do anything: a startup hook (`.claude/settings.json` → `scripts/install_pkgs.sh`)
 installs it automatically, and it does nothing on your own computer.
+Synoptic has its own one-step installer: see [`synoptic/README.md`](synoptic/README.md).
 
 Name lookups use PubChem, so `pubchem.ncbi.nlm.nih.gov` must be reachable (in Claude Code cloud environments, add it to the allowed hosts).
 
