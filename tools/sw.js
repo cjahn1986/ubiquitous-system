@@ -1,5 +1,5 @@
 // Ubiquitous System — service worker (offline app shell)
-const CACHE = 'ubiq-v3';
+const CACHE = 'ubiq-v4';
 const ASSETS = ['index.html', 'orchestra.html', 'pattern-tracker.html', 'node-explorer.html',
                 'decision-matrix.html', 'manifest.webmanifest', 'icon.svg'];
 

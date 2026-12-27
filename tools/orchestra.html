@@ -259,7 +259,7 @@ const PCAUTO='https://pubchem.ncbi.nlm.nih.gov/rest/autocomplete/compound/';
 const GBIF='https://api.gbif.org/v1/';
 const CHEMBL='https://www.ebi.ac.uk/chembl/api/data/';
 const EPMC='https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=1&resultType=idlist&query=';
-const epmcCount=q=>jget(EPMC+enc(q)).then(d=>+d.hitCount||0);
+const epmcCount=q=>jget(EPMC+enc(q),25000).then(d=>+d.hitCount||0);   // Europe PMC is often slow: give it longer
 const epmcLink=q=>'https://europepmc.org/search?query='+enc(q);
 
 // ---------- language helpers ----------
@@ -304,25 +304,47 @@ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function pear(a,b){const ma=mean(a),mb=mean(b);let n=0,da=0,db=0;for(let i=0;i<a.length;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2;}return da&&db?n/Math.sqrt(da*db):0;}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
 function autoc(y,lag){const m=mean(y);let n=0,d=0;for(let i=0;i<y.length;i++)d+=(y[i]-m)**2;for(let i=0;i<y.length-lag;i++)n+=(y[i]-m)*(y[i+lag]-m);return d?n/d:0;}
-function bestLag(y){let b={lag:0,ac:-2};for(let l=2;l<=Math.floor(y.length/2);l++){const a=autoc(y,l);if(a>b.ac)b={lag:l,ac:a};}return b;}
+// a cycle must show a local PEAK in the autocorrelation; a trend or drift only decays (audit: pattern-theorist)
+function bestLag(y){const L=Math.floor(y.length/2),A=[];for(let l=1;l<=L+1&&l<y.length;l++)A[l]=autoc(y,l);
+  let b={lag:0,ac:0};for(let l=2;l<=L;l++){const a=A[l];if(a>A[l-1]&&(A[l+1]===undefined||a>=A[l+1])&&a>b.ac)b={lag:l,ac:a};}return b;}
+function detrend(y){const n=y.length,mx=(n-1)/2,my=mean(y);let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(i-mx)*(y[i]-my);sxx+=(i-mx)**2;}const b=sxx?sxy/sxx:0;return y.map((v,i)=>v-my-b*(i-mx));}
+// bias-corrected lag-1 memory of the detrended values: how much each value leans on the last
+function wander(y){const n=y.length,r=autoc(detrend(y),1);return Math.min(.95,Math.max(0,r+(1+3*r)/n));}
+// effective-sample-size t-test: does r survive once neighbouring values are not counted as independent?
+function neffOK(r,n,rho){const ne=Math.max(3,n*(1-rho)/(1+rho)),df=ne-2,t=Math.abs(r)*Math.sqrt(df)/Math.sqrt(Math.max(1e-9,1-r*r));return t>1.96+2.4/df+2.9/(df*df);}
 const extreme=(D,v,obs)=>D.two?Math.abs(v)>=Math.abs(obs)-1e-12:v>=obs-1e-12;
 function nullTest(D,N=1000){const obs=D.stat(D.y),nul=new Float32Array(N);let k=0;
-  for(let t=0;t<N;t++){nul[t]=D.stat(shuffle(D.y));if(extreme(D,nul[t],obs))k++;}
+  for(let t=0;t<N;t++){nul[t]=D.draw?D.draw():D.stat(shuffle(D.y));if(extreme(D,nul[t],obs))k++;}
   return{obs,nul,k,N,p:(k+1)/(N+1)};}
 
 // ---------- chemistry helpers ----------
-const AW={H:1.008,He:4.0026,Li:6.94,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Na:22.99,Mg:24.305,Al:26.982,Si:28.085,P:30.974,
-  S:32.06,Cl:35.45,K:39.098,Ca:40.078,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,Se:78.971,Br:79.904,Ag:107.87,
-  Sn:118.71,I:126.9,Au:196.97,Hg:200.59,Pb:207.2};
+const AW={H:1.008,He:4.0026,Li:6.94,Be:9.0122,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.18,Na:22.99,Mg:24.305,Al:26.982,Si:28.085,P:30.974,
+  S:32.06,Cl:35.45,Ar:39.95,K:39.098,Ca:40.078,Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,
+  Ga:69.723,Ge:72.63,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,Nb:92.906,Mo:95.95,Ru:101.07,Rh:102.91,
+  Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,Sn:118.71,Sb:121.76,Te:127.6,I:126.9,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,
+  Nd:144.24,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.5,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,
+  Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,Hg:200.59,Tl:204.38,Pb:207.2,Bi:208.98,Th:232.04,Pa:231.04,U:238.03,D:2.014};
 const CPK={H:'#f2f2f2',C:'#909090',N:'#3050f8',O:'#ff0d0d',F:'#90e050',Cl:'#1ff01f',Br:'#a62929',I:'#940094',S:'#ffff30',P:'#ff8000',
   Na:'#ab5cf2',K:'#8f40d4',Mg:'#8aff00',Ca:'#3dff00',Fe:'#e06633',Cu:'#c88033',Zn:'#7d80b0',Si:'#f0c8a0',B:'#ffb5b5',Li:'#cc80ff'};
-function parseFormula(f){const out={};String(f).replace(/[+-]\d*$/,'').replace(/([A-Z][a-z]?)(\d*)/g,(_,el,n)=>{out[el]=(out[el]||0)+(n?+n:1);});return out;}
-const fmtFormula=f=>esc(f).replace(/(\d+)/g,'<sub>$1</sub>');
+function parseFormula(f){const out={};String(f).split('.').forEach(part=>{part=part.replace(/[+-]\d*$/,'');const m=part.match(/^(\d+)(.*)$/),k=m?+m[1]:1;
+  (m?m[2]:part).replace(/([A-Z][a-z]?)(\d*)/g,(_,el,n)=>{out[el]=(out[el]||0)+k*(n?+n:1);});});return out;}
+// ion charge as a superscript (PubChem writes sulfate as O4S-2)
+const fmtFormula=f=>{const s=String(f),m=s.match(/([+-])(\d*)$/),body=m?s.slice(0,-m[0].length):s;return esc(body).replace(/(\d+)/g,'<sub>$1</sub>')+(m?'<sup>'+(m[2]||'')+m[1]+'</sup>':'');};
 const ALIAS={'baking soda':'sodium bicarbonate','table salt':'sodium chloride','salt':'sodium chloride','vinegar':'acetic acid',
   'sugar':'sucrose','table sugar':'sucrose','vitamin c':'ascorbic acid','vitamin d':'cholecalciferol','bleach':'sodium hypochlorite',
-  'chalk':'calcium carbonate','lye':'sodium hydroxide','dry ice':'carbon dioxide','epsom salt':'magnesium sulfate','alcohol':'ethanol',
-  'rust':'iron(III) oxide','msg':'monosodium glutamate','limestone':'calcium carbonate','cbd':'cannabidiol','thc':'tetrahydrocannabinol'};
-const NOTCHEM=new Set(['DNA','RNA','USA','UK','EU','AI','OK','TV','PC','ID','IQ','CEO','FAQ','PDF','ADHD','IBS']);
+  'chalk':'calcium carbonate','lye':'sodium hydroxide','dry ice':'carbon dioxide','epsom salt':'magnesium sulfate heptahydrate','alcohol':'ethanol',
+  'rust':'iron(III) oxide','msg':'monosodium glutamate','limestone':'calcium carbonate','cbd':'cannabidiol','thc':'tetrahydrocannabinol',
+  'laughing gas':'nitrous oxide','washing soda':'sodium carbonate','quicklime':'calcium oxide','slaked lime':'calcium hydroxide','gypsum':'calcium sulfate dihydrate',
+  'plaster of paris':'calcium sulfate hemihydrate','cream of tartar':'potassium bitartrate','quartz':'silicon dioxide','paracetamol':'acetaminophen',
+  'tylenol':'acetaminophen','advil':'ibuprofen','vitamin a':'retinol','vitamin e':'alpha-tocopherol','vitamin b12':'cyanocobalamin','vitamin b1':'thiamine'};
+const ALIAS_NOTE={'rust':'Rust is really a hydrated mix of iron oxides; this is the main one.','bleach':'Household bleach is about 3-8% of this in water.',
+  'vinegar':'Vinegar is about 4-8% of this in water.','vitamin d':'This is vitamin D3; D2 (ergocalciferol) also counts as vitamin D.',
+  'alcohol':'Drinking alcohol is ethanol; other alcohols exist and are toxic.','chalk':'Natural chalk is this; many blackboard chalks are calcium sulfate.',
+  'lye':'Lye can also mean potassium hydroxide.'};
+const NOTCHEM=new Set(['DNA','RNA','USA','UK','EU','AI','OK','TV','PC','ID','IQ','CEO','FAQ','PDF','ADHD','IBS','FDA','WHO','CDC','NIH','NHS','NASA',
+  'HIV','AIDS','PTSD','OCD','COVID','UV','LED','GPS','USB','MRI','CT','ER','IV','BMI','DIY','ASAP','LOL','BBC']);
+// a typed formula such as H2O or NaCl: every symbol is a real element
+const isFormula=w=>/^([A-Z][a-z]?\d*){2,}$/.test(w)&&(w.match(/[A-Z][a-z]?/g)||[]).every(e=>AW[e])&&(/\d/.test(w)||/[A-Z].*[A-Z]/.test(w));
 const PROPS='Title,MolecularFormula,MolecularWeight,XLogP,TPSA,HBondDonorCount,HBondAcceptorCount,InChIKey,IUPACName';
 
 const aliasHits=q=>{const K=textKey(q);return Object.keys(ALIAS).filter(k=>K.low.includes(' '+k+' ')).sort((a,b)=>b.length-a.length);};
@@ -330,7 +352,7 @@ async function resolveCompounds(cands,q){
   const used=new Set(),picks=[];let failed=false;
   const take=(c,name,strict)=>{const ws=c.toLowerCase().split(' ');if(ws.some(w=>used.has(w)))return;ws.forEach(w=>used.add(w));picks.push({c,name,strict});};
   aliasHits(q).forEach(k=>take(k,ALIAS[k]));
-  words(q).filter(w=>/^[A-Z0-9-]{2,7}$/.test(w)&&/[A-Z]{2}/.test(w)&&!NOTCHEM.has(w)).forEach(w=>take(w,w));
+  words(q).filter(w=>(isFormula(w)||(/^[A-Z0-9-]{2,7}$/.test(w)&&/[A-Z]{2}/.test(w)))&&!NOTCHEM.has(w)).forEach(w=>take(w,w));
   const tries=cands.filter(c=>c.length>=4&&!c.toLowerCase().split(' ').some(w=>used.has(w))).slice(0,6);
   const checks=await Promise.all(tries.map(async c=>{const low=c.toLowerCase();
     try{const d=await pcget(PCAUTO+enc(low)+'/json?limit=8');
@@ -342,9 +364,12 @@ async function resolveCompounds(cands,q){
     .catch(e=>{if(!/HTTP 404/.test(e.message))failed=true;return null;})));
   const out=got.filter(Boolean).slice(0,2).map(m=>{
     const r={cid:m.CID,title:m.Title||m.asked,asked:m.asked,formula:m.MolecularFormula,mw:+m.MolecularWeight,xlogp:m.XLogP??null,
-      tpsa:m.TPSA??null,hbd:m.HBondDonorCount??0,hba:m.HBondAcceptorCount??0,inchikey:m.InChIKey,iupac:m.IUPACName||''};
-    const rules=[r.mw<=500,r.xlogp==null?null:r.xlogp<=5,r.hbd<=5,r.hba<=10];
-    r.lip={pass:rules.filter(x=>x===true).length,known:rules.filter(x=>x!==null).length};
+      tpsa:m.TPSA??null,hbd:m.HBondDonorCount??null,hba:m.HBondAcceptorCount??null,inchikey:m.InChIKey,iupac:m.IUPACName||''};
+    // the rule of five was fitted on drug-like organic molecules only: skip it for salts, metals, gases, tiny molecules (audit: chemist)
+    const comp=parseFormula(r.formula),ORG=new Set(['C','H','N','O','S','P','F','Cl','Br','I','B','Si','Se']);
+    r.druglike=comp.C>0&&comp.H>0&&r.mw>=100&&Object.keys(comp).every(e=>ORG.has(e))&&!/[+-]\d*$/.test(r.formula);
+    const rules=[r.mw<=500,r.xlogp==null?null:r.xlogp<=5,r.hbd==null?null:r.hbd<=5,r.hba==null?null:r.hba<=10];
+    r.lip={pass:rules.filter(x=>x===true).length,known:rules.filter(x=>x!==null).length,miss:rules.filter(x=>x===false).length};
     return r;});
   out.failed=failed&&!out.length;return out;
 }
@@ -352,13 +377,14 @@ async function resolveTaxon(cands){
   const tries=cands.filter(c=>c.length>=4).slice(0,5);
   const found=await Promise.all(tries.map(async c=>{
     const lw=c.toLowerCase(),forms=[...new Set([lw,singular(lw),lw+'s'])];
-    try{const d=await jget(GBIF+'species/search?qField=VERNACULAR&status=ACCEPTED&limit=12&q='+enc(singular(lw)));
+    try{const d=await jget(GBIF+'species/search?qField=VERNACULAR&status=ACCEPTED&datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&limit=12&q='+enc(singular(lw)));
       for(const r of d.results||[]){
         const vn=(r.vernacularNames||[]).filter(v=>!v.language||/^en/.test(v.language)).map(v=>String(v.vernacularName).toLowerCase());
         if(forms.some(f=>vn.includes(f))&&(r.nubKey||r.key))return{key:r.nubKey||r.key,asked:c,vernacular:singular(lw)};}
     }catch(e){}
-    if(/^[A-Z][a-z]+( [a-z]+)?$/.test(c)){
-      try{const m=await jget(GBIF+'species/match?strict=true&name='+enc(c));
+    const cc=/^[a-z]+ [a-z]+$/i.test(c)?c.charAt(0).toUpperCase()+c.slice(1).toLowerCase():c;   // "hypericum perforatum" works too
+    if(/^[A-Z][a-z]+( [a-z]+)?$/.test(cc)){
+      try{const m=await jget(GBIF+'species/match?strict=true&name='+enc(cc));
         if(m.matchType==='EXACT'&&['Plantae','Fungi','Protozoa','Chromista'].includes(m.kingdom))return{key:m.usageKey,asked:c};}catch(e){}}
     return null;}));
   const hit=found.find(Boolean);if(!hit)return null;
@@ -379,31 +405,31 @@ async function resolveWiki(c){
 const LENSES=[
  {k:'cycle',name:'Cycle / rhythm',plain:'it repeats on a schedule',qt:'rhythm',
   cues:cue('cycl:1 rhythm:1 daily:1 =day:.6 night:.8 sleep:1 circadian:1.5 season:1 week:.8 month:.6 annual:.8 tide:1 oscillat:1 repeat:1 period:.6 wave:.6 clock:1 bloom:.8 moon:.8 migrat:.8'),
-  twins:['circadian clocks','predator–prey swings','business cycles','tides'],nul:'Shuffle the order. A real cycle disappears when the sequence is scrambled.',tool:['pattern-tracker.html','Pattern Tracker']},
+  twins:['circadian clocks','predator-prey swings','business cycles','tides'],nul:'Remove any trend first, then shuffle. A real cycle shows a repeating peak at the same lag; a trend or slow drift also vanishes when scrambled, so that alone proves nothing.',tool:['pattern-tracker.html','Pattern Tracker']},
  {k:'network',name:'Network',plain:'many parts linked, and a few hubs matter most',qt:'network',
   cues:cue('network:1.5 connect:1 link:.6 =web:.8 hub:1 node:1 graph:.8 =map:.8 route:1 subway:1.2 transit:1.2 internet:1 social:.8 spread:.5 mycel:1.2 neuron:1 brain:.6 trade:.8 supply:.6 rail:1 road:.6'),
-  twins:['mycorrhizal fungal webs','airline hub maps','the brain’s wiring','the internet'],nul:'Compare it with a random network that has the same number of links.',tool:['node-explorer.html','Node Explorer']},
+  twins:['mycorrhizal fungal webs','airline hub maps',"the brain's wiring",'the internet'],nul:"Compare it with random networks that keep each node's number of links (degree-preserving rewiring). Hubs that also appear there are not special.",tool:['node-explorer.html','Node Explorer']},
  {k:'scaling',name:'Scaling / power law',plain:'a few giants and many small ones',qt:'scaling',
   cues:cue('scale:.8 scaling:1.2 size:.8 city:1 cities:1 wealth:1 income:.8 earthquake:1 rank:.8 popular:.6 metabol:1 allometr:1.5 zipf:1.5 pareto:1.5 power_law:1.5 giant:.6'),
-  twins:['city sizes','word frequencies','earthquake sizes'],nul:'Check it against a lognormal. Most claimed "power laws" fail that test.',tool:['pattern-tracker.html','Pattern Tracker']},
+  twins:['city sizes','word frequencies','earthquake sizes'],nul:'Fit it properly (Clauset method) and compare with a lognormal. Often the data cannot tell them apart, so "power law" is not proven.',tool:['pattern-tracker.html','Pattern Tracker']},
  {k:'feedback',name:'Feedback loop',plain:'the output loops back and changes the input',qt:'feedback',
   cues:cue('feedback:1.5 loop:1 regulat:1 balance:.8 homeosta:1.5 control:.6 tolerance:1 addict:1 habit:1 thermostat:1.2 hormone:1 insulin:1 adapt:.8 compensat:.8 reinforc:1 spiral:.6 caffeine:.6 adenosine:.8'),
   twins:['a thermostat','blood-sugar control','habit loops'],nul:'Look for the delay: push the input, then watch the output come back.',tool:['pattern-tracker.html','Pattern Tracker']},
  {k:'threshold',name:'Threshold / tipping point',plain:'nothing, nothing, then sudden change',qt:'tipping point',
   cues:cue('threshold:1.5 tipping:1.5 sudden:1 collapse:1 trigger:1 dose:.8 toxic:.6 limit:.6 critical:.8 boil:1 melt:.8 freez:.8 avalanche:1 outbreak:1 epidem:1 crash:.8 germinat:1 fizz:.6'),
-  twins:['water coming to a boil','an epidemic taking off','a lake flipping to green'],nul:'Watch for "critical slowing down": recovery gets sluggish near the edge.',tool:['pattern-tracker.html','Pattern Tracker']},
+  twins:['water coming to a boil','an epidemic taking off','a lake flipping to green'],nul:'Watch for critical slowing down (rising variance and day-to-day memory), but test it against shuffled or trend-matched copies: many series show it without ever tipping.',tool:['pattern-tracker.html','Pattern Tracker']},
  {k:'emergence',name:'Self-organization',plain:'order appears with no one in charge',qt:'self-organization',
   cues:cue('swarm:1.5 flock:1.2 colony:1 =ant:1 ants:1 bee:1 slime:1.5 mold:.6 mould:.6 self-organ:1.5 emergen:1.5 crowd:1 market:.6 collective:1 cooperat:.8 termite:1 decentral:1.2'),
   twins:['ant colonies','slime-mold foraging','traffic jams'],nul:'Take away the simple local rule in a simulation. Does the order still appear?',tool:['node-explorer.html','Node Explorer']},
  {k:'branching',name:'Branching / fractal',plain:'the same shape at every zoom level',qt:'fractal',
   cues:cue('branch:1.2 fractal:1.5 tree:.6 river:1 lung:1 vein:.8 vessel:.8 lightning:1 coast:.8 fern:1 =root:.6 roots:.6 crack:.6 delta:.6 snowflake:1'),
-  twins:['river deltas','lungs','lightning'],nul:'Box-count the shape: a true fractal keeps the same slope across scales.',tool:['node-explorer.html','Node Explorer']},
+  twins:['river deltas','lungs','lightning'],nul:'Box-count the shape: a true fractal keeps the same slope across scales, over at least 1-2 decades of scale.',tool:['node-explorer.html','Node Explorer']},
  {k:'diffusion',name:'Diffusion / gradient',plain:'things spread from more to less',qt:'diffusion',
   cues:cue('diffus:1.5 gradient:1.2 spread:.8 absor:1 dissolv:1 smell:.6 heat:.6 concentrat:.8 osmo:1 leak:.6 soak:.6 membrane:1 pollut:.6 invasive:.8 seed:.4 dispers:1'),
-  twins:['perfume filling a room','nutrients moving through soil','a rumor spreading'],nul:'Pure diffusion spreads with the square root of time. Check the curve.',tool:['pattern-tracker.html','Pattern Tracker']},
+  twins:['perfume filling a room','nutrients moving through soil','a rumor spreading'],nul:'Pure diffusion: the distance it has spread grows with the square root of time. Check that curve.',tool:['pattern-tracker.html','Pattern Tracker']},
  {k:'competition',name:'Competition / arms race',plain:'two sides push each other to escalate',qt:'arms race',
   cues:cue('predator:1.2 prey:1.2 compet:1 arms_race:1.5 defen:1 insect:.8 pest:.8 herbivor:1 parasit:1 resist:1 antibiot:1 immune:.8 virus:.6 evol:.8 battle:.6 war:.4 poison:.8 toxin:1 alkaloid:1 nicotine:.6'),
-  twins:['predator and prey','bacteria vs antibiotics','plants vs insects'],nul:'Look for two linked cycles, offset in time (Lotka–Volterra).',tool:['pattern-tracker.html','Pattern Tracker']},
+  twins:['predator and prey','bacteria vs antibiotics','plants vs insects'],nul:'Look for two cycles offset in time (predator lagging prey), then check the offset against copies with randomised phase: unrelated cycles of the same period also look offset.',tool:['pattern-tracker.html','Pattern Tracker']},
 ];
 function lensScores(c){
   const Kq=textKey(c.q),Kx=textKey([c.wiki?.extract,c.wiki?.desc,c.taxon?.family,c.compounds.map(m=>m.title).join(' ')].join(' '));
@@ -414,41 +440,44 @@ function lensScores(c){
 // ---------- the plant-visionary's three lineages (curated, offline; history, ecology & culture) ----------
 const LINEAGES={
  poppy:{fam:'Papaveraceae',sci:'Papaver',title:'The poppy family (Papaveraceae)',
-  cues:cue('poppy:1 poppies:1 papaver:1 opium:1 papaveraceae:1 bloodroot:1 celandine:1'),
+  cues:cue('poppy:1 poppies:1 papaver:1 opium:1 papaveraceae:1 bloodroot:1 greater_celandine:1 chelidonium:1 morphin:1 laudanum:1 codeine:1 noscapin:1 sanguinar:1'),
   relatives:['opium poppy · Papaver somniferum','corn poppy · P. rhoeas','California poppy · Eschscholzia','bloodroot · Sanguinaria','greater celandine · Chelidonium'],
   timeline:[['c. 5600 BCE','Poppy seeds at Neolithic lakeside villages in Europe, e.g. La Marmotta, Italy','solid'],
-   ['c. 1804','Sertürner isolates morphine — the first alkaloid ever purified from a plant','solid'],
+   ['1804-17','Serturner isolates morphine and shows it is a plant base: the first recognized alkaloid','solid'],
    ['1839–42','First Opium War: one plant reshapes trade, empire and law','solid'],
    ['1915–21','"In Flanders Fields": red corn poppies on WWI battlefields become the symbol of remembrance','solid'],
+   ['2012','Noscapine genes found clustered in the poppy genome, the first such cluster known in this family','solid'],
    ['2018','The opium poppy genome is sequenced; key alkaloid genes sit together in a cluster','solid']],
   sparks:[['Corn poppies flood churned soil, from battlefields to roadsides. What if their long-lived seed bank could guide how we restore damaged land?','seed bank'],
-   ['Breadseed poppy is already a food crop. What if it were bred as a cold-climate oilseed crop?','oilseed'],
-   ['Poppy latex runs through a network of special tubes (laticifers). What could self-healing materials borrow from that plumbing?','laticifer'],
+   ['Breadseed poppy is already grown for seed and oil in Central Europe, and low-morphine varieties exist. What if breeding made it a safe, cold-hardy oilseed everywhere it is legal to grow?','low morphine'],
+   ['Poppy latex runs through a network of special tubes (laticifers) and seals wounds in seconds. What could self-healing materials borrow from that plumbing?','wound sealing'],
    ['Why did one red flower become a symbol across many cultures? What if symbols spread the way seeds disperse?','symbolism']]},
  cannabis:{fam:'Cannabaceae',sci:'Cannabis',title:'Cannabis & its family (Cannabaceae)',
-  cues:cue('cannabis:1 hemp:1 marijuana:1 =cbd:1 =thc:1 cannabinoid:1 hops:1 humulus:1 cannabaceae:1'),
-  relatives:['hemp & drug types · Cannabis sativa','hops · Humulus lupulus','Japanese hops · H. japonicus','hackberries · Celtis'],
+  cues:cue('cannabis:1 hemp:1 marijuana:1 =cbd:1 =thc:1 cannabinoid:1 hops:1 humulus:1 cannabaceae:1 hashish:1 cannabidiol:1 parasponia:1'),
+  relatives:['hemp & drug types · Cannabis sativa','hops · Humulus lupulus','Japanese hops · H. japonicus','hackberries · Celtis','Parasponia · nitrogen-fixing cousin'],
   timeline:[['~12,000 yrs ago','Domesticated in East Asia, according to a 2021 genome study','debated'],
    ['~500 BCE','Burned cannabis residue in wooden braziers at Jirzankal Cemetery, Pamir Mountains','solid'],
    ['1964','Gaoni & Mechoulam work out the structure of Δ9-THC','solid'],
-   ['1990','The CB1 cannabinoid receptor is cloned: the body has its own cannabinoid system','solid'],
-   ['1992','Anandamide is discovered: one of the body’s own cannabinoids','solid']],
+   ['1990','The CB1 cannabinoid receptor is cloned (Matsuda et al.): a sign the body has its own cannabinoid system','solid'],
+   ['1992',"Anandamide is discovered: one of the body's own cannabinoids",'solid']],
   sparks:[['Hemp fibre plus lime makes "hempcrete", which stores carbon. What if it replaced part of the concrete in homes?','hempcrete'],
    ['Hemp can pull heavy metals out of soil. What if polluted land were cleaned by a crop that also pays its way?','phytoremediation'],
    ['Hops and cannabis are close cousins. Which traits did they split, and why did one end up flavoring beer?','Humulus'],
-   ['The endocannabinoid system is a signalling network inside us. What else in everyday life gently tunes it?','endocannabinoid']]},
+   ['A cannabis cousin, Parasponia, is the only plant outside the legumes known to host nitrogen-fixing rhizobia in root nodules. What did the rest of the family, hemp included, lose, and could it be regained?','Parasponia'],
+   ['Retting turns hemp stalks into fibre using soil and water microbes. What if those microbes were bred like a crop?','retting']]},
  tobacco:{fam:'Solanaceae',sci:'Nicotiana',title:'Tobacco & the nightshade family (Solanaceae)',
-  cues:cue('tobacco:1 nicotian:1 nicotine:1 solanac:1 nightshade:1 datura:1 mandrake:1 belladonna:1 tomato:1 potato:1 petunia:1 eggplant:1 chili:1'),
-  relatives:['tobacco · Nicotiana tabacum','lab workhorse · N. benthamiana','tomato','potato','chili pepper','petunia'],
-  timeline:[['~12,300 yrs ago','Charred tobacco seeds at the Wishbone site, Utah: the oldest known human use','solid'],
+  cues:cue('tobacco:1 nicotian:1 nicotine:1 solanac:1 nightshade:1 datura:1 mandrake:1 belladonna:1 tomato:1 potato:1 petunia:1 eggplant:1 chili:1 cigar:1 snuff:1 =vape:1 tropane:1 scopolamin:1 atropin:1 henbane:1'),
+  relatives:['tobacco · Nicotiana tabacum','lab workhorse · N. benthamiana','tomato','potato','chili pepper','petunia','deadly nightshade · Atropa','thorn-apple · Datura'],
+  timeline:[['~12,300 yrs ago','Charred tobacco seeds in a hearth at the Wishbone site, Utah: the oldest evidence of people using tobacco','solid'],
+   ['~200,000 yrs ago','N. tabacum arises as a hybrid of two wild tobaccos, N. sylvestris and N. tomentosiformis','debated'],
    ['1560','Jean Nicot sends tobacco to the French court, giving us "Nicotiana" and "nicotine"','solid'],
    ['1828','Posselt & Reimann isolate nicotine','solid'],
    ['1892–98','Studies of tobacco mosaic disease lead to the discovery of viruses','solid'],
    ['1950','Doll & Hill (and Wynder & Graham) link smoking to lung cancer','solid']],
   sparks:[['Nicotiana benthamiana is used as a living factory for vaccines and antibodies. What if small regions could grow their own?','molecular farming'],
-   ['Tobacco mosaic virus was the first virus discovered. What if harmless plant viruses became nano-scale building blocks?','virus nanoparticle'],
-   ['Nicotine is the plant’s own insecticide, switched on when the plant is bitten. What if crops raised defenses only when attacked?','jasmonate'],
-   ['Tomato, potato, pepper and tobacco are one family. What if a useful trait could be carried across all four?','Solanaceae']]},
+   ['Tobacco mosaic virus was the first virus discovered, and engineers already use it as a nano-scale scaffold. What if crop farms grew those scaffolds as cheaply as they grow leaves?','nanotechnology'],
+   ['Wild tobacco already switches nicotine on only when bitten. What if crops could be primed to remember an attack and respond faster next season?','priming'],
+   ['Tomato, potato, pepper and tobacco are one family with closely matching genomes. What if a useful trait found in one could be carried across all four?','synteny']]},
 };
 const LIN_BY_FAM={Papaveraceae:'poppy',Cannabaceae:'cannabis',Solanaceae:'tobacco'};
 const relQ=(c,t)=>{const lt=String(t).toLowerCase();return contentWords(c.q).map(singular).filter(w=>w.length>=4&&lt.includes(w)).length;};
@@ -462,13 +491,13 @@ function lineageOf(c){
 // ---------- the agents (browser twins of the Claude Code team) ----------
 const AGENTS=[
  {id:'chemist',short:'chemist',glyph:'🔬',col:'--chem',x:118,y:150,role:'molecules, formulas, numbers',
-  cues:cue('molecul:1 compound:1 chemi:1 reaction:1 react:.6 formula:1 bond:.6 acid:.7 =ph:.5 solvent:.8 synthes:.6 element:.7 atom:.8 =ion:.5 ions:.5 oxid:.7 polymer:.8 crystal:.6 boil:.6 melt:.6 dissolv:.8 concentrat:.5 molar:1 fizz:.8 burn:.4 smell:.4 flavor:.3 colour:.3 color:.3 stable:.4 salt:.5 vitamin:.5 toxic:.3'),
+  cues:cue('molecul:1 compound:1 chemi:1 reaction:1 react:.6 formula:1 bond:.6 acid:.7 =ph:.5 solvent:.8 synthes:.6 element:.7 atom:.8 =ion:.5 ions:.5 oxid:.7 polymer:.8 crystal:.6 boil:.6 melt:.6 dissolv:.8 concentrat:.5 molar:1 fizz:.8 burn:.4 smell:.4 flavor:.3 colour:.3 color:.3 stable:.4 salt:.5 vitamin:.5 toxic:.3 metal:.6 gas:.4 electron:.7 periodic:.8 isotop:.8 radioactiv:.7 catalys:.8 corros:.7 rust:.6 ferment:.4'),
   bonus:c=>c.compounds.length?c.compounds.map(m=>[1.8,`“${m.asked}” is a compound in PubChem`]):c.aliases.map(k=>[1.2,`“${k}” is an everyday chemical`])},
  {id:'botanist-pharmacologist',short:'botanist',glyph:'🌿',col:'--bot',x:272,y:78,role:'plants, genes, how compounds act in the body',
   cues:cue('plant:1 herb:1 leaf:.7 leaves:.7 =root:.6 roots:.6 seed:.6 flower:.6 tree:.5 fung:.7 mushroom:.7 gene:1 =dna:1 =rna:1 protein:.8 cell:.6 enzyme:.8 receptor:1 drug:1 dose:.8 medic:.9 treat:.7 therap:.8 health:.6 body:.5 brain:.6 liver:.6 sleep:.5 anxi:.6 pain:.6 side_effect:.9 interact:.6 evidence:.9 studies:.5 study:.5 trial:.8 effect:.5 affect:.4 safe:.6 species:.8 grow:.5 garden:.6 photosynth:.8 poison:.6 inflamm:.6 immun:.6 diet:.5 food:.4'),
   bonus:c=>{const b=[];if(c.taxon)b.push([1.8,`“${c.taxon.asked}” is ${c.taxon.canonicalName} (GBIF)`]);if(c.compounds.length)b.push([.5,'a compound can act on the body']);return b;}},
  {id:'plant-visionary',short:'visionary',glyph:'🌺',col:'--vis',x:488,y:78,role:'poppy, cannabis, tobacco; history; bold ideas',
-  cues:cue('poppy:2 poppies:2 papaver:2 opium:1.5 cannabis:2 hemp:2 marijuana:2 =cbd:1.5 =thc:1.5 cannabinoid:1.5 hops:1.2 humulus:1.5 tobacco:2 nicotian:2 nicotine:1.5 solanac:1.5 nightshade:1.2 datura:1.2 mandrake:1.2 belladonna:1.2 history:.8 ancient:.8 culture:.6 ritual:.7 myth:.6 story:.6 future:.7 what_if:1.2 imagine:1 hypothes:.8 invent:.6 dream:.6 wild:.6 in_common:.7'),
+  cues:cue('poppy:2 poppies:2 papaver:2 opium:1.5 cannabis:2 hemp:2 marijuana:2 =cbd:1.5 =thc:1.5 cannabinoid:1.5 hops:1.2 humulus:1.5 tobacco:2 nicotian:2 nicotine:1.5 solanac:1.5 nightshade:1.2 datura:1.2 mandrake:1.2 belladonna:1.2 morphin:1.5 laudanum:1.5 codeine:1.5 noscapin:1.5 sanguinar:1.5 hashish:1.5 cannabidiol:1.5 parasponia:1.5 cigar:1.5 snuff:1.5 =vape:1.5 tropane:1.5 scopolamin:1.5 atropin:1.5 henbane:1.5 history:.8 ancient:.8 culture:.6 ritual:.7 myth:.6 story:.6 future:.7 what_if:1.2 imagine:1 hypothes:.8 invent:.6 dream:.6 wild:.6 in_common:.7'),
   bonus:c=>{const f=c.taxon?.family;return LIN_BY_FAM[f]?[[2,`${c.taxon.canonicalName} belongs to ${f}`]]:[];}},
  {id:'pattern-theorist',short:'pattern',glyph:'🧩',col:'--pat',x:642,y:150,role:'the structure under things: real, or a fluke?',
   cues:cue('pattern:1.2 cycl:1.2 rhythm:1 trend:1 network:1 scaling:.8 fractal:1.2 chaos:1 feedback:1 loop:.6 emergen:1 self-organ:1.2 power_law:1.2 correlat:1 random:.7 chance:.7 coincidence:.8 predict:.8 data:.8 track:.6 in_common:1.2 analog:1 similar:.7 structure:.5 system:.6 spread:.6 swarm:1 tipping:1 oscillat:1 season:.6 fluke:1 =my:.2'),
@@ -653,21 +682,20 @@ A('chemist').play=async(c,rep)=>{
     const tot=known?els.reduce((s,e)=>s+AW[e]*comp[e],0):0;
     const atoms=els.map((e,i)=>`<span class="atom" style="animation-delay:${i*70}ms"><b style="background:${CPK[e]||'#ff69b4'}">${esc(e)}</b>×${comp[e]}</span>`).join('');
     const mass=known?`<div class="mass" title="share of the molecule's mass">${els.map(e=>`<i data-w="${(100*AW[e]*comp[e]/tot).toFixed(1)}" style="background:${CPK[e]||'#ff69b4'}" title="${e}: ${(100*AW[e]*comp[e]/tot).toFixed(1)}% of the mass"></i>`).join('')}</div>
-      <div class="small muted">${els.map(e=>`${e} ${(100*AW[e]*comp[e]/tot).toFixed(1)}%`).join(' · ')} <i>of the mass</i></div>`:'';
-    const G=[['Mass ≤ 500',m.mw,500],['Oil-loving (logP) ≤ 5',m.xlogp,5],['H-bond donors ≤ 5',m.hbd,5],['H-bond acceptors ≤ 10',m.hba,10]];
+      <div class="small muted">${els.map(e=>`${e} ${(100*AW[e]*comp[e]/tot).toFixed(1)}%`).join(' · ')} <i>of the mass</i></div>`:`<div class="small muted">mass split unavailable (no standard atomic weight for ${esc(els.filter(e=>!AW[e]).join(', '))})</div>`;
+    const G=[['Molecular mass ≤ 500 g/mol',m.mw,500],['Oil-loving (XLogP, computed) ≤ 5',m.xlogp,5],['H-bond donors ≤ 5',m.hbd,5],['H-bond acceptors ≤ 10',m.hba,10]];
     const gauges=G.map(([lab,v,lim])=>{if(v==null)return `<div class="gauge"><span>${lab}</span><span class="muted small">no value</span><span class="gv">n/a</span></div>`;
       const x=Math.max(0,Math.min(100,50*v/lim)),ok=v<=lim;
       return `<div class="gauge"><span>${lab}</span><div class="track2"><div class="lim"></div><div class="mk" data-x="${x.toFixed(1)}" style="background:${ok?'var(--good)':'var(--warn)'}"></div></div><span class="gv" style="color:${ok?'var(--good)':'var(--warn)'}">${fmt(v)}</span></div>`;}).join('');
     html.push(`<div class="chem"><div class="mol"><img alt="2D structure of ${esc(m.title)}" src="${PUG}compound/cid/${m.cid}/PNG?image_size=248x248" onload="this.classList.add('in')" onerror="this.parentNode.textContent='structure image unavailable'"></div>
-      <div style="min-width:0"><div><b>${esc(m.title)}</b> <a class="small" href="https://pubchem.ncbi.nlm.nih.gov/compound/${m.cid}" target="_blank" rel="noopener">CID ${m.cid} ↗</a></div>
+      <div style="min-width:0"><div><b>${esc(m.title)}</b> <a class="small" href="https://pubchem.ncbi.nlm.nih.gov/compound/${m.cid}" target="_blank" rel="noopener">CID ${m.cid} ↗</a></div>${ALIAS_NOTE[String(m.asked).toLowerCase()]?`<div class="small muted">${esc(ALIAS_NOTE[String(m.asked).toLowerCase()])}</div>`:''}
       <div class="formula">${fmtFormula(m.formula)}</div><div class="small muted">${fmt(m.mw)} g/mol</div><div class="atoms">${atoms}</div>${mass}</div></div>
       ${m.desc?`<p class="small" style="margin:8px 0 0">${esc(m.desc)}</p>`:''}
-      <div class="lbl">Rule of five (does it look like a pill that absorbs well?) · passes ${m.lip.pass}/${m.lip.known}</div>
-      <div class="gauges">${gauges}</div>`);
-    head.push(`<b>${esc(m.title)}</b> is ${fmtFormula(m.formula)}, ${fmt(m.mw)} g/mol${m.lip.known===4&&m.lip.pass===4?'. It is small and passes all four rule-of-five checks':''}.`);
-    brief.push(`${m.title} (PubChem CID ${m.cid}): ${m.formula}, MW ${m.mw} g/mol, XLogP ${m.xlogp??'n/a'}, TPSA ${m.tpsa??'n/a'} Å², H-bond donors ${m.hbd}, acceptors ${m.hba}; Lipinski ${m.lip.pass}/${m.lip.known}.${m.desc?' PubChem: '+m.desc:''}`);
+      ${m.druglike?`<div class="lbl">Rule of five (could it be absorbed if swallowed as a pill?) · ${m.lip.miss} of ${m.lip.known} limits exceeded${m.lip.miss>=2?' (2 or more: absorption likely poor)':' (0-1 is typical of oral drugs)'}</div><div class="gauges">${gauges}</div>`:`<p class="small muted" style="margin:8px 0 0">The rule of five is only meant for drug-like organic molecules, so it is skipped for ${esc(m.title)}.</p>`}`);
+    head.push(`<b>${esc(m.title)}</b> is ${fmtFormula(m.formula)}, ${fmt(m.mw)} g/mol${m.druglike&&m.lip.known===4&&m.lip.miss===0?'. It is within all four rule-of-five limits for an oral drug':''}.`);
+    brief.push(`${m.title} (PubChem CID ${m.cid}): ${m.formula}, MW ${m.mw} g/mol, XLogP ${m.xlogp??'n/a'}, TPSA ${m.tpsa??'n/a'} Å², H-bond donors ${m.hbd??'n/a'}, acceptors ${m.hba??'n/a'}; Lipinski ${m.druglike?m.lip.miss+' violations of '+m.lip.known:'n/a (not drug-like organic)'}.${m.desc?' PubChem: '+m.desc:''}`);
   }
-  html.push(`<p class="note">The rule of five is a rule of thumb for how well a pill absorbs. It is not a verdict on safety or on whether something works. Values come straight from PubChem.</p>`);
+  html.push(`<p class="note">The rule of five (Lipinski, 1997) is a rule of thumb for whether a swallowed drug is likely to be absorbed; breaking 2 or more limits flags likely trouble, and many natural products and vitamins break it yet still work because the body actively transports them. It says nothing about safety or whether something works. Formula, mass and counts come from PubChem; logP is a computer estimate (XLogP3); the mass split is computed here from standard atomic weights.</p>`);
   const m0=c.compounds[0];
   return{sure:'solid',headline:head,html:html.join(''),brief,
     steps:[`Spin <b>${esc(m0.title)}</b> around in 3D, free in your browser: <a href="https://pubchem.ncbi.nlm.nih.gov/compound/${m0.cid}#section=3D-Conformer" target="_blank" rel="noopener">PubChem 3D ↗</a> <span class="muted">(1 min)</span>`]};
@@ -679,60 +707,71 @@ A('botanist-pharmacologist').play=async(c,rep)=>{
   const fw=new Set(contentWords(focus).concat(contentWords(c.taxon?.vernacular||''),contentWords(c.compounds[0]?.asked||''),contentWords(c.taxon?.asked||'')));
   const extra=contentWords(c.q).filter(w=>!fw.has(w)&&!fw.has(singular(w))&&w.length>=4).slice(0,2);
   const m0=c.compounds[0];
-  rep.plan(5+(c.taxon?1:0)+(m0?.inchikey?1:0));
+  rep.plan(6+(c.taxon?1:0)+(m0?.inchikey?1:0));
   const out=[],brief=[],head=[],steps=[];
   const jobs=[];
-  if(c.taxon)jobs.push(jget(GBIF+'occurrence/search?limit=0&taxonKey='+c.taxon.key).then(d=>{rep.tick('GBIF records',true);return d.count;}).catch(()=>{rep.tick('GBIF records',false);return null;}));
+  let occB=null;   // GBIF records are mostly herbarium specimens: split them by kind (same request)
+  if(c.taxon)jobs.push(jget(GBIF+'occurrence/search?limit=0&facet=basisOfRecord&taxonKey='+c.taxon.key).then(d=>{rep.tick('GBIF records',true);const f=d.facets?.[0]?.counts||[],g=k=>(f.find(x=>x.name===k)||{}).count||0;occB={spec:g('PRESERVED_SPECIMEN'),obs:g('HUMAN_OBSERVATION')+g('MACHINE_OBSERVATION')};return d.count;}).catch(()=>{rep.tick('GBIF records',false);return null;}));
   else jobs.push(Promise.resolve(null));
   if(m0?.inchikey)jobs.push((async()=>{try{
       const d=await jget(CHEMBL+'molecule.json?only=molecule_chembl_id,pref_name,max_phase,molecule_hierarchy&molecule_structures__standard_inchi_key='+m0.inchikey);
       const mol=d.molecules?.[0];if(!mol){rep.tick('ChEMBL',true);return{none:true};}
       const pid=mol.molecule_hierarchy?.parent_chembl_id||mol.molecule_chembl_id;
       const mm=await jget(CHEMBL+'mechanism.json?limit=6&only=mechanism_of_action,action_type&molecule_chembl_id='+pid);
-      rep.tick('ChEMBL',true);return{id:pid,phase:+mol.max_phase||0,mech:[...new Set((mm.mechanisms||[]).map(x=>x.mechanism_of_action).filter(Boolean))]};
+      rep.tick('ChEMBL',true);return{id:pid,phase:mol.max_phase==null?null:+mol.max_phase,mech:[...new Set((mm.mechanisms||[]).map(x=>x.mechanism_of_action).filter(Boolean))]};
     }catch(e){rep.tick('ChEMBL',false);return null;}})());
   else jobs.push(Promise.resolve(null));
-  // evidence ladder: with the question's other words first; fall back to the focus alone if that's empty
-  let base=`"${focus}"`+extra.map(w=>` AND ${w}`).join(''),fell=false;
+  // evidence ladder: title/abstract only (not full text), Latin + common name; the question's other words first, then the focus alone
+  const clean=s=>String(s).replace(/"/g,'');
+  const vn=c.taxon?.vernacular||'';
+  const syn=[focus].concat(vn&&vn.toLowerCase()!==String(focus).toLowerCase()&&(vn.includes(' ')||vn.length>=6)?[vn]:[]);
+  const fq=t=>`(TITLE:"${clean(t)}" OR ABSTRACT:"${clean(t)}")`;
+  const ft=syn.length>1?'('+syn.map(fq).join(' OR ')+')':fq(focus);
+  let base=ft+extra.map(w=>` AND ${w}`).join(''),fell=false;
   let all=await epmcCount(base).catch(()=>null);
-  if(extra.length&&all!=null&&all<5){fell=true;base=`"${focus}"`;all=await epmcCount(base).catch(()=>null);}
+  if(extra.length&&all!=null&&all<5){fell=true;base=ft;all=await epmcCount(base).catch(()=>null);}
   rep.tick('Europe PMC: all papers',all!=null);
-  const ctTerm=[focus,...(fell?[]:extra)].join(' ');
-  const RUNGS=[['meta','Systematic reviews & meta-analyses',`${base} AND (PUB_TYPE:"meta-analysis" OR PUB_TYPE:"systematic-review")`],
+  const RUNGS=[['meta','Systematic reviews & meta-analyses',`${base} AND (PUB_TYPE:"meta-analysis" OR PUB_TYPE:"systematic-review" OR TITLE:"systematic review" OR TITLE:"meta-analysis")`],
     ['rct','Randomized controlled trials',`${base} AND PUB_TYPE:"randomized controlled trial"`],
-    ['ct','Registered clinical studies',null],['rev','Review articles',`${base} AND PUB_TYPE:"review"`],['all','All papers',base]];
+    ['ct','Registered clinical studies (any design or status)',null],
+    ['safe','Safety: side effects & interactions',`${base} AND ("adverse effects" OR toxicity OR hepatotoxicity OR "drug interaction" OR "herb-drug interaction")`],
+    ['rev','Review articles',`${base} AND PUB_TYPE:"review"`],['all','All papers',base]];
+  const ctURL='https://clinicaltrials.gov/api/v2/studies?countTotal=true&pageSize=1&fields=NCTId&query.intr='+enc(focus)+(fell||!extra.length?'':'&query.term='+enc(extra.join(' ')));
   const counts=await Promise.all(RUNGS.map(([k,,q])=>k==='all'?Promise.resolve(all):k==='ct'
-    ?jget('https://clinicaltrials.gov/api/v2/studies?countTotal=true&pageSize=1&fields=NCTId&query.term='+enc(ctTerm)).then(d=>{rep.tick('ClinicalTrials.gov',true);return d.totalCount??0;}).catch(()=>{rep.tick('ClinicalTrials.gov',false);return null;})
+    ?jget(ctURL).then(d=>{rep.tick('ClinicalTrials.gov',true);return d.totalCount??0;}).catch(()=>{rep.tick('ClinicalTrials.gov',false);return null;})
     :epmcCount(q).then(n=>{rep.tick('Europe PMC: '+k,true);return n;}).catch(()=>{rep.tick('Europe PMC: '+k,false);return null;})));
   const [occ,chem]=await Promise.all(jobs);
   const N={};RUNGS.forEach(([k],i)=>N[k]=counts[i]);
   // taxon lineage
   if(c.taxon){const t=c.taxon,ranks=[['kingdom',t.kingdom],['phylum',t.phylum],['class',t.cls],['order',t.order],['family',t.family],['genus',t.genus],['species',t.species]].filter(x=>x[1]);
     out.push(`<div class="lbl">Where it sits on the tree of life (GBIF)</div><div class="lineage">${ranks.map(([r,v],i)=>`<div class="${i===ranks.length-1?'leaf':''}" style="animation-delay:${i*110}ms"><em>${r}</em> ${r==='genus'||r==='species'?`<i>${esc(v)}</i>`:esc(v)}</div>`).join('')}</div>
-      <div class="small">${occ!=null?`Recorded <b>${fmt(occ)}</b> times in the wild, worldwide · `:''}<a href="https://www.gbif.org/species/${t.key}" target="_blank" rel="noopener">GBIF map ↗</a></div>`);
+      <div class="small">${occ!=null?`<b>${fmt(occ)}</b> records worldwide${occB?` (${fmt(occB.spec)} herbarium/museum specimens, ${fmt(occB.obs)} field observations; some are cultivated)`:''} · `:''}<a href="https://www.gbif.org/species/${t.key}" target="_blank" rel="noopener">GBIF map ↗</a></div>`);
     head.push(`<b>${esc(t.vernacular||t.canonicalName)}</b> is <i>${esc(t.canonicalName)}</i>${t.family?`, in the family ${esc(t.family)}`:''}${occ?`, with ${fmt(occ)} records worldwide`:''}.`);
     brief.push(`Taxon (GBIF ${t.key}): ${t.sci}; ${[t.kingdom,t.phylum,t.cls,t.order,t.family].filter(Boolean).join(' > ')}; ${occ!=null?fmt(occ)+' occurrence records':''}`);}
-  if(chem&&!chem.none){const ph=chem.phase>=4?'an approved medicine somewhere (phase 4)':chem.phase>0?`tested in clinical phase ${chem.phase}`:'not in clinical development';
-    out.push(`<div class="mech"><b>How it acts (ChEMBL, curated):</b> ${chem.mech.length?chem.mech.map(esc).join('; '):'no curated mechanism on file'}<br><span class="small muted">Status: ${ph} · <a href="https://www.ebi.ac.uk/chembl/compound_report_card/${chem.id}/" target="_blank" rel="noopener">${chem.id} ↗</a></span></div>`);
+  if(chem&&!chem.none){const p=chem.phase,ph=p==null?'no clinical trials on record in ChEMBL (lab stage, or not tracked)':p>=4?'approved as a medicine in at least one country (phase 4; some approvals were later withdrawn)':p===-1?'in clinical studies, phase not known':p===0.5?'early phase 1 (first small human studies)':p>0?`reached clinical trial phase ${p}`:'no clinical trials on record in ChEMBL';
+    out.push(`<div class="mech"><b>How it acts (ChEMBL, curated):</b> ${chem.mech.length?chem.mech.map(esc).join('; '):'none curated (ChEMBL records mechanisms mainly for medicines in development; lab studies may still exist)'}<br><span class="small muted">Status: ${ph} · <a href="https://www.ebi.ac.uk/chembl/compound_report_card/${chem.id}/" target="_blank" rel="noopener">${chem.id} ↗</a></span></div>`);
     if(chem.mech.length)head.push(`It acts as: ${chem.mech.slice(0,2).map(esc).join('; ')} <span class="muted">(ChEMBL)</span>.`);
-    brief.push(`ChEMBL ${chem.id}: mechanism ${chem.mech.join('; ')||'none on file'}; max phase ${chem.phase}.`);}
+    brief.push(`ChEMBL ${chem.id}: mechanism ${chem.mech.join('; ')||'none on file'}; max phase ${chem.phase??'none (preclinical/untracked)'}.`);}
   // ladder
   const mx=Math.log10(Math.max(10,...Object.values(N).filter(v=>v!=null))+1);
-  const gr=N.all==null?{g:'unknown',sure:'a guess',t:'Europe PMC did not answer; try again in a minute'}
-    :N.meta>=3?{g:'well-studied',sure:'solid',t:'systematic reviews exist, the strongest kind of summary'}
-    :N.rct>=3?{g:'tested in trials',sure:'debated',t:'randomized trials exist, but few or no reviews pool them'}
-    :(N.all||0)>=20?{g:'studied, rarely trialed',sure:'a guess',t:'plenty of papers, but little controlled testing in people'}
-    :(N.all||0)>0?{g:'thin',sure:'a guess',t:'only a handful of papers'}:{g:'unexplored',sure:'a dream worth testing',t:'no papers found for this exact combination'};
+  const fail=N.all==null||N.meta==null||N.rct==null;
+  const gr=fail?{g:'unknown',sure:'a guess',t:'some Europe PMC searches did not answer; try again in a minute'}
+    :N.meta>=3?{g:'well-studied',sure:fell?'debated':'solid',t:'several systematic reviews exist. This counts how much it has been studied, not whether it works: reviews often conclude it does not'}
+    :N.rct>=3?{g:'tested in trials',sure:'debated',t:'randomized trials exist, but few or no reviews pool them yet'}
+    :(N.all||0)>=20?{g:'studied, rarely trialed',sure:'a guess',t:'plenty of papers (mostly lab or animal work), but little controlled testing in people'}
+    :(N.all||0)>0?{g:'thin',sure:'a guess',t:'only a handful of papers'}
+    :{g:'nothing found',sure:'a guess',t:'no papers matched; check the spelling or try the common name. No papers is not evidence either way'};
   const label=`${focus}${fell||!extra.length?'':' + '+extra.join(' + ')}`;
   out.push(`<div class="lbl">Evidence ladder: how much has been studied? (${esc(label)})</div>
     ${fell?`<div class="small muted">Few papers combine ${esc(focus)} with “${esc(extra.join(' '))}”, so this shows ${esc(focus)} on its own.</div>`:''}
     <div class="ladder">${RUNGS.map(([k,lab,q],i)=>{const n=N[k],w=n==null?0:Math.max(n?3:0,100*Math.log10(n+1)/mx);
-      const href=k==='ct'?'https://clinicaltrials.gov/search?term='+enc(ctTerm):epmcLink(q);
-      return `<a class="rung" href="${href}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div class="bar"><i data-w="${w.toFixed(1)}" style="transition-delay:${(4-i)*140}ms"></i><span>${lab}</span></div><div class="n">${n==null?'—':fmt(n)}</div></a>`;}).join('')}</div>
+      const href=k==='ct'?'https://clinicaltrials.gov/search?intr='+enc(focus)+(fell||!extra.length?'':'&term='+enc(extra.join(' '))):epmcLink(q);
+      return `<a class="rung" href="${href}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div class="bar"><i data-w="${w.toFixed(1)}" style="transition-delay:${(RUNGS.length-1-i)*140}ms"></i><span>${lab}</span></div><div class="n">${n==null?'—':fmt(n)}</div></a>`;}).join('')}</div>
     <div class="grade">Evidence base: <b>${gr.g}</b>: ${gr.t}.</div>
-    <p class="note">Counting is not reading. A big number means lots of study, not that the answer is “yes”. Click a rung to see the papers.</p>`);
-  head.push(`Evidence base for ${esc(label)}: <b>${gr.g}</b> (${N.meta==null?'?':fmt(N.meta)} systematic reviews, ${N.rct==null?'?':fmt(N.rct)} randomized trials, ${N.all==null?'?':fmt(N.all)} papers).`);
-  brief.push(`Evidence counts for [${label}]: systematic reviews/meta-analyses ${N.meta}, RCTs ${N.rct}, registered clinical studies ${N.ct}, reviews ${N.rev}, all papers ${N.all} (Europe PMC, ClinicalTrials.gov). Grade by count only: ${gr.g}.`);
+    <p class="note">Counting is not reading. A big number means lots of study, not that the answer is "yes". Only titles and abstracts are searched. Click a rung to see the papers.</p>
+    <p class="note">Natural is not the same as safe. Some herbs change how prescription medicines work (St John's wort, for example, weakens birth-control pills and some HIV and transplant drugs). If you take any medicine, ask a pharmacist before adding an herb.</p>`);
+  head.push(`Evidence base for ${esc(label)}: <b>${gr.g}</b> (${N.meta==null?'?':fmt(N.meta)} systematic reviews, ${N.rct==null?'?':fmt(N.rct)} randomized trials, ${N.safe==null?'?':fmt(N.safe)} on side effects or interactions, ${N.all==null?'?':fmt(N.all)} papers).`);
+  brief.push(`Evidence counts for [${label}]: systematic reviews/meta-analyses ${N.meta}, RCTs ${N.rct}, registered clinical studies ${N.ct}, safety/interaction papers ${N.safe}, reviews ${N.rev}, all papers ${N.all} (Europe PMC, TITLE/ABSTRACT fields only; ClinicalTrials.gov query.intr). Grade by count only: ${gr.g}.${fell?' (fell back to the focus alone)':''}`);
   if(N.meta)steps.push(`Read the newest systematic review, free: <a href="${epmcLink(RUNGS[0][2])}&sortBy=FIRST_PDATE_D" target="_blank" rel="noopener">Europe PMC ↗</a> <span class="muted">(10–15 min; the abstract's last lines give the verdict)</span>`);
   else if(c.taxon)steps.push(`See where it grows near you: <a href="https://www.gbif.org/species/${c.taxon.key}" target="_blank" rel="noopener">GBIF map ↗</a> <span class="muted">(free, 2 min)</span>`);
   else if(N.all)steps.push(`Skim the most-cited papers: <a href="${epmcLink(base)}&sortBy=CITED" target="_blank" rel="noopener">Europe PMC ↗</a> <span class="muted">(free)</span>`);
@@ -764,13 +803,13 @@ A('plant-visionary').play=async(c,rep)=>{
   const html=[];
   if(L){html.push(`<div class="lbl">${esc(L.title)}</div><div class="rel">${L.relatives.map(r=>`<span>${esc(r)}</span>`).join('')}</div>
     <div class="lbl">Timeline</div><div class="tl">${L.timeline.map(([y,t,s],i)=>`<div style="animation-delay:${i*120}ms"><b>${esc(y)}</b> ${esc(t)} ${s!=='solid'?sureTag(s):''}</div>`).join('')}</div>`);}
-  html.push(`<div class="lbl">What-if sparks · the needle shows how crowded the research is</div>
+  html.push(`<div class="lbl">What-if sparks · the needle shows how many papers match this exact search (a rough guide, not a novelty score)</div>
     ${sparks.map((s,i)=>`<div class="spark" style="animation-delay:${i*120}ms"><div>${s.html}<div class="meta">${sureTag('a dream worth testing')} · <a href="${epmcLink(s.q)}" target="_blank" rel="noopener">who's already working here? ↗</a></div></div>${gauge(s)}</div>`).join('')}
     <p class="note">Few papers = open territory, or a dead end nobody wrote up. Either way, it's worth a look before you invest time.</p>`);
-  const best=[...sparks].sort((a,b)=>b.nov-a.nov)[0];
+  const scored=sparks.filter(s=>s.n!=null),best=[...(scored.length?scored:sparks)].sort((a,b)=>b.nov-a.nov)[0];   // a failed lookup never wins
   const tl=L?[...L.timeline].sort((a,b)=>relQ(c,b[1])-relQ(c,a[1]))[0]:null;
   return{sure:'a dream worth testing',headline:[(L?`From the history of ${esc(L.title.replace(/^The /,'the '))}: ${esc(tl[1])} (${esc(tl[0])}).`:'')+
-      ` Most open idea: “${best.html.replace(/<[^>]+>/g,'').slice(0,110)}…” (${best.n==null?'?':fmt(best.n)} papers).`],
+      ` Most open idea: “${best.html.replace(/<[^>]+>/g,'').slice(0,110)}…” (${best.n==null?'count unavailable':fmt(best.n)+' papers'}).`],
     html:html.join(''),brief:sparks.map(s=>`Spark (a dream worth testing): ${s.html.replace(/<[^>]+>/g,'')} [Europe PMC hits for ${s.q}: ${s.n}]`),
     steps:[`Explore the most open spark in <a href="node-explorer.html?q=${enc(focus)}">Node Explorer</a>, then check who's working there. <span class="muted">(free, 10 min)</span>`]};
 };
@@ -793,13 +832,20 @@ A('pattern-theorist').play=async(c,rep)=>{
   // data test
   const D=pickData(c);let dataHtml='',verdict=null,after=null,brief=[],head=[];
   if(D){const T=nullTest(D,1000);
-    verdict=T.p<0.05&&Math.abs(T.obs)>=(D.kind==='cycle'?0.25:0.4)?{t:'beats chance',sure:'solid'}:T.p<0.15?{t:'maybe; needs more data',sure:'debated'}:{t:'chance could easily do this',sure:'a guess'};
+    const n=D.y.length,big=T.p<0.05&&Math.abs(T.obs)>=(D.kind==='cycle'?0.25:0.4),rho=D.kind==='trend'?wander(D.y):0,indep=D.kind!=='trend'||(rho<=0.5&&neffOK(T.obs,n,rho));
+    verdict=big&&indep&&n>=20?{t:'beats chance',sure:'solid'}
+      :big&&!indep?{t:'maybe: each value sits close to the last, and drifting data can fake a trend',sure:'debated'}
+      :big?{t:`beats chance, but only ${n} points; keep logging`,sure:'debated'}
+      :T.p<0.15?{t:'maybe; needs more data',sure:'debated'}:{t:'chance could easily do this',sure:'a guess'};
     dataHtml=`<div class="lbl">Real or a fluke? ${esc(D.label)}</div><canvas class="null" aria-label="Distribution of results from shuffled data, with your result marked"></canvas>
       <div class="verdict" aria-live="polite"></div>
-      <p class="note">Grey bars: what 1,000 shuffled copies of your data produce, i.e. pure chance. Colored line: your actual result. The colored tail = shuffles at least as extreme as yours. ${D.kind==='pair'?'Moving together is not the same as one causing the other.':''}</p>`;
+      <p class="note">Grey bars: what 1,000 shuffled copies of your data produce, i.e. pure chance. Colored line: your actual result. The colored tail = shuffles at least as extreme as yours. ${D.kind==='pair'?'Day-to-day changes are compared (so two slow drifts cannot fake a link), and the shuffles take the strongest of all pairs tested, as you did. Moving together is not the same as one causing the other.':''}${D.kind==='cycle'?'The trend was removed first, and only a repeating peak counts as a cycle.':''}</p>`;
     after=card=>animateNull(card.querySelector('canvas.null'),card.querySelector('.verdict'),T,D,verdict);
-    head.push(`${esc(D.label)}: ${D.sym} = ${T.obs.toFixed(2)}${D.kind==='cycle'?` (repeats about every ${D.lag} entries)`:''}; only ${T.k} of 1,000 shuffles were as extreme (p ≈ ${T.p.toFixed(3)}): <b>${verdict.t}</b>.`);
-    brief.push(`Null test on ${D.label} (n=${D.y.length}): ${D.sym}=${T.obs.toFixed(3)}${D.kind==='cycle'?` at lag ${D.lag}`:''}, permutation p=${T.p.toFixed(4)} (1000 shuffles) -> ${verdict.t}.`);
+    head.push(`${esc(D.label)}: ${D.sym} = ${T.obs.toFixed(2)}${D.kind==='cycle'?(D.lag?` (repeats about every ${D.lag} entries)`:' (no repeating peak found)'):''}${D.kind==='pair'?' ('+D.sign+')':''}; only ${T.k} of 1,000 shuffles were as extreme (p ≈ ${T.p.toFixed(3)}): <b>${verdict.t}</b>.`);
+    brief.push(`Null test on ${D.label} (n=${D.y.length}): ${D.sym}=${T.obs.toFixed(3)}${D.kind==='cycle'?` at lag ${D.lag}`:''}${D.kind==='pair'?` (${D.sign})`:''}, permutation p=${T.p.toFixed(4)} (1000 shuffles${D.draw?', max-over-pairs null':''}) -> ${verdict.t}.`);
+    const v4=a=>a.slice(0,120).map(v=>+v.toFixed(4)).join(', ');
+    brief.push(`Data (in order, ${D.kind==='pair'?'day-to-day changes of '+D.m2:D.kind==='cycle'?'detrended values':'values'}): ${v4(D.y)}${D.kind==='trend'?`; detrended lag-1 autocorr (corrected)=${wander(D.y).toFixed(2)}`:''}`);
+    if(D.kind==='pair')brief.push(`Data (in order, day-to-day changes of ${D.m1}): ${v4(D.a)}`);
   }else dataHtml=`<div class="lbl">Real or a fluke?</div><div class="small muted">No data to test yet. Put 8 or more numbers in your question, or log something in <a href="pattern-tracker.html">Pattern Tracker</a>, then ask again. The pattern-theorist will shuffle your data 1,000 times to see if chance alone could produce it.</div>`;
   rep.tick(D?'null test: 1,000 shuffles':'null test: no data',!!D);
   if(top.length){head.unshift(`Structure to look for: <b>${esc(top[0].L.name.toLowerCase())}</b>: ${esc(top[0].L.plain)}, as in ${esc(top[0].L.twins[0])}.`);
@@ -812,21 +858,26 @@ A('pattern-theorist').play=async(c,rep)=>{
 function pickData(c){
   const wantCycle=/cycl|rhythm|repeat|period|season|weekly|daily/i.test(c.q);
   const series=(name,y)=>wantCycle&&y.length>=10
-    ?{kind:'cycle',label:`does ${name} repeat on a cycle?`,y,stat:v=>bestLag(v).ac,two:false,sym:'autocorrelation',lag:bestLag(y).lag}
+    ?(()=>{const dy=detrend(y);return{kind:'cycle',label:`does ${name} repeat on a cycle?`,y:dy,stat:v=>bestLag(v).ac,two:false,sym:'autocorrelation',lag:bestLag(dy).lag};})()
     :{kind:'trend',label:`is there a real trend in ${name}?`,y,stat:v=>pear(v.map((_,i)=>i),v),two:true,sym:'r'};
   if(c.nums.length>=8)return series('your numbers',c.nums);
   if(!c.trackerHit)return null;
   const T=c.tracker,ms=T.metrics,K=textKey(c.q),named=ms.filter(m=>K.low.includes(' '+mbase(m).toLowerCase()));
   const pts=m=>T.entries.filter(e=>e.v[m]!=null&&e.v[m]!=='').sort((a,b)=>a.d<b.d?-1:1).map(e=>+e.v[m]);
   if(wantCycle){const m=named[0]||ms[0];return series(`${m} (your tracker)`,pts(m));}
-  const pair=(m1,m2)=>{const a=[],b=[];T.entries.forEach(e=>{const u=e.v[m1],v=e.v[m2];if(u!=null&&u!==''&&v!=null&&v!==''){a.push(+u);b.push(+v);}});return{a,b};};
-  let best=null;
+  // pairs: sort by date, compare day-to-day changes, and test against the strongest of ALL pairs tried (audit: pattern-theorist)
+  const pair=(m1,m2)=>{const a=[],b=[];[...T.entries].sort((x,y)=>x.d<y.d?-1:1).forEach(e=>{const u=e.v[m1],v=e.v[m2];if(u!=null&&u!==''&&v!=null&&v!==''){a.push(+u);b.push(+v);}});return{a,b};};
+  const dif=v=>v.slice(1).map((x,i)=>x-v[i]);
+  const cands=[];
   for(let i=0;i<ms.length;i++)for(let j=i+1;j<ms.length;j++){
     if(named.length>=2&&!(named.includes(ms[i])&&named.includes(ms[j])))continue;
     if(named.length===1&&!(named.includes(ms[i])||named.includes(ms[j])))continue;
-    const{a,b}=pair(ms[i],ms[j]);if(a.length<8)continue;const r=Math.abs(pear(a,b));
-    if(!best||r>best.r)best={r,m1:ms[i],m2:ms[j],a,b};}
-  if(best){const a=best.a;return{kind:'pair',label:`${best.m1} vs ${best.m2} (your tracker)`,y:best.b,stat:v=>pear(a,v),two:true,sym:'r'};}
+    const{a,b}=pair(ms[i],ms[j]);if(a.length<9)continue;
+    const da=dif(a),db=dif(b);cands.push({m1:ms[i],m2:ms[j],a:da,b:db,r:pear(da,db)});}
+  if(cands.length){const best=cands.reduce((x,y)=>Math.abs(y.r)>Math.abs(x.r)?y:x);
+    return{kind:'pair',label:`${best.m1} vs ${best.m2}, day-to-day changes (your tracker)${cands.length>1?`, strongest of ${cands.length} pairs`:''}`,
+      y:best.b,a:best.a,m1:best.m1,m2:best.m2,stat:v=>Math.abs(pear(best.a,v)),two:false,sym:'|r|',sign:best.r<0?'opposite directions':'same direction',
+      draw:()=>Math.max(...cands.map(P=>Math.abs(pear(P.a,shuffle(P.b)))))};}
   const m=named[0]||ms[0],y=pts(m);
   return y.length>=8?series(`${m} (your tracker)`,y):null;
 }
@@ -843,7 +894,7 @@ function animateNull(cv,out,T,D,verdict){
     g.globalAlpha=1;g.strokeStyle=mut;g.beginPath();g.moveTo(8,H-18);g.lineTo(W-8,H-18);g.stroke();
     g.fillStyle=mut;g.font='10px system-ui,sans-serif';g.textAlign='center';[-1,-.5,0,.5,1].forEach(v=>g.fillText(String(v),X(v),H-5));
     g.strokeStyle=pat;g.lineWidth=2.5;g.beginPath();g.moveTo(X(T.obs),6);g.lineTo(X(T.obs),H-18);g.stroke();g.lineWidth=1;
-    g.fillStyle=ink;g.textAlign=T.obs>0.5?'right':'left';g.font='600 11px system-ui,sans-serif';g.fillText('yours '+(D.sym==='r'?'r':'ac')+'='+T.obs.toFixed(2),X(T.obs)+(T.obs>0.5?-5:5),14);
+    g.fillStyle=ink;g.textAlign=T.obs>0.5?'right':'left';g.font='600 11px system-ui,sans-serif';g.fillText('yours '+(D.sym==='autocorrelation'?'ac':D.sym)+'='+T.obs.toFixed(2),X(T.obs)+(T.obs>0.5?-5:5),14);
   }
   (function tick(){const end=Math.min(T.N,i+step);for(;i<end;i++){bins[bi(T.nul[i])]++;if(extreme(D,T.nul[i],T.obs))ext++;}
     draw();out.innerHTML=`Shuffles: <b>${fmt(i)}</b> / ${fmt(T.N)} · as extreme as yours: <b>${ext}</b>`+(i>=T.N?` → p ≈ ${T.p.toFixed(3)} · ${sureTag(verdict.sure)} <b>${verdict.t}</b> <span class="muted">(n=${D.y.length})</span>`:'');
