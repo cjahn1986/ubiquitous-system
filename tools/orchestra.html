@@ -172,6 +172,15 @@
   .jitem:last-child{border-bottom:0}
   .jitem .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
   .jitem .ans{white-space:pre-wrap;background:var(--bg2);border-radius:8px;padding:8px;margin-top:6px;font-size:12.5px}
+  /* the team's answer-back */
+  .team h2{color:var(--good)}
+  .team p{margin:0}
+  .fix{margin:0;padding-left:0;list-style:none} .fix li{margin:5px 0;padding:6px 9px;background:var(--bg2);border-left:3px solid var(--warn);border-radius:6px}
+  .fix s{color:var(--muted)}
+  .asrc{margin:0;padding-left:18px;font-size:12.5px} .asrc li{margin:3px 0}
+  .why .sure{text-indent:0}
+  .abmsg{font-size:12.5px;margin-top:6px} .abmsg.ok{color:var(--good)} .abmsg.bad{color:var(--bad)}
+  details.paste summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-top:10px}
   .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:13px;transition:.3s;pointer-events:none}
   .toast.show{transform:translate(-50%,0);opacity:1}
   footer{color:var(--muted);font-size:12.5px;margin-top:18px;line-height:1.55} footer b{color:var(--ink)}
@@ -198,6 +207,7 @@
   <div class="routing" id="routing"></div>
 
   <section class="card score" id="score" hidden></section>
+  <section class="card score team" id="team" hidden aria-live="polite"></section>
   <div class="parts" id="parts"></div>
 
   <div class="two" id="after">
@@ -207,13 +217,19 @@
       <pre class="brief" id="brief"></pre>
       <button class="sm" id="copy">📋 Copy brief</button> <button class="sm" id="dlb">⤓ Save as .md</button>
       <div class="lbl">Paste the team's answer back (optional)</div>
-      <textarea id="answer" rows="3" placeholder="Paste what the conductor said, so it stays with this question in your journal."></textarea>
+      <p class="small muted" style="margin:0 0 4px">The brief asks the conductor to end with a small JSON block. Paste its whole reply here: the Orchestra finds the block, checks it, matches it to this question by its id, and shows it in the conductor's format. Plain text works too.</p>
+      <textarea id="answer" rows="3" placeholder="Paste the conductor's whole reply here."></textarea>
       <button class="sm" id="saveAns" style="margin-top:6px">Save to journal</button>
+      <div class="abmsg" id="abmsg" aria-live="polite"></div>
     </section>
     <section class="card">
       <div class="lbl">Journal — past performances</div>
       <div id="journal"></div>
       <div style="margin-top:8px"><button class="sm" id="expJ">⤓ Export journal</button> <button class="sm" id="clrJ">Clear</button></div>
+      <details class="paste"><summary>📥 Paste a team answer for an earlier question</summary>
+        <textarea id="answer2" rows="3" placeholder="Paste the conductor's reply. Its answer-back id picks the question."></textarea>
+        <button class="sm" id="saveAns2" style="margin-top:6px">Match &amp; save</button>
+        <div class="abmsg" id="abmsg2" aria-live="polite"></div></details>
     </section>
   </div>
 
@@ -624,7 +640,7 @@ function renderFocus(c){
 }
 async function perform(){
   const q=$('q').value.trim();if(!q){$('q').focus();return;}
-  const my=++runId;results={};journalId=null;ctx=null;
+  const my=++runId;results={};journalId=Date.now();ctx=null;$('team').hidden=true;
   $('parts').innerHTML='';$('score').hidden=true;$('handoff').hidden=true;$('focus').innerHTML='';
   AGENTS.forEach(a=>{setNode(a.id,'off',0);const p=$('r-'+a.id);p.classList.remove('on','off');p.style.strokeDashoffset=a.L;$('rl-'+a.id).textContent='';});
   setStage('listening','Listening: working out what your question is about…');
@@ -942,8 +958,67 @@ function buildBrief(){
   lines.push('',`## Please`,`1. Verify the numbers above against primary sources; correct anything wrong.`,
     `2. Read the strongest evidence (not just count it) and give the verdict, with its direction and size.`,
     `3. Call whichever specialists you judge necessary, including any the browser rested.`,
-    `4. Answer in the conductor format, with plain sureness labels (solid / debated / a guess / a dream worth testing).`);
+    `4. Answer in the conductor format, with plain sureness labels (solid / debated / a guess / a dream worth testing).`,
+    `5. End with the answer-back block below, filled in, so the Orchestra journal can show your answer.`,
+    '',`## Answer back (for the Orchestra journal)`,`Answer-back id: ${journalId}`,
+    `End your reply with ONE fenced json block in this shape (schema ube.answer/1). Same content as your answer, plain words. Check it with: python3 -I scripts/answerback.py --check <file>`,
+    '```json',JSON.stringify({schema:'ube.answer/1',brief_id:String(journalId),short:'1-3 plain sentences',why:'short explanation',
+      steps:[{do:'one action',needs:'tools, cost, time'}],sure:'solid | debated | a guess | a dream worth testing',
+      experts:[{id:'chemist',said:'what it found',sure:'solid'}],corrections:[{twin:'botanist-pharmacologist',claim:'what the browser twin said',fix:'what is actually right'}],
+      sources:[{title:'source name',url:'https://...'}],deeper:'what else the team could explain'}),'```');
   return lines.join('\n');
+}
+
+// ---------- the team's answer-back (schema ube.answer/1; pasted by hand, nothing phoned home) ----------
+const SURE4=['solid','debated','a guess','a dream worth testing'];
+function extractAnswer(t){
+  t=String(t).slice(0,60000);
+  const fences=[...t.matchAll(/```[ \t]*(?:json)?[ \t]*\r?\n([\s\S]*?)```/gi)].map(m=>m[1]).reverse();
+  if(/^\s*\{[\s\S]*\}\s*$/.test(t))fences.push(t);
+  let err='no answer-back JSON block found';
+  for(const c of fences){let o;
+    try{o=JSON.parse(c);}catch(e){err='the JSON block has a syntax error ('+String(e.message).slice(0,70)+')';continue;}
+    if(!o||typeof o!=='object'||o.schema!=='ube.answer/1'){err='a JSON block was found, but it is not schema "ube.answer/1"';continue;}
+    return checkAnswer(o);}
+  return{ok:false,err};
+}
+function checkAnswer(o){
+  const warn=[],S=v=>typeof v==='string'?v.trim().slice(0,4000):typeof v==='number'?String(v):'',L=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
+  const sure=SURE4.includes(o.sure)?o.sure:(warn.push('"sure" was not one of the four labels, so it shows as "a guess"'),'a guess');
+  const a={brief_id:S(o.brief_id),short:S(o.short),why:S(o.why),deeper:S(o.deeper),sure,
+    steps:L(o.steps,8).map(x=>typeof x==='string'?{do:S(x),needs:''}:{do:S(x?.do),needs:S(x?.needs)}).filter(x=>x.do),
+    experts:L(o.experts,8).map(e=>({id:S(e?.id),said:S(e?.said),sure:SURE4.includes(e?.sure)?e.sure:''})).filter(e=>e.said),
+    corrections:L(o.corrections,12).map(c=>({twin:S(c?.twin),claim:S(c?.claim),fix:S(c?.fix)})).filter(c=>c.fix||c.claim),
+    sources:L(o.sources,15).map(x=>{const u=S(x?.url);return{title:S(x?.title)||u,url:/^https?:\/\/[^\s"'<>]+$/i.test(u)?u:''};}).filter(x=>x.title)};
+  if(!a.short)return{ok:false,err:'"short" (the short answer) is missing'};
+  if(L(o.sources,99).some(x=>x&&x.url&&!/^https?:\/\//i.test(String(x.url))))warn.push('a source link that was not http(s) was dropped');
+  return{ok:true,a,warn};
+}
+function renderAnswer(a){
+  const g=id=>A(id)?.glyph||'•';
+  return `<div class="lbl">The short answer</div><p>${esc(a.short)}</p>`+
+    (a.why?`<div class="lbl">Why (in plain words)</div><p>${esc(a.why)}</p>`:'')+
+    (a.steps.length?`<div class="lbl">What you can do</div><ol class="steps">${a.steps.map(x=>`<li>${esc(x.do)}${x.needs?` <span class="muted">(${esc(x.needs)})</span>`:''}</li>`).join('')}</ol>`:'')+
+    `<div class="lbl">How sure we are</div><div>${sureTag(a.sure)}</div>`+
+    (a.experts.length?`<div class="lbl">Who played</div><ul class="why">${a.experts.map(e=>`<li>${g(e.id)} <b>${esc(e.id)}</b>${e.sure?' '+sureTag(e.sure):''}: ${esc(e.said)}</li>`).join('')}</ul>`:'')+
+    (a.corrections.length?`<div class="lbl">Where the browser twins were wrong (${a.corrections.length})</div><ul class="fix">${a.corrections.map(c=>`<li>${g(c.twin)} ${c.claim?`<s>${esc(c.claim)}</s> → `:''}${esc(c.fix)}</li>`).join('')}</ul>`:'')+
+    (a.sources.length?`<div class="lbl">Sources</div><ul class="asrc">${a.sources.map(x=>`<li>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)} ↗</a>`:esc(x.title)}</li>`).join('')}</ul>`:'')+
+    (a.deeper?`<div class="lbl">Go deeper</div><div class="small">${esc(a.deeper)}</div>`:'');
+}
+function showTeam(x){const el=$('team');
+  el.innerHTML=`<h2>✓ The full team answered</h2><div class="small muted">${esc(x.q)}</div>${renderAnswer(x.answerJSON)}`;
+  el.hidden=false;el.style.animation='none';void el.offsetWidth;el.style.animation='';}
+function saveAnswer(text,fallbackId,msgEl){
+  const t=String(text||'').trim(),say=(ok,m)=>{msgEl.className='abmsg '+(ok?'ok':'bad');msgEl.textContent=m;};
+  if(!t)return say(false,'Nothing pasted yet.'),false;
+  const j=jget2(),r=extractAnswer(t);
+  let x=r.ok&&r.a.brief_id?j.find(y=>String(y.id)===r.a.brief_id):null,note='';
+  if(!x&&fallbackId!=null){x=j.find(y=>y.id===fallbackId);if(x&&r.ok&&r.a.brief_id)note=' (its id did not match any question here, so it was saved with this one)';}
+  if(!x)return say(false,r.ok?'No question in this browser\'s journal has answer-back id '+r.a.brief_id+'.':'Could not match it to a question: '+r.err+'. Paste it right after the performance it answers instead.'),false;
+  x.answer=t.slice(0,60000);x.answeredAt=new Date().toISOString();
+  if(r.ok){x.answerJSON=r.a;say(true,`Matched to "${x.q.slice(0,60)}"${note}. ${r.a.corrections.length} correction${r.a.corrections.length===1?'':'s'} to the browser twins.${r.warn.length?' Note: '+r.warn.join('; ')+'.':''}`);}
+  else{delete x.answerJSON;say(true,'Saved as plain text ('+r.err+').');}
+  jset(j);renderJournal();if(x.answerJSON&&x.id===journalId)showTeam(x);toast('Saved with this question.');return true;
 }
 
 // ---------- journal ----------
@@ -961,9 +1036,9 @@ function renderJournal(){
   const j=jget2();
   $('journal').innerHTML=j.length?j.slice(0,12).map(x=>`<div class="jitem"><div class="row"><span><b>${esc(x.q.length>70?x.q.slice(0,68)+'…':x.q)}</b></span>
     <span class="small muted" style="white-space:nowrap">${ago(x.t)}</span></div>
-    <div class="row small"><span>${x.agents.map(id=>A(id)?.glyph||'').join(' ')||'🎼'} ${x.answer?'· <span style="color:var(--good)">✓ team answered</span>':''}</span>
+    <div class="row small"><span>${x.agents.map(id=>A(id)?.glyph||'').join(' ')||'🎼'} ${x.answer?`· <span style="color:var(--good)">✓ team answered</span>${x.answerJSON?' '+sureTag(x.answerJSON.sure)+(x.answerJSON.corrections.length?` <span class="muted">· ${x.answerJSON.corrections.length} twin fix${x.answerJSON.corrections.length===1?'':'es'}</span>`:''):''}`:''}</span>
     <span><a href="#" data-re="${x.id}">↻ again</a> · <a href="#" data-cp="${x.id}">📋 brief</a>${x.answer?` · <a href="#" data-sh="${x.id}">answer</a>`:''}</span></div>
-    ${x.answer?`<div class="ans" id="ans-${x.id}" hidden>${esc(x.answer)}</div>`:''}</div>`).join('')
+    ${x.answer?`<div class="ans${x.answerJSON?' team':''}" id="ans-${x.id}" hidden${x.answerJSON?' style="white-space:normal"':''}>${x.answerJSON?renderAnswer(x.answerJSON):esc(x.answer)}</div>`:''}</div>`).join('')
     :'<div class="small muted">Nothing yet. Each question you ask is kept here, in this browser only.</div>';
   $('journal').querySelectorAll('[data-re]').forEach(a=>a.onclick=e=>{e.preventDefault();const x=j.find(y=>String(y.id)===a.dataset.re);$('q').value=x.q;scrollTo({top:0,behavior:RM?'auto':'smooth'});perform();});
   $('journal').querySelectorAll('[data-cp]').forEach(a=>a.onclick=e=>{e.preventDefault();copy(j.find(y=>String(y.id)===a.dataset.cp).brief);});
@@ -983,7 +1058,8 @@ $('go').onclick=perform;
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();perform();}});
 $('copy').onclick=()=>copy($('brief').textContent);
 $('dlb').onclick=()=>download('orchestra-brief.md',$('brief').textContent,'text/markdown');
-$('saveAns').onclick=()=>{const t=$('answer').value.trim();if(!t||!journalId)return;const j=jget2(),x=j.find(y=>y.id===journalId);if(x){x.answer=t;jset(j);renderJournal();toast('Saved with this question.');$('answer').value='';}};
+$('saveAns').onclick=()=>{if(saveAnswer($('answer').value,journalId,$('abmsg')))$('answer').value='';};
+$('saveAns2').onclick=()=>{if(saveAnswer($('answer2').value,null,$('abmsg2')))$('answer2').value='';};
 $('expJ').onclick=()=>download('orchestra-journal.json',JSON.stringify({journal:jget2(),exported:new Date().toISOString()},null,2),'application/json');
 $('clrJ').onclick=()=>{if(confirm('Clear the whole journal?')){jset([]);renderJournal();}};
 buildStage();renderRouting(null);renderJournal();

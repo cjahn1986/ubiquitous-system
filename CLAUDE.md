@@ -37,7 +37,9 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
   title/abstract evidence queries + a safety rung, ChEMBL phase read correctly, corrected visionary sparks.
   Every animation reports real state (route width = relevance, ring = sources answered, dots = findings).
   Produces the conductor-format answer + a markdown **brief for the real conductor** (copy/paste into
-  Claude Code) and a local journal (`ube.journal`). URL params: `?q=…&agent=<id>`.
+  Claude Code) and a local journal (`ube.journal`). The team's reply comes back by paste: a `ube.answer/1`
+  JSON block is validated, matched to its question by id and rendered (plain text still saves).
+  URL params: `?q=…&agent=<id>`.
 - **index.html** — hub: launches the tools, lists the agents, holds a shared
   "tracked concepts" store (localStorage) with JSON export/import. No lock-in.
 - **pattern-tracker.html** — log real-world data (any metrics) and surface trends, cycles,
@@ -55,6 +57,8 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
   a *verdict vs a null*, not just a number. `--demo` on any command to see it work.
 - **decide.py** — weighted decision matrix (SAW + TOPSIS + weight-perturbation stability);
   reports when methods disagree or the ranking is fragile. `--demo` ranks this roadmap.
+- **answerback.py** — builds (`--template ID`) and checks (`--check FILE`) the conductor's answer-back
+  block (schema `ube.answer/1`); mirrors the Orchestra's parser, so OK here means it renders there.
 - **analogy.py** — structural-analogy strength scorer (bridge/surprise/mechanism/specificity);
   ranks which cross-domain analogy is worth testing first. Mirrors the ranker in node-explorer.
 
@@ -84,7 +88,10 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
 4. Provenance / data "nutrition label" + challenge button. *(backlog)*
 5. More outside-the-box nodes (Wiktionary, OEIS, folklore). *(backlog)*
 6. ~~Agent integration in the browser~~ **SHIPPED** — the Orchestra + browser twins + conductor hand-off brief.
-   Next: let the real conductor write its answer back as JSON the journal can render. *(backlog)*
+   ~~Answer-back~~ **SHIPPED** — the brief carries an `Answer-back id`; the conductor ends with a
+   `ube.answer/1` JSON block; pasting the reply into the Orchestra matches it by id and renders it
+   (short answer, steps, sureness, experts, *where the twins were wrong*, sources). Copy/paste only:
+   nothing is sent anywhere.
 
 Released: **v0.1.0-beta**. See BETA.md for how to run/test.
 
