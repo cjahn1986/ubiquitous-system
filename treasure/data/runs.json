@@ -1,0 +1,367 @@
+{
+ "runs": [
+  {
+   "id": "run-2026-11-24-verify",
+   "case_id": "*",
+   "agent": "conductor",
+   "date": "2026-11-24",
+   "sources_reached": [
+    "historycolorado.org",
+    "wikipedia",
+    "chieftain.com",
+    "catalog.hathitrust.org",
+    "listsofjohn.com",
+    "wetmountaintribune.com"
+   ],
+   "not_reached": [
+    "primary Army reports 1854",
+    "Anza's 1779 report in Forgotten Frontiers (full text)"
+   ],
+   "summary": "Verification pass on the knowledge base: El Pueblo 1854, Cuerno Verde headdress, Caverna del Oro dates and location, Conejos Jesuits, McGlone 1993, Thomas 1932/1935."
+  },
+  {
+   "id": "run-2026-12-07-bench-local",
+   "case_id": "el-pueblo-1854",
+   "agent": "local-historian",
+   "date": "2026-12-07",
+   "sources_reached": [
+    "en.wikipedia.org",
+    "coloradoencyclopedia.org"
+   ],
+   "not_reached": [
+    "Pueblo Chieftain 2004 (HTTP 406)",
+    "Lecompte 1978 (print)",
+    "NARA M234",
+    "CHNC (blocked)",
+    "kmitch.com"
+   ],
+   "summary": "Benchmark 1: date, attackers, leader, victims and captives of the 1854 attack; found the Martín/Miera and 24/25 Dec conflicts."
+  },
+  {
+   "id": "run-2026-12-07-bench-jesuit",
+   "case_id": "caverna-del-oro",
+   "agent": "spanish-jesuit-historian",
+   "date": "2026-12-07",
+   "sources_reached": [
+    "archive.org",
+    "api.openalex.org"
+   ],
+   "not_reached": [
+    "Conejos diary text (ILL)",
+    "JARC finding aids",
+    "DRSW/SANM",
+    "PARES/AGI",
+    "HathiTrust"
+   ],
+   "summary": "Benchmark 2: Conejos 1871; no pre-1767 Jesuit presence documented; three hypotheses graded."
+  },
+  {
+   "id": "run-2026-12-07-bench-legal",
+   "case_id": "lost-padre-mines",
+   "agent": "field-legal-safety",
+   "date": "2026-12-07",
+   "sources_reached": [
+    "www.ecfr.gov"
+   ],
+   "not_reached": [
+    "GovInfo ARPA text (timeout)",
+    "GRSA Superintendent's Compendium"
+   ],
+   "summary": "Benchmark 4: metal detecting at Great Sand Dunes is NO-GO under 36 CFR 2.1."
+  },
+  {
+   "id": "run-2026-12-17-caverna-folklore-archivist",
+   "case_id": "caverna-del-oro",
+   "agent": "folklore-archivist",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "richardrhinehart.substack.com",
+    "legendsofamerica.com",
+    "wetmountaintribune.com",
+    "sites.uni.edu"
+   ],
+   "not_reached": [
+    "JSH no. 92 (403)",
+    "Colorado Central (404)",
+    "Google Books (quota)",
+    "Davis 1992/2013",
+    "Dodds",
+    "Bancroft",
+    "Eberhart",
+    "CHNC"
+   ],
+   "summary": "9 versions; legend traced to 1921 RMN via Apodaca/Gilbert; cross 1929, chain 1932, armor/Horn 1955."
+  },
+  {
+   "id": "run-2026-12-17-caverna-newspaper-miner",
+   "case_id": "caverna-del-oro",
+   "agent": "newspaper-miner",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "coloradohistoricnewspapers.org (via Firecrawl)",
+    "douglasdouma.com",
+    "archive.org"
+   ],
+   "not_reached": [
+    "CHNC article text (JS)",
+    "1889 Silver Cliff Rustler",
+    "Chronicling America",
+    "archive.org full text",
+    "Davis 1992/2013"
+   ],
+   "summary": "CHNC 'marble mountain' cave: 7 hits 1923–1937; 1932 RMN expedition series; 1937 first 'Spanish strongholds / gold mines' headline."
+  },
+  {
+   "id": "run-2026-12-17-caverna-people-tracer",
+   "case_id": "caverna-del-oro",
+   "agent": "people-tracer",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "douglasdouma.com",
+    "wetmountaintribune.com",
+    "sites.uni.edu"
+   ],
+   "not_reached": [
+    "GLO patents",
+    "FamilySearch",
+    "1870/1880 census",
+    "CHNC",
+    "NARA Confederate records",
+    "Davis 1992/2013",
+    "Parris 1973"
+   ],
+   "summary": "Elisha P. Horn probably real (Horn Peak), no primary record; 1889 first documented exploration; Ziegler, Yeoman, Davis identified."
+  },
+  {
+   "id": "run-2026-12-17-caverna-terrain-geology-analyst",
+   "case_id": "caverna-del-oro",
+   "agent": "terrain-geology-analyst",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "carto.nationalmap.gov (GNIS)",
+    "epqs.nationalmap.gov",
+    "gis.blm.gov (PLSS)",
+    "macrostrat.org",
+    "mrdata.usgs.gov",
+    "apps.fs.usda.gov",
+    "NPS boundaries"
+   ],
+   "not_reached": [
+    "Wikipedia API",
+    "5280/Tribune full text (Firecrawl out)",
+    "Parris 1973",
+    "Lindsey 1986",
+    "Grotto survey notes",
+    "COMaP",
+    "PAD-US"
+   ],
+   "summary": "Summit fixed (GNIS, LiDAR, PLSS); one cave in Minturn limestone; entrance band 11,500–12,000 ft; travel-site point rejected; MRDS Pb-Zn and U-V nearby; wilderness. Wrote caverna-del-oro.geojson."
+  },
+  {
+   "id": "run-2026-12-17-caverna-symbol-analyst",
+   "case_id": "caverna-del-oro",
+   "agent": "symbol-analyst",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "wetmountaintribune.com",
+    "pikespeakphoto.com",
+    "legendsofamerica.com",
+    "sites.uni.edu"
+   ],
+   "not_reached": [
+    "Dodds 1992",
+    "Parris 1973",
+    "CMC/Trail & Timberline",
+    "1929 Denver Post photos",
+    "NSS/Grotto archives",
+    "PikesPeakPhoto images (not viewed)"
+   ],
+   "summary": "Cross: faded red, seen ~1957 and 2013; red '6' numerals beside it; no dimensions or pigment data; differential favours a 20th-century paint mark; XRF/Raman test proposed."
+  },
+  {
+   "id": "run-2026-12-17-caverna-evidence-skeptic",
+   "case_id": "caverna-del-oro",
+   "agent": "evidence-skeptic",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "archive.org (WPA Guide 1941 full text)",
+    "sites.uni.edu"
+   ],
+   "not_reached": [
+    "CHNC",
+    "Rhinehart/Douma (not opened)",
+    "Davis",
+    "Parris",
+    "Dodds",
+    "RMN/Denver Post originals",
+    "1889 Rustler",
+    "1900–1920 census"
+   ],
+   "summary": "Found the 1941 WPA Guide: discovery credited to Gilbert 1920, no Horn/armor; flagged the Davis single chain and the failed CHNC control; re-graded 4 claims."
+  },
+  {
+   "id": "run-2026-12-17-caverna-field-legal-safety",
+   "case_id": "caverna-del-oro",
+   "agent": "field-legal-safety",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "ecfr.gov",
+    "fs.usda.gov (R2 cave order, wilderness order)",
+    "govinfo.gov",
+    "api.weather.gov"
+   ],
+   "not_reached": [
+    "PAD-US/COMaP point check",
+    "C.R.S. 24-80-1301 text",
+    "36 CFR 290.4",
+    "FSM 2320",
+    "R2 registration form",
+    "GRSA compendium"
+   ],
+   "summary": "Photo visit GO-WITH-CONDITIONS (Jul–Sep), NO-GO in winter; cave entry only with an NSS vertical team; XRF after written USFS authorization."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-spanish-jesuit-historian",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "spanish-jesuit-historian",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "coloradocentralmagazine.com",
+    "en.wikipedia.org",
+    "archive.org (metadata)"
+   ],
+   "not_reached": [
+    "Anza diary text (lending-only)",
+    "HathiTrust",
+    "Firecrawl (out of credits)",
+    "PARES/AGI",
+    "AGN",
+    "SANM II",
+    "Martinez 2004"
+   ],
+   "summary": "Route, dates and the spoils from memory of Thomas; headdress to Croix; Kessler edition; plunder hypotheses graded."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-folklore-archivist",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "folklore-archivist",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "en.wikipedia.org",
+    "spanishpeakscountry.com",
+    "weirdandwildwest.substack.com"
+   ],
+   "not_reached": [
+    "CHNC",
+    "Colorado Encyclopedia",
+    "DPLA",
+    "Cobos",
+    "CWA interviews",
+    "HathiTrust",
+    "Google Books",
+    "Comanche Nation sources"
+   ],
+   "summary": "No printed plunder legend found (later contradicted); headdress Viceroy→Pope chain is accretion; Lost Mexican Mine motif."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-terrain-geology-analyst",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "terrain-geology-analyst",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "OSM Nominatim",
+    "gis.blm.gov (PLSS)",
+    "macrostrat.org",
+    "apps.fs.usda.gov"
+   ],
+   "not_reached": [
+    "Thomas diary",
+    "HMdb (403)",
+    "Colorado Encyclopedia",
+    "COMaP/PAD-US",
+    "Overpass",
+    "GNIS API",
+    "Firecrawl"
+   ],
+   "summary": "Three battlefield candidates and the 31 Aug camp located with PLSS; Cretaceous bedrock; debris survival assessed. Wrote cuerno-verde-plunder.geojson."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-local-historian",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "local-historian",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "waymarking.com",
+    "en.wikipedia.org"
+   ],
+   "not_reached": [
+    "HMdb (403)",
+    "CHNC",
+    "PCCLD",
+    "History Colorado",
+    "OAHP site files",
+    "tDAR",
+    "Pueblo County Assessor",
+    "Lecompte 1978"
+   ],
+   "summary": "Markers (I-25 rest area, Rye); no reported 1779 finds; Brown's 1845 Greenhorn post; next archival steps."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-field-legal-safety",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "field-legal-safety",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "colorado.public.law (C.R.S.)",
+    "ecfr.gov",
+    "govinfo.gov",
+    "SLB layer (third-party)",
+    "PAD-US",
+    "USFS wilderness layer"
+   ],
+   "not_reached": [
+    "Pueblo County Assessor",
+    "SLB official map",
+    "COMaP",
+    "CDOT ROW rules",
+    "NAGPRA text",
+    "Comanche Nation THPO"
+   ],
+   "summary": "Detecting GO-WITH-CONDITIONS only on private land with written permission; NO-GO on state, county, town, CDOT and NF land without permits; human-remains protocol."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-evidence-skeptic",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "evidence-skeptic",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "archive.org full-text index",
+    "openlibrary.org"
+   ],
+   "not_reached": [
+    "CHNC",
+    "HathiTrust",
+    "Google Books",
+    "Thomas/Kessler full text (401)",
+    "Martinez text",
+    "HMdb"
+   ],
+   "summary": "Plunder lead D→E; negative weak; found IA full-text access to Eberhart/Bancroft/Probert/Thomas; Martinez and Kessler dates resolved; Rye fit circular; re-scope recommended."
+  },
+  {
+   "id": "run-2026-12-17-cuerno-conductor",
+   "case_id": "cuerno-verde-plunder",
+   "agent": "conductor",
+   "date": "2026-12-17",
+   "sources_reached": [
+    "archive.org full-text index"
+   ],
+   "not_reached": [
+    "Full Eberhart chapter text",
+    "Probert's 1971 Conroe source",
+    "Thomas diary passage on the loot's fate"
+   ],
+   "summary": "Ran the skeptic's control: Eberhart 1961 'Gold of Greenhorn Range' (Spanish coins) and Probert 1977 Greenhorn entry found; Thomas 1932 loot and gully passages found."
+  }
+ ]
+}

@@ -1,0 +1,504 @@
+{
+ "about": "Sources BEYOND the built-in connectors (scripts/sourcehunt/connectors.py). Agents fill {q} (URL-encoded) and either fetch the page where reachable (then admit specific items with `sourcehunt.py add-url`) or hand the link to the user. Reachability was tested from the cloud session on 2026-12-27; from your own browser almost all of these work. Templates are best-effort: if one breaks, search from the site's home page.",
+ "connectors": "openalex crossref europepmc arxiv datacite zenodo doaj internet_archive openlibrary osti ntrs europeana (see `sourcehunt.py sources`)",
+ "sources": [
+  {
+   "id": "ia-fulltext",
+   "name": "Internet Archive full-text search",
+   "covers": "OCR text inside millions of scanned books and periodicals; finds words that are not in titles",
+   "era": "1400s-now",
+   "kinds": [
+    "book",
+    "newspaper",
+    "manuscript"
+   ],
+   "search_url": "https://archive.org/search?query={q}&sin=TXT",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": "Inside one item: https://archive.org/details/<id>?q={q}"
+  },
+  {
+   "id": "hathitrust-ft",
+   "name": "HathiTrust full-text search",
+   "covers": "~18M volumes from research libraries; public-domain volumes readable in full",
+   "era": "1400s-now",
+   "kinds": [
+    "book",
+    "article"
+   ],
+   "search_url": "https://babel.hathitrust.org/cgi/ls?q1={q};anyall1=phrase;lmt=ft",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": false,
+   "notes": "The catalogue API (catalog.hathitrust.org/api) IS reachable and is used by the verifier."
+  },
+  {
+   "id": "gallica",
+   "name": "Gallica (Bibliothèque nationale de France)",
+   "covers": "French books, manuscripts, newspapers, maps, images, sound",
+   "era": "800s-now",
+   "kinds": [
+    "book",
+    "manuscript",
+    "newspaper",
+    "map",
+    "image",
+    "audio"
+   ],
+   "search_url": "https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&version=1.2&query=%28gallica%20all%20%22{q}%22%29",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "persee",
+   "name": "Persée",
+   "covers": "French scholarly journals digitised back to the 19th century (e.g. Comptes rendus de l'Académie des Inscriptions)",
+   "era": "1800s-now",
+   "kinds": [
+    "article"
+   ],
+   "search_url": "https://www.persee.fr/search?q={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": "Persée articles have DOIs (10.3406/...), so many already arrive via Crossref."
+  },
+  {
+   "id": "mdz",
+   "name": "MDZ Digitale Sammlungen (Bavarian State Library)",
+   "covers": "Early printed books, manuscripts and incunabula",
+   "era": "800s-now",
+   "kinds": [
+    "book",
+    "manuscript"
+   ],
+   "search_url": "https://www.digitale-sammlungen.de/en/search?query={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "erara",
+   "name": "e-rara",
+   "covers": "Early printed books from Swiss libraries",
+   "era": "1400s-1900s",
+   "kinds": [
+    "book"
+   ],
+   "search_url": "https://www.e-rara.ch/search/quick?query={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "polona",
+   "name": "Polona (National Library of Poland)",
+   "covers": "Books, manuscripts, maps, newspapers, graphics",
+   "era": "1100s-now",
+   "kinds": [
+    "book",
+    "manuscript",
+    "map",
+    "newspaper",
+    "image"
+   ],
+   "search_url": "https://polona.pl/search/?query={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "bdh",
+   "name": "Biblioteca Digital Hispánica (Biblioteca Nacional de España)",
+   "covers": "Spanish manuscripts, early printed books, maps, sound",
+   "era": "900s-now",
+   "kinds": [
+    "book",
+    "manuscript",
+    "map",
+    "audio"
+   ],
+   "search_url": "https://bdh.bne.es/bnesearch/Search.do?text={q}",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "delpher",
+   "name": "Delpher (KB, National Library of the Netherlands)",
+   "covers": "Dutch books, newspapers and periodicals in full text",
+   "era": "1600s-now",
+   "kinds": [
+    "book",
+    "newspaper"
+   ],
+   "search_url": "https://www.delpher.nl/nl/boeken/results?query={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": "Newspapers: /nl/kranten/results?query={q}; periodicals: /nl/tijdschriften/results?query={q}"
+  },
+  {
+   "id": "ndl",
+   "name": "National Diet Library Search (Japan)",
+   "covers": "Japanese books, periodicals, old manuscripts, digitised collections",
+   "era": "700s-now",
+   "kinds": [
+    "book",
+    "manuscript",
+    "article"
+   ],
+   "search_url": "https://ndlsearch.ndl.go.jp/en/search?cs=bib&keyword={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "chronam",
+   "name": "Chronicling America (Library of Congress)",
+   "covers": "US newspapers in full text",
+   "era": "1756-1963",
+   "kinds": [
+    "newspaper"
+   ],
+   "search_url": "https://chroniclingamerica.loc.gov/search/pages/results/?andtext={q}",
+   "reach": "here: redirects; open in your browser",
+   "needs_key": false,
+   "notes": "Now served via loc.gov, which is blocked here."
+  },
+  {
+   "id": "loc",
+   "name": "Library of Congress",
+   "covers": "Books, manuscripts, maps, photographs, sound, film",
+   "era": "any",
+   "kinds": [
+    "book",
+    "manuscript",
+    "map",
+    "image",
+    "audio",
+    "video"
+   ],
+   "search_url": "https://www.loc.gov/search/?q={q}",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "trove",
+   "name": "Trove (National Library of Australia)",
+   "covers": "Australian newspapers in full text, books, images, music",
+   "era": "1803-now",
+   "kinds": [
+    "newspaper",
+    "book",
+    "image",
+    "audio"
+   ],
+   "search_url": "https://trove.nla.gov.au/search?keyword={q}",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": true,
+   "notes": "API needs a free key."
+  },
+  {
+   "id": "paperspast",
+   "name": "Papers Past (National Library of New Zealand)",
+   "covers": "New Zealand newspapers, magazines, letters, parliamentary papers",
+   "era": "1839-now",
+   "kinds": [
+    "newspaper",
+    "manuscript"
+   ],
+   "search_url": "https://paperspast.natlib.govt.nz/newspapers?query={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "bna",
+   "name": "British Newspaper Archive",
+   "covers": "British and Irish newspapers (searching is free; reading needs a subscription)",
+   "era": "1700s-now",
+   "kinds": [
+    "newspaper"
+   ],
+   "search_url": "https://www.britishnewspaperarchive.co.uk/search/results?basicsearch={q}",
+   "reach": "here: redirects; open in your browser",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "anno",
+   "name": "ANNO (Austrian National Library)",
+   "covers": "Austrian newspapers and periodicals in full text",
+   "era": "1500s-now",
+   "kinds": [
+    "newspaper"
+   ],
+   "search_url": "https://anno.onb.ac.at/anno-suche#searchMode=simple&query={q}",
+   "reach": "here: timed out; open in your browser",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "bhl",
+   "name": "Biodiversity Heritage Library",
+   "covers": "Natural-history literature, species descriptions, field notes",
+   "era": "1450s-now",
+   "kinds": [
+    "book",
+    "article",
+    "image"
+   ],
+   "search_url": "https://www.biodiversitylibrary.org/search?searchTerm={q}",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": true,
+   "notes": "API needs a free key; many BHL books have DOIs (10.5962/bhl.*) that arrive via Crossref."
+  },
+  {
+   "id": "wikisource",
+   "name": "Wikisource",
+   "covers": "Transcribed public-domain texts, many with page scans",
+   "era": "antiquity-now",
+   "kinds": [
+    "book",
+    "manuscript"
+   ],
+   "search_url": "https://en.wikisource.org/w/index.php?search={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": "Other languages: replace 'en' (fr, de, la, el ...). API is often rate-limited here."
+  },
+  {
+   "id": "commons",
+   "name": "Wikimedia Commons",
+   "covers": "Freely licensed images, scans, maps, audio, video, with source fields",
+   "era": "any",
+   "kinds": [
+    "image",
+    "map",
+    "audio",
+    "video"
+   ],
+   "search_url": "https://commons.wikimedia.org/w/index.php?search={q}&ns6=1",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": "Check each file's 'Source' and 'Date' fields: Commons is a host, not the original holder."
+  },
+  {
+   "id": "jstor",
+   "name": "JSTOR",
+   "covers": "Journal back-runs; early journal content before ~1923 is free",
+   "era": "1665-now",
+   "kinds": [
+    "article",
+    "book"
+   ],
+   "search_url": "https://www.jstor.org/action/doBasicSearch?Query={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "perseus",
+   "name": "Perseus Digital Library",
+   "covers": "Greek and Latin texts with translations and lexica",
+   "era": "antiquity",
+   "kinds": [
+    "book"
+   ],
+   "search_url": "https://www.perseus.tufts.edu/hopper/searchresults?q={q}",
+   "reach": "here: redirects; open in your browser",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "worldcat",
+   "name": "WorldCat",
+   "covers": "Holdings of libraries worldwide: shows how rare a book really is (few holdings = rare)",
+   "era": "any",
+   "kinds": [
+    "book",
+    "thesis",
+    "audio",
+    "video",
+    "map"
+   ],
+   "search_url": "https://search.worldcat.org/search?q={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "gbooks",
+   "name": "Google Books",
+   "covers": "Snippet search inside books; good for dating the first printed use of a phrase",
+   "era": "1500s-now",
+   "kinds": [
+    "book"
+   ],
+   "search_url": "https://www.google.com/search?tbm=bks&q={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": "Check every hit against the scan's imprint: Google's dates are often reprint dates."
+  },
+  {
+   "id": "dpla",
+   "name": "Digital Public Library of America",
+   "covers": "US libraries, archives and museums",
+   "era": "any",
+   "kinds": [
+    "book",
+    "image",
+    "manuscript",
+    "audio",
+    "video"
+   ],
+   "search_url": "https://dp.la/search?q={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": true,
+   "notes": "API needs a free key."
+  },
+  {
+   "id": "europeana-web",
+   "name": "Europeana (website)",
+   "covers": "Same collection as the connector, with filters for type, date, provider",
+   "era": "antiquity-now",
+   "kinds": [
+    "image",
+    "book",
+    "audio",
+    "video",
+    "3d"
+   ],
+   "search_url": "https://www.europeana.eu/en/search?query={q}",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "ukna",
+   "name": "The National Archives (UK) Discovery",
+   "covers": "Catalogue of UK government records and 2,500 archives",
+   "era": "1000s-now",
+   "kinds": [
+    "manuscript"
+   ],
+   "search_url": "https://discovery.nationalarchives.gov.uk/results/r?_q={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "nara",
+   "name": "US National Archives catalog",
+   "covers": "US federal records, photographs, film, maps",
+   "era": "1700s-now",
+   "kinds": [
+    "manuscript",
+    "image",
+    "video",
+    "map"
+   ],
+   "search_url": "https://catalog.archives.gov/search?q={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "base",
+   "name": "BASE (Bielefeld Academic Search Engine)",
+   "covers": "300M+ documents from repositories: theses, reports, grey literature",
+   "era": "any",
+   "kinds": [
+    "thesis",
+    "report",
+    "article"
+   ],
+   "search_url": "https://www.base-search.net/Search/Results?lookfor={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "core",
+   "name": "CORE",
+   "covers": "Open-access full texts from repositories",
+   "era": "any",
+   "kinds": [
+    "article",
+    "thesis"
+   ],
+   "search_url": "https://core.ac.uk/search?q={q}",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": true,
+   "notes": "API needs a free key."
+  },
+  {
+   "id": "oatd",
+   "name": "OATD",
+   "covers": "Open-access theses and dissertations",
+   "era": "any",
+   "kinds": [
+    "thesis"
+   ],
+   "search_url": "https://oatd.org/oatd/search?q={q}",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "gpatents",
+   "name": "Google Patents",
+   "covers": "Patents worldwide, back to the 1790s, with full text and citations",
+   "era": "1790-now",
+   "kinds": [
+    "patent"
+   ],
+   "search_url": "https://patents.google.com/?q={q}",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "philpapers",
+   "name": "PhilPapers",
+   "covers": "Philosophy literature index",
+   "era": "any",
+   "kinds": [
+    "article",
+    "book"
+   ],
+   "search_url": "https://philpapers.org/s/{q}",
+   "reach": "here: blocked or bot-checked; open in your browser",
+   "needs_key": false,
+   "notes": ""
+  },
+  {
+   "id": "cnki",
+   "name": "CNKI (overseas)",
+   "covers": "Chinese journals, theses, newspapers, yearbooks",
+   "era": "1900s-now",
+   "kinds": [
+    "article",
+    "thesis",
+    "newspaper"
+   ],
+   "search_url": "https://oversea.cnki.net/",
+   "reach": "here: page loads (results may still need a browser if the site renders with JavaScript)",
+   "needs_key": false,
+   "notes": "Search from the home page."
+  },
+  {
+   "id": "wayback",
+   "name": "Wayback Machine",
+   "covers": "Archived copies of web pages: shows what a page said, and since when",
+   "era": "1996-now",
+   "kinds": [
+    "web"
+   ],
+   "search_url": "https://web.archive.org/web/*/{q}",
+   "reach": "here: redirects; open in your browser",
+   "needs_key": false,
+   "notes": "Pass a URL, not words. The verifier already queries archive.org/wayback/available."
+  }
+ ]
+}

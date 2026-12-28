@@ -1,0 +1,364 @@
+{
+ "timeline": [
+  {
+   "year": 1590,
+   "end": 1720,
+   "label": "c. 1590s–1720",
+   "text": "Spanish entradas onto the plains",
+   "source": "05-local-history-timeline.md",
+   "category": "colonial"
+  },
+  {
+   "year": 1593,
+   "end": 1594,
+   "label": "c. 1593–94",
+   "text": "Leyva de Bonilla & Gutiérrez de Humaña (unauthorized): Purgatoire legend; route through CO unproven",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1601,
+   "end": null,
+   "label": "1601",
+   "text": "Oñate to Quivira: Passed east of CO (KS); background",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1664,
+   "end": 1665,
+   "label": "1664–65",
+   "text": "Juan de Archuleta to El Cuartelejo: Pursuit of fleeing Pueblo people onto plains",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1706,
+   "end": null,
+   "label": "1706",
+   "text": "Juan de Ulibarrí to El Cuartelejo: Crossed SE Colorado, named rivers; diary survives",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1719,
+   "end": null,
+   "label": "1719",
+   "text": "Antonio Valverde y Cossío: Up the Purgatoire / Arkansas vs Comanche & Ute; diary survives",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1720,
+   "end": null,
+   "label": "1720",
+   "text": "Pedro de Villasur: Destroyed by Pawnee/Oto in Nebraska; passed through CO",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1765,
+   "end": null,
+   "label": "1765",
+   "text": "Juan María Antonio de Rivera: SW Colorado; documented silver ore samples in the La Platas — real Spanish prospecting in CO",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1776,
+   "end": null,
+   "label": "1776",
+   "text": "Domínguez–Escalante: Western CO; Franciscan friars",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1779,
+   "end": null,
+   "label": "1779",
+   "text": "Anza defeats Cuerno Verde near Greenhorn Mtn",
+   "source": "05-local-history-timeline.md",
+   "category": "conflict"
+  },
+  {
+   "year": 1779,
+   "end": null,
+   "label": "1779",
+   "text": "Juan Bautista de Anza vs Cuerno Verde: San Luis Valley → Poncha Pass → South Park → Front Range → Greenhorn",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1803,
+   "end": null,
+   "label": "1803",
+   "text": "Louisiana Purchase — Arkansas River becomes US–Spain boundary (formalized by Adams–Onís Treaty 1819/1821)",
+   "source": "05-local-history-timeline.md",
+   "category": "colonial"
+  },
+  {
+   "year": 1806,
+   "end": 1807,
+   "label": "1806–07",
+   "text": "Facundo Melgares (Spanish) & Pike (US): Arkansas Valley, Wet Mtn Valley, Sangres, SLV",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1806,
+   "end": 1807,
+   "label": "1806–07",
+   "text": "Zebulon Pike: Pueblo area, Royal Gorge, Wet Mtn Valley, Sangres (Medano/Mosca), stockade on Conejos",
+   "source": "05-local-history-timeline.md",
+   "category": "exploration"
+  },
+  {
+   "year": 1820,
+   "end": 1840,
+   "label": "1820s–40s",
+   "text": "Mexican traders, Taos trappers, genízaros: Trappers Trail, Taos Trail; Mexican land grants 1832–44",
+   "category": "colonial",
+   "source": "02-spanish-jesuit-colonial.md"
+  },
+  {
+   "year": 1820,
+   "end": null,
+   "label": "1820",
+   "text": "Stephen Long expedition along the Arkansas",
+   "source": "05-local-history-timeline.md",
+   "category": "exploration"
+  },
+  {
+   "year": 1821,
+   "end": null,
+   "label": "1821",
+   "text": "Mexican independence; Santa Fe Trail opens",
+   "source": "05-local-history-timeline.md",
+   "category": "colonial"
+  },
+  {
+   "year": 1833,
+   "end": null,
+   "label": "1833",
+   "text": "Bent's Fort",
+   "source": "05-local-history-timeline.md",
+   "category": "trade"
+  },
+  {
+   "year": 1842,
+   "end": null,
+   "label": "1842",
+   "text": "El Pueblo",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1844,
+   "end": null,
+   "label": "1844",
+   "text": "Hardscrabble",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1846,
+   "end": null,
+   "label": "1846",
+   "text": "Mormon detachments at Pueblo; Mexican–American War — Kearny's Army of the West passes Bent's Fort",
+   "source": "05-local-history-timeline.md",
+   "category": "conflict"
+  },
+  {
+   "year": 1848,
+   "end": 1849,
+   "label": "1848–49",
+   "text": "Frémont's 4th expedition disaster",
+   "source": "05-local-history-timeline.md",
+   "category": "exploration"
+  },
+  {
+   "year": 1848,
+   "end": null,
+   "label": "1848",
+   "text": "Treaty of Guadalupe Hidalgo",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1851,
+   "end": null,
+   "label": "1851",
+   "text": "San Luis founded",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1852,
+   "end": null,
+   "label": "1852",
+   "text": "Fort Massachusetts",
+   "source": "05-local-history-timeline.md",
+   "category": "trade"
+  },
+  {
+   "year": 1853,
+   "end": null,
+   "label": "1853",
+   "text": "Gunnison survey through the Sangres (Sangre de Cristo Pass)",
+   "source": "05-local-history-timeline.md",
+   "category": "exploration"
+  },
+  {
+   "year": 1854,
+   "end": null,
+   "label": "1854",
+   "text": "El Pueblo massacre",
+   "source": "05-local-history-timeline.md",
+   "category": "conflict"
+  },
+  {
+   "year": 1858,
+   "end": null,
+   "label": "1858",
+   "text": "Fort Garland; Pikes Peak Gold Rush — Fountain City (Pueblo) & Auraria era",
+   "source": "05-local-history-timeline.md",
+   "category": "mining"
+  },
+  {
+   "year": 1859,
+   "end": 1860,
+   "label": "1859–60s",
+   "text": "Pueblo, Cañon City, Colorado City (El Paso Co.) founded",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1861,
+   "end": null,
+   "label": "1861",
+   "text": "Colorado Territory",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1863,
+   "end": null,
+   "label": "1863",
+   "text": "Espinosa killings",
+   "source": "05-local-history-timeline.md",
+   "category": "conflict"
+  },
+  {
+   "year": 1864,
+   "end": null,
+   "label": "1864",
+   "text": "Reynolds Gang; Sand Creek Massacre",
+   "source": "05-local-history-timeline.md",
+   "category": "conflict"
+  },
+  {
+   "year": 1867,
+   "end": null,
+   "label": "1867",
+   "text": "Neapolitan Jesuits arrive in NM. Fort Reynolds built",
+   "source": "05-local-history-timeline.md",
+   "category": "religion"
+  },
+  {
+   "year": 1870,
+   "end": null,
+   "label": "1870",
+   "text": "German Colfax colony, Wet Mtn Valley",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1870,
+   "end": 1881,
+   "label": "1870s–1881",
+   "text": "Rosita, Silver Cliff, Querida silver boom",
+   "source": "05-local-history-timeline.md",
+   "category": "mining"
+  },
+  {
+   "year": 1872,
+   "end": null,
+   "label": "1872",
+   "text": "D&RG reaches Pueblo",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1873,
+   "end": null,
+   "label": "1873",
+   "text": "Trinidad coal boom begins",
+   "source": "05-local-history-timeline.md",
+   "category": "mining"
+  },
+  {
+   "year": 1876,
+   "end": null,
+   "label": "1876",
+   "text": "Statehood",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1879,
+   "end": null,
+   "label": "1879",
+   "text": "Leadville-era traffic via Arkansas Valley",
+   "source": "05-local-history-timeline.md",
+   "category": "settlement"
+  },
+  {
+   "year": 1880,
+   "end": 1900,
+   "label": "1880s–1900s",
+   "text": "coal camps in Huerfano/Las Animas",
+   "source": "05-local-history-timeline.md",
+   "category": "mining"
+  },
+  {
+   "year": 1881,
+   "end": null,
+   "label": "1881",
+   "text": "CF&I precursor steel mill (Colorado Coal & Iron) in Pueblo",
+   "source": "05-local-history-timeline.md",
+   "category": "mining"
+  },
+  {
+   "year": 1913,
+   "end": 1914,
+   "label": "1913–14",
+   "text": "Southern Colorado Coalfield War; Ludlow Massacre (April 20, 1914)",
+   "source": "05-local-history-timeline.md",
+   "category": "conflict"
+  },
+  {
+   "year": 1921,
+   "end": null,
+   "label": "1921",
+   "text": "Great Pueblo Flood (June 3–5)",
+   "source": "05-local-history-timeline.md",
+   "category": "disaster"
+  },
+  {
+   "year": 1930,
+   "end": null,
+   "label": "1930s",
+   "text": "Dust Bowl (Baca, Prowers, Kiowa counties); CCC camps (carvings, trails)",
+   "source": "05-local-history-timeline.md",
+   "category": "disaster"
+  },
+  {
+   "year": 1975,
+   "end": null,
+   "label": "1975",
+   "text": "Pueblo Reservoir completed —; drowned river bottoms, old roads, homesteads (low-water years expose features)",
+   "source": "05-local-history-timeline.md",
+   "category": "disaster"
+  }
+ ]
+}

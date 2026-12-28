@@ -71,6 +71,11 @@
 
   <h2>Tools</h2>
   <div class="cards">
+    <a class="card" href="research/index.html" style="grid-column:1/-1;border-color:var(--accent)">
+      <h3>🏛️ Research Hub</h3>
+      <p>Your archive of sources with passage-level search and cross-referencing; open-web lookups checked against the archive; 2,275 Greek &amp; Latin classics with side-by-side translation matrices; an etymology engine; a mind map that finds gaps and ancient↔modern bridges; data tracking on a BCE/CE timeline; and research trails that keep every investigation continuous.</p>
+      <span class="go">Open →</span>
+    </a>
     <a class="card" href="pattern-tracker.html">
       <h3>📈 Pattern Tracker</h3>
       <p>Log real-world data — sleep, mood, prices, anything — and surface its trends, cycles, correlations and anomalies, each tested against chance.</p>
@@ -84,6 +89,16 @@
     <a class="card" href="decision-matrix.html">
       <h3>⚖️ Decision Matrix</h3>
       <p>Score options against weighted criteria; get a ranked answer that admits when it's fragile. Mirrors <code>scripts/decide.py</code>.</p>
+      <span class="go">Open →</span>
+    </a>
+    <a class="card" href="source-hunt.html">
+      <h3>🔎 Source Hunt</h3>
+      <p>Research console: a dozen open archives searched at once, live. Results <b>oldest first</b>, rare finds lifted, every item verifiable; never fabricated. Live hunts need <code>python3 scripts/sourcehunt.py serve</code>; opened as a file it views saved runs.</p>
+      <span class="go">Open →</span>
+    </a>
+    <a class="card" href="treasure-console.html">
+      <h3>🧭 Colorado Treasure Console</h3>
+      <p>Research console for lost mines, legends and caches of southern & eastern Colorado: lead board, case pipeline, evidence grades, field map with waybill tool, timeline, symbol checker, 78 free sources.</p>
       <span class="go">Open →</span>
     </a>
   </div>
@@ -110,6 +125,45 @@
     <a class="card agent" href="orchestra.html?agent=botanist-pharmacologist" style="--c:#4ade80"><h3>🌿 botanist-pharmacologist</h3><div class="r">Plants, genes, cells, and how compounds act in the body — evidence-graded.</div><div class="try">Browser twin: tree of life, mechanism, evidence ladder →</div></a>
     <a class="card agent" href="orchestra.html?agent=plant-visionary" style="--c:#fb7185"><h3>🌺 plant-visionary</h3><div class="r">Poppy, cannabis & tobacco in depth; history, culture, bold hypotheses.</div><div class="try">Browser twin: timelines, what-if sparks, novelty meter →</div></a>
     <a class="card agent" href="orchestra.html?agent=pattern-theorist" style="--c:#fbbf24"><h3>🧩 pattern-theorist</h3><div class="r">The structure under anything — patterns, networks, scaling, cycles — and whether a pattern is real or a fooling one.</div><div class="try">Browser twin: pattern fingerprint, live shuffle test →</div></a>
+  </div>
+
+  <h2>The Source Hunt team (finds and verifies sources — <a href="source-hunt.html" style="color:var(--accent)">console</a>)</h2>
+  <div class="cards">
+    <div class="card agent"><h3>🧭 research-lead</h3><div class="r">Start here: frames the question, runs the hunts, sends work to the specialists, builds the oldest-first picture.</div></div>
+    <div class="card agent"><h3>📜 archive-diver</h3><div class="r">Pushes the timeline back: scans, early print, national libraries, old spellings and former names.</div></div>
+    <div class="card agent"><h3>🎓 scholar-tracker</h3><div class="r">The scholarly record, and citation chains walked back to where an idea entered the literature.</div></div>
+    <div class="card agent"><h3>🔦 obscurity-hunter</h3><div class="r">Grey literature, theses, reports, datasets, non-English and uncited material.</div></div>
+    <div class="card agent"><h3>🎞️ media-archivist</h3><div class="r">Images, maps, audio, video, and who holds the original.</div></div>
+    <div class="card agent"><h3>🧬 origin-tracer</h3><div class="r">The first attestation of a claim, quote or story, and who copied whom.</div></div>
+    <div class="card agent"><h3>🛡️ fidelity-auditor</h3><div class="r">Is it real, unaltered, correctly dated and not copied? Read-only.</div></div>
+  </div>
+
+  <h2>The treasure team (in Claude Code — run <code>/hunt</code>)</h2>
+  <div class="cards">
+    <div class="card agent"><h3>📜 folklore-archivist</h3><div class="r">Every version of a legend, traced to its earliest printing; the real kernel inside it.</div></div>
+    <div class="card agent"><h3>📰 newspaper-miner</h3><div class="r">Systematic historic-newspaper searches with spelling and OCR variants.</div></div>
+    <div class="card agent"><h3>🪪 people-tracer</h3><div class="r">Did the named prospector, padre or outlaw exist? Census, burials, patents, registers.</div></div>
+    <div class="card agent"><h3>⛪ spanish-jesuit-historian</h3><div class="r">Entradas, Franciscans vs Jesuits, 1767, colonial mining, coins, land grants, archives.</div></div>
+    <div class="card agent"><h3>🏛️ local-historian</h3><div class="r">Forts, trails, camps, deeds, mining claims, floods and robberies of the region.</div></div>
+    <div class="card agent"><h3>✝️ symbol-analyst</h3><div class="r">Treasure signs, always with a differential: survey mark, herder, devotional, rock art…</div></div>
+    <div class="card agent"><h3>🪨 rock-art-specialist</h3><div class="r">Petroglyphs, archaeoastronomy, and epigraphy claims judged on their merits.</div></div>
+    <div class="card agent"><h3>⛰️ terrain-geology-analyst</h3><div class="r">Coordinates, LiDAR, geology fit, waybill geometry, land status.</div></div>
+    <div class="card agent"><h3>🗝️ cipher-map-decoder</h3><div class="r">Derroteros, maps, ciphers, varas and leguas, authenticity.</div></div>
+    <div class="card agent"><h3>🔍 evidence-skeptic</h3><div class="r">Stress-tests every theory: circular sources, anachronisms, control tests.</div></div>
+    <div class="card agent"><h3>⚖️ field-legal-safety</h3><div class="r">Land status, ARPA and state law, permits, mine and cave safety; GO / NO-GO.</div></div>
+  </div>
+  <h2>The Research Hub team (reads and connects your sources)</h2>
+  <div class="cards">
+    <div class="card agent"><h3>🗄️ archivist</h3><div class="r">Catalogues and cleans sources; finds what the archive is missing.</div></div>
+    <div class="card agent"><h3>🔗 cross-referencer</h3><div class="r">Parallels, echoes and contradictions across your sources — with exact references.</div></div>
+    <div class="card agent"><h3>🌐 web-scout</h3><div class="r">The open web and scholarly literature, checked against your archive.</div></div>
+    <div class="card agent"><h3>🏺 classicist</h3><div class="r">Ancient texts in the original beside translations; what the English hides.</div></div>
+    <div class="card agent"><h3>🌱 etymologist</h3><div class="r">Word histories, roots and cognates — offline engine first, every link graded.</div></div>
+    <div class="card agent"><h3>🧠 cartographer</h3><div class="r">The mind map: gaps, structural holes, ancient↔modern bridges.</div></div>
+    <div class="card agent"><h3>📊 data-steward</h3><div class="r">Numbers from sources with units, BCE-aware dates and the quote they came from.</div></div>
+    <div class="card agent"><h3>🧵 trail-keeper</h3><div class="r">Continuity: where each investigation stands, open threads, next steps.</div></div>
+    <div class="card agent"><h3>🎓 socratic-examiner</h3><div class="r">Finds what you think you know but don't yet understand — and puts each gap on your map.</div></div>
+    <div class="card agent"><h3>⚖️ advocate &amp; skeptic</h3><div class="r">A debate on any hypothesis: its strongest honest case, its hardest fair test — and a verdict on the map.</div></div>
   </div>
 
   <footer>
