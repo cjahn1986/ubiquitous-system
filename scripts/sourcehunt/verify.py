@@ -174,10 +174,34 @@ def grade(checks):
     return "single-source", "only the source that returned it vouches for it (its raw response is saved)"
 
 
+OFFLINE = {"backed by saved response", "independent sources", "retraction", "date", "editions", "on topic", "text reuse"}
+
+
+def reuse_check(found):
+    """One check per record from reuse.within_run findings: shared wording with a DIFFERENT work."""
+    top = sorted(found, key=lambda f: -f["containment"])[0]
+    more = f" (+{len(found) - 1} more)" if len(found) > 1 else ""
+    who = {"other": "the other is older: this may copy it, or both copy a third text",
+           "this": "this one is older: the other may copy it",
+           "same or unknown": "order unknown"}[top["earlier"]]
+    return _check("text reuse", "warn",
+                  f"{int(top['containment'] * 100)}% of the shorter summary is shared word-for-word with a different work: "
+                  f"{top['other_title']!r} ({top['other_year'] or '?'}), uid {top['other']}{more}; {who}. "
+                  f"Shared: \u201c{top['passage'][:160]}\u201d", "")
+
+
 def verify_records(run: Run, records, deep_uids: set):
+    from . import reuse
+    reused = reuse.within_run(records)
     for r in records:
         checks = offline_checks(run, r)
-        if r.uid in deep_uids:
+        if r.uid in reused:
+            checks.append(reuse_check(reused[r.uid]))
+        # network checks already made in an earlier pass are kept (and not repeated)
+        earlier = [c for c in (r.checks or []) if c.get("check") not in OFFLINE]
+        if earlier and not all(c.get("result") == "inconclusive" for c in earlier):
+            checks += earlier
+        elif r.uid in deep_uids:
             doi = (r.identifiers or {}).get("doi")
             if doi:
                 checks.append(doi_resolves(run, doi))

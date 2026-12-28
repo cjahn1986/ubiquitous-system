@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import directives, verify
 from .connectors import CONNECTORS, DEFAULT, FAMILY, INFO, run_connector
-from .core import Fetched, Record, Run, now_iso, year_of
+from .core import Fetched, Record, Run, now_iso, reopen, year_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -72,10 +72,7 @@ def add_url(run_dir_root, run_id, url, by="agent"):
     import html
     import json
     import re
-    d = os.path.join(run_dir_root, run_id)
-    data = json.load(open(os.path.join(d, "run.json"), encoding="utf-8"))
-    run = Run(run_dir_root, data["query"], data["params"], run_id=run_id)
-    run.ledger.update(data["ledger"])
+    run, data = reopen(run_dir_root, run_id)
     f: Fetched = run.fetch(url, "web", accept="text/html,application/pdf;q=0.9,*/*;q=0.5", min_gap=0.5)
     txt = f.text()
     meta = lambda n: (re.search(r'<meta[^>]+(?:name|property)=["\']' + n + r'["\'][^>]+content=["\']([^"\']+)', txt, re.I) or
@@ -93,12 +90,7 @@ def add_url(run_dir_root, run_id, url, by="agent"):
                  date=dm.group(1) if dm else "", url=url, identifiers={"doi": doi.group(1)} if doi else {},
                  snippet=f"added by {by}")
     ok = run.add_record(rec)
-    # merge into the saved run and re-run the directives + checks over everything
-    from .core import Provenance
-    for r in data["records"]:
-        p = Provenance(**r.pop("provenance"))
-        run.records[r["uid"]] = Record(provenance=p, **r)
-    run.leads, run.rejected = data.get("leads", []), data.get("rejected", []) + run.rejected
+    # re-run the directives + checks over everything (the new page may join an existing work)
     finish(run, data.get("queries") or [data["query"]], verify_n=10)
     return ok, run
 

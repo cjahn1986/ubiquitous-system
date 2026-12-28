@@ -27,6 +27,7 @@ import urllib.request
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 
+MAX_RETRY_AFTER = 45.0   # seconds; a server asking for longer gets an honest error instead of a stalled hunt
 UA = "ubiquitous-system-sourcehunt/0.1 (+https://github.com/cjahn1986/ubiquitous-system; research tool)"
 KINDS = ["book", "article", "preprint", "thesis", "report", "newspaper", "manuscript", "map", "image",
          "audio", "video", "dataset", "software", "patent", "web", "other"]
@@ -130,6 +131,8 @@ class Run:
         self.leads: list = []
         self.ledger: dict[str, dict] = {}       # sha256 -> {url, status, retrieved_at, raw_path}
         self.rejected: list = []
+        self.edges: list = []                   # citation links walked by chain.py: {from, to, via, rel}
+        self.keep: dict = {}                    # other saved sections carried across re-opens (sent, comparisons...)
         self._lock = threading.Lock()
         self._host_last: dict[str, float] = {}
         self._hay: dict[str, str] = {}
@@ -169,8 +172,16 @@ class Run:
             except urllib.error.HTTPError as e:
                 status, body = e.code, e.read() if hasattr(e, "read") else b""
                 if status in (429, 500, 502, 503, 504) and k < tries - 1:
-                    self.emit("retry", connector=connector, url=url, status=status)
-                    time.sleep(2 * (k + 1))
+                    # honour the server's Retry-After (seconds), capped; hold the whole host back meanwhile
+                    try:
+                        ra = float((e.headers or {}).get("Retry-After") or 0)
+                    except (TypeError, ValueError):
+                        ra = 0.0
+                    pause = min(max(ra, 2.0 * (k + 1)), MAX_RETRY_AFTER)
+                    with self._lock:
+                        self._host_last[host] = max(self._host_last.get(host, 0), time.time() + pause)
+                    self.emit("retry", connector=connector, url=url, status=status, wait=round(pause, 1))
+                    time.sleep(pause)
                     continue
                 self.emit("http_error", connector=connector, url=url, status=status)
                 raise FetchError(f"HTTP {status} from {host}")
@@ -250,7 +261,7 @@ class Run:
     def save(self, extra: dict | None = None):
         out = {"id": self.id, "query": self.query, "params": self.params, "started": self.started, "saved": now_iso(),
                "records": [r.to_dict() for r in self.records.values()], "leads": self.leads,
-               "rejected": self.rejected, "ledger": self.ledger, **(extra or {})}
+               "rejected": self.rejected, "ledger": self.ledger, "edges": self.edges, **self.keep, **(extra or {})}
         tmp = os.path.join(self.dir, "run.json.tmp")
         with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False, indent=1)
@@ -297,6 +308,28 @@ def title_in_raw(title: str, raw: str = "", hay: str | None = None) -> bool:
     words = t.split()
     # long titles: accept when the first 8 normalized words appear in order (sources truncate titles)
     return len(words) >= 8 and " ".join(words[:8]) in hay
+
+
+CORE_KEYS = {"id", "query", "params", "started", "saved", "records", "leads", "rejected", "ledger", "edges"}
+
+
+def reopen(root: str, run_id: str):
+    """Load a saved run back into a live Run (ledger, records, leads, edges...) so more can be added
+    to it. New fetches append to the same ledger; nothing already saved is changed."""
+    data = load_run(os.path.join(root, run_id))
+    run = Run(root, data["query"], data.get("params") or {}, run_id=run_id)
+    run.started = data.get("started", run.started)
+    run.ledger.update(data.get("ledger") or {})
+    for r in data.get("records", []):
+        r = dict(r)
+        p = Provenance(**r.pop("provenance"))
+        run.records[r["uid"]] = Record(provenance=p, **r)
+    run.leads = list(data.get("leads") or [])
+    run.rejected = list(data.get("rejected") or [])
+    run.edges = list(data.get("edges") or [])
+    run.keep = {k: v for k, v in data.items() if k not in CORE_KEYS and k not in
+                ("works", "grades", "finished", "queries")}
+    return run, data
 
 
 def load_run(path: str) -> dict:

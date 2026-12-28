@@ -9,7 +9,9 @@ Corroboration counts distinct families, never raw connector hits.
 """
 from __future__ import annotations
 
+import os
 import re
+import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 
@@ -20,7 +22,7 @@ enc = urllib.parse.quote
 FAMILY = {"openalex": "doi-graph", "crossref": "doi-graph", "europepmc": "pubmed", "arxiv": "arxiv",
           "datacite": "datacite", "zenodo": "datacite", "doaj": "doaj", "internet_archive": "archive.org",
           "openlibrary": "archive.org", "osti": "osti", "ntrs": "ntrs", "europeana": "europeana",
-          "web": "web"}
+          "wikisource": "wikimedia", "commons": "wikimedia", "web": "web"}
 
 INFO = {  # shown in the console and the registry
     "openalex": ("OpenAlex", "250M+ scholarly works, citation counts, retraction flags", "1600s-now"),
@@ -35,6 +37,9 @@ INFO = {  # shown in the console and the registry
     "osti": ("OSTI", "US government research: technical reports, theses, patents", "1940s-now"),
     "ntrs": ("NASA NTRS", "NASA / NACA technical reports, from 1917", "1917-now"),
     "europeana": ("Europeana", "European libraries, archives, museums: texts, images, sound, video (public demo key)", "antiquity-now"),
+    "wikisource": ("Wikisource", "transcribed public-domain texts, many with page scans (en + the query's script; "
+                   "more via SOURCEHUNT_WIKI_LANGS=en,fr,de,la)", "antiquity-now"),
+    "commons": ("Wikimedia Commons", "images, scans, maps, audio, video with source and date fields", "any"),
 }
 
 IA_KIND = {"texts": "book", "audio": "audio", "etree": "audio", "movies": "video", "image": "image",
@@ -81,25 +86,42 @@ def openalex(run: Run, q: str, o: dict):
         flt.append(f"publication_year:<{int(o['before']) + 1}")
     if o.get("after"):
         flt.append(f"publication_year:>{int(o['after']) - 1}")
-    sel = "id,display_name,publication_year,publication_date,type,cited_by_count,is_retracted,doi,language,primary_location,authorships,ids"
     for p in _passes(o):
-        url = (f"https://api.openalex.org/works?search={enc(q)}&per-page={o['limit']}&select={sel}"
+        url = (f"https://api.openalex.org/works?search={enc(q)}&per-page={o['limit']}&select={OA_SELECT}"
                + ("&sort=publication_year:asc" if p == "oldest" else "") + (f"&filter={','.join(flt)}" if flt else ""))
         f = run.fetch(url, "openalex")
-        for w in f.json().get("results", []):
-            loc = w.get("primary_location") or {}
-            ids = w.get("ids") or {}
-            doi = (w.get("doi") or "").replace("https://doi.org/", "")
-            out.append(Record(
-                uid="openalex:" + str(w.get("id", "")).rsplit("/", 1)[-1], title=w.get("display_name") or "",
-                kind=OA_KIND.get(w.get("type"), "other"), year=year_of(w.get("publication_year")), provenance=run.prov(f, "openalex"),
-                creators=[a.get("author", {}).get("display_name", "") for a in (w.get("authorships") or [])][:8],
-                date=w.get("publication_date") or "", language=w.get("language") or "",
-                venue=((loc.get("source") or {}).get("display_name") or ""), url=loc.get("landing_page_url") or (w.get("doi") or ""),
-                access_url=loc.get("pdf_url") or "", cited_by=w.get("cited_by_count"), retracted=w.get("is_retracted"),
-                identifiers={k: v for k, v in {"doi": doi, "openalex": str(w.get("id", "")).rsplit("/", 1)[-1],
-                             "pmid": str(ids.get("pmid", "")).rsplit("/", 1)[-1], "mag": ids.get("mag")}.items() if v}))
+        out += [oa_record(run, f, w) for w in f.json().get("results", [])]
     return out
+
+
+OA_SELECT = ("id,display_name,publication_year,publication_date,type,cited_by_count,is_retracted,doi,language,"
+             "primary_location,authorships,ids,abstract_inverted_index")
+
+
+def oa_abstract(inv) -> str:
+    """OpenAlex ships abstracts as {word: [positions]}; put the words back in order."""
+    if not isinstance(inv, dict):
+        return ""
+    pos = sorted((i, w) for w, ii in inv.items() for i in (ii or []))
+    return " ".join(w for _, w in pos)
+
+
+def oa_record(run: Run, f, w: dict, connector: str = "openalex") -> Record:
+    """One OpenAlex work object -> Record (shared by the connector and the citation walker)."""
+    loc = w.get("primary_location") or {}
+    ids = w.get("ids") or {}
+    doi = (w.get("doi") or "").replace("https://doi.org/", "")
+    wid = str(w.get("id", "")).rsplit("/", 1)[-1]
+    return Record(
+        uid="openalex:" + wid, title=w.get("display_name") or "",
+        kind=OA_KIND.get(w.get("type"), "other"), year=year_of(w.get("publication_year")), provenance=run.prov(f, connector),
+        creators=[a.get("author", {}).get("display_name", "") for a in (w.get("authorships") or [])][:8],
+        date=w.get("publication_date") or "", language=w.get("language") or "",
+        venue=((loc.get("source") or {}).get("display_name") or ""), url=loc.get("landing_page_url") or (w.get("doi") or ""),
+        access_url=loc.get("pdf_url") or "", cited_by=w.get("cited_by_count"), retracted=w.get("is_retracted"),
+        snippet=oa_abstract(w.get("abstract_inverted_index"))[:1500],
+        identifiers={k: v for k, v in {"doi": doi, "openalex": wid,
+                     "pmid": str(ids.get("pmid", "")).rsplit("/", 1)[-1], "mag": ids.get("mag")}.items() if v})
 
 
 def crossref(run: Run, q: str, o: dict):
@@ -172,7 +194,7 @@ def arxiv(run: Run, q: str, o: dict):
                 uid="arxiv:" + aid, title=title, kind="preprint", year=y, provenance=run.prov(f, "arxiv"),
                 creators=[a.findtext("a:name", "", ns) for a in e.findall("a:author", ns)][:8], date=pub[:10],
                 url="https://arxiv.org/abs/" + aid, access_url="https://arxiv.org/pdf/" + aid,
-                snippet=" ".join((e.findtext("a:summary", "", ns) or "").split())[:400], identifiers={"arxiv": aid}))
+                snippet=" ".join((e.findtext("a:summary", "", ns) or "").split())[:1500], identifiers={"arxiv": aid}))
     return out
 
 
@@ -233,7 +255,7 @@ def doaj(run: Run, q: str, o: dict):
             uid="doaj:" + r.get("id", ""), title=b.get("title") or "", kind="article", year=y, provenance=run.prov(f, "doaj"),
             creators=[a.get("name", "") for a in b.get("author") or []][:8], venue=(b.get("journal") or {}).get("title", ""),
             url=_first([l.get("url") for l in b.get("link") or []]), identifiers={"doi": doi} if doi else {},
-            snippet=(b.get("abstract") or "")[:400]))
+            snippet=(b.get("abstract") or "")[:1500]))
     return out
 
 
@@ -256,7 +278,7 @@ def internet_archive(run: Run, q: str, o: dict):
                 creators=[c for c in (d.get("creator") if isinstance(d.get("creator"), list) else [d.get("creator")]) if c][:6],
                 date=str(d.get("date") or d.get("year") or ""), language=_first(d.get("language")),
                 url="https://archive.org/details/" + ident, access_url="https://archive.org/download/" + ident,
-                snippet=str(desc)[:400], identifiers={"ia": ident},
+                snippet=str(desc)[:1500], identifiers={"ia": ident},
                 scores={"downloads": d.get("downloads")}))
     return out
 
@@ -309,7 +331,7 @@ def osti(run: Run, q: str, o: dict):
                 venue=d.get("journal_name") or "; ".join(d.get("research_orgs") or [])[:120],
                 url=links.get("citation", f"https://www.osti.gov/biblio/{d.get('osti_id')}"), access_url=links.get("fulltext", ""),
                 identifiers={k: v for k, v in {"osti": str(d.get("osti_id")), "doi": d.get("doi"), "report": d.get("report_number")}.items() if v},
-                snippet=(d.get("description") or "")[:400]))
+                snippet=(d.get("description") or "")[:1500]))
     return out
 
 
@@ -329,7 +351,7 @@ def ntrs(run: Run, q: str, o: dict):
             date=str((pubs[0] or {}).get("publicationDate", ""))[:10], venue=d.get("stiTypeDetails", ""),
             url=f"https://ntrs.nasa.gov/citations/{d.get('id')}",
             access_url=("https://ntrs.nasa.gov" + dl[0]["links"]["pdf"]) if dl else "",
-            identifiers={"ntrs": str(d.get("id"))}, snippet=(d.get("abstract") or "")[:400]))
+            identifiers={"ntrs": str(d.get("id"))}, snippet=(d.get("abstract") or "")[:1500]))
     return out
 
 
@@ -350,13 +372,111 @@ def europeana(run: Run, q: str, o: dict):
                 year=year_of(_first(d.get("year"))), provenance=run.prov(f, "europeana"),
                 creators=(d.get("dcCreator") or [])[:6], language=_first(d.get("dcLanguage")) if _first(d.get("dcLanguage")) != "und" else "",
                 venue=_first(d.get("dataProvider")), url=d.get("guid", ""), access_url=_first(d.get("edmIsShownBy")),
-                identifiers={"europeana": d.get("id", "")}, snippet=_first(d.get("dcDescription"))[:400] if d.get("dcDescription") else ""))
+                identifiers={"europeana": d.get("id", "")}, snippet=_first(d.get("dcDescription"))[:1500] if d.get("dcDescription") else ""))
     return out
+
+
+# ---- Wikimedia (Wikisource, Commons) ------------------------------------------------------------
+SCRIPT_LANG = [(r"[\u0370-\u03ff\u1f00-\u1fff]", "el"), (r"[\u0400-\u04ff]", "ru"), (r"[\u0590-\u05ff]", "he"),
+               (r"[\u0600-\u06ff]", "ar"), (r"[\u3040-\u30ff]", "ja"), (r"[\u4e00-\u9fff]", "zh")]
+TAGS = re.compile(r"<[^>]+>")
+YEAR_IN_TITLE = re.compile(r"(?<!\d)(1\d{3}|20[0-2]\d)(?!\d)")
+
+
+def _plain(s) -> str:
+    import html
+    return " ".join(html.unescape(TAGS.sub(" ", str(s or ""))).split())
+
+
+def wiki_langs(q: str) -> list[str]:
+    langs = [x.strip() for x in os.environ.get("SOURCEHUNT_WIKI_LANGS", "en").split(",") if x.strip()]
+    for pat, lang in SCRIPT_LANG:
+        if re.search(pat, q) and lang not in langs:
+            langs.insert(0, lang)
+    return langs[:6]
+
+
+def _mw(run: Run, url: str, connector: str):
+    """MediaWiki API call. Wikimedia answers 'too busy' / rate limits inside a 200 response: back off once."""
+    for attempt in range(2):
+        f = run.fetch(url, connector, min_gap=2.0, tries=4)
+        j = f.json()
+        err = j.get("error") if isinstance(j, dict) else None
+        if not err:
+            return f, j
+        code = str(err.get("code", ""))
+        run.emit("retry", connector=connector, status=code, url=url)
+        if attempt == 0 and any(k in code for k in ("busy", "ratelimit", "maxlag", "toomany")):
+            time.sleep(4)
+            continue
+        raise FetchError(f"Wikimedia API error {code}: {str(err.get('info', ''))[:120]}")
+    raise FetchError("Wikimedia API kept refusing")
+
+
+def wikisource(run: Run, q: str, o: dict):
+    """Transcribed texts. Search has no date sort; the year is taken only from the page title when
+    the title carries one (e.g. '1911 Encyclopaedia Britannica/Combustion'), so it is in the response."""
+    out = []
+    for lang in wiki_langs(q):
+        for p in _passes(o):
+            url = (f"https://{lang}.wikisource.org/w/api.php?action=query&list=search&srsearch={enc(phrase(q, p))}"
+                   f"&srlimit={o['limit']}&srprop=snippet%7Ctimestamp&format=json")
+            f, j = _mw(run, url, "wikisource")
+            for h in (j.get("query") or {}).get("search", []):
+                title = h.get("title", "")
+                ym = YEAR_IN_TITLE.search(title)
+                y = year_of(ym.group(1)) if ym else None
+                if y and (o.get("before") and y > int(o["before"]) or o.get("after") and y < int(o["after"])):
+                    continue
+                root = title.split("/")[0]
+                out.append(Record(
+                    uid=f"wikisource:{lang}:{h.get('pageid')}", title=title, kind="article" if "/" in title else "book",
+                    year=y, provenance=run.prov(f, "wikisource"), language=lang, venue=root if "/" in title else "",
+                    date=f"year from title: {y}" if y else "",
+                    url=f"https://{lang}.wikisource.org/wiki/" + enc(title.replace(" ", "_")),
+                    snippet=_plain(h.get("snippet"))[:1500], identifiers={"wikisource": f"{lang}:{title}"}))
+    return out
+
+
+def commons(run: Run, q: str, o: dict):
+    """Media files with their 'date' field (DateTimeOriginal). Commons is a host, not the original holder:
+    the media-archivist follows each file's Source field to the institution that holds the object."""
+    out = []
+    for p in _passes(o)[:1]:   # one search: Commons cannot sort by date, so a second pass adds nothing
+        url = ("https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6"
+               f"&gsrsearch={enc(phrase(q, 'oldest'))}&gsrlimit={min(o['limit'] * 2, 50)}&prop=imageinfo"
+               "&iiprop=url%7Cmime%7Cextmetadata&iiextmetadatafilter=DateTimeOriginal%7CArtist%7CImageDescription"
+               "%7CLicenseShortName%7CCredit&format=json")
+        f, j = _mw(run, url, "commons")
+        for pg in ((j.get("query") or {}).get("pages") or {}).values():
+            ii = (pg.get("imageinfo") or [{}])[0]
+            md = ii.get("extmetadata") or {}
+            val = lambda k: _plain((md.get(k) or {}).get("value", ""))
+            name = pg.get("title", "")
+            title = re.sub(r"\.[A-Za-z0-9]{2,5}$", "", name.split(":", 1)[-1]).replace("_", " ")
+            mime = ii.get("mime", "")
+            kind = ("audio" if mime.startswith("audio") else "video" if mime.startswith("video") else
+                    "book" if mime in ("application/pdf", "image/vnd.djvu") else "image")
+            if kind == "image" and re.search(r"\b(map|carte|karte|mapa)\b", title, re.I):
+                kind = "map"
+            y = year_of(val("DateTimeOriginal"))
+            if y and (o.get("before") and y > int(o["before"]) or o.get("after") and y < int(o["after"])):
+                continue
+            out.append(Record(
+                uid=f"commons:{pg.get('pageid')}", title=title, kind=kind, year=y, provenance=run.prov(f, "commons"),
+                creators=[val("Artist")[:200]] if val("Artist") else [], date=val("DateTimeOriginal")[:80],
+                url=ii.get("descriptionurl") or "", access_url=ii.get("url") or "",
+                snippet=(val("ImageDescription") + (f" | Credit: {val('Credit')}" if val("Credit") else "")
+                         + (f" | Licence: {val('LicenseShortName')}" if val("LicenseShortName") else ""))[:1500],
+                identifiers={"commons": name}))
+    out.sort(key=lambda r: (r.year is None, r.year or 0))
+    return out[: o["limit"]]
 
 
 CONNECTORS = {"openalex": openalex, "crossref": crossref, "europepmc": europepmc, "arxiv": arxiv,
               "datacite": datacite, "zenodo": zenodo, "doaj": doaj, "internet_archive": internet_archive,
-              "openlibrary": openlibrary, "osti": osti, "ntrs": ntrs, "europeana": europeana}
+              "openlibrary": openlibrary, "osti": osti, "ntrs": ntrs, "europeana": europeana,
+              "wikisource": wikisource, "commons": commons}
 DEFAULT = list(CONNECTORS)
 
 
