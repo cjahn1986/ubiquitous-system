@@ -1,0 +1,289 @@
+{
+ "type": "FeatureCollection",
+ "name": "caverna-del-oro",
+ "crs_note": "WGS84 decimal degrees",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.53327,
+     37.95506
+    ]
+   },
+   "properties": {
+    "name": "Marble Mountain summit",
+    "kind": "landmark",
+    "elev_ft": 13245,
+    "elev_src": "USGS EPQS 1 m 3DEP",
+    "plss": "6th PM T24S R73W sec 22 (protracted/unsurveyed)",
+    "source": "GNIS 192435",
+    "land": "Sangre de Cristo Wilderness, San Isabel NF; GRSA preserve ~550 m S",
+    "confidence": "high"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.523,
+     37.958
+    ]
+   },
+   "properties": {
+    "name": "Cave search zone centroid (east-flank limestone, 11,500-12,000 ft band)",
+    "kind": "candidate",
+    "elev_ft": "~11,800",
+    "plss": "6th PM T24S R73W (approx.)",
+    "source": "UNI 'Caves of Marble Mountain' (limestone on E side) + EPQS transects",
+    "land": "Sangre de Cristo Wilderness (see land checks)",
+    "confidence": "low; entrance not located by any source opened",
+    "grade": "E"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.52574,
+     37.961
+    ]
+   },
+   "properties": {
+    "name": "12,000 ft crossing, NE ridge",
+    "kind": "band",
+    "elev_ft": 12000,
+    "source": "EPQS transect az 45"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.52433,
+     37.95506
+    ]
+   },
+   "properties": {
+    "name": "12,000 ft crossing, E",
+    "kind": "band",
+    "elev_ft": 12000,
+    "source": "EPQS transect az 90"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.52046,
+     37.95506
+    ]
+   },
+   "properties": {
+    "name": "11,500 ft crossing, E",
+    "kind": "band",
+    "elev_ft": 11500,
+    "source": "EPQS transect az 90"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.53327,
+     37.9628
+    ]
+   },
+   "properties": {
+    "name": "11,500 ft crossing, N",
+    "kind": "band",
+    "elev_ft": 11500,
+    "source": "EPQS transect az 0"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.53327,
+     37.94982
+    ]
+   },
+   "properties": {
+    "name": "12,000 ft crossing, S (Sand Creek side)",
+    "kind": "band",
+    "elev_ft": 12000,
+    "source": "EPQS transect az 180",
+    "land": "likely Great Sand Dunes National Preserve"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.4658,
+     37.9547
+    ]
+   },
+   "properties": {
+    "name": "Travel-site coordinate (NOT the cave)",
+    "kind": "rejected",
+    "elev_ft": 8838,
+    "plss": "6th PM T24S R72W sec 20",
+    "land": "non-federal (not NFS per USFS EDW)",
+    "note": "Valley-edge point on Music Pass Creek approach, 6.0 km E of summit, ~4,400 ft too low",
+    "confidence": "rejected as cave site"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.50613,
+     37.92917
+    ]
+   },
+   "properties": {
+    "name": "Music Pass",
+    "kind": "landmark",
+    "source": "GNIS 192438"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.55838,
+     37.95582
+    ]
+   },
+   "properties": {
+    "name": "MRDS 10166766 Unknown Zn-Pb past producer",
+    "kind": "mrds",
+    "commod": "Zn, Pb",
+    "elev_m": 3536,
+    "accuracy_m": 10
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.55838,
+     37.95722
+    ]
+   },
+   "properties": {
+    "name": "MRDS 10214191 Crestone (U)",
+    "kind": "mrds",
+    "commod": "U",
+    "elev_m": 3475,
+    "accuracy_m": 500
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.55891,
+     37.95835
+    ]
+   },
+   "properties": {
+    "name": "MRDS 10012906 King Midas Claims (U-V, Sangre de Cristo Fm)",
+    "kind": "mrds",
+    "commod": "U,V",
+    "accuracy_m": 1000
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.55891,
+     37.95696
+    ]
+   },
+   "properties": {
+    "name": "MRDS 10094482 Damn Fool Claims (U)",
+    "kind": "mrds",
+    "commod": "U",
+    "accuracy_m": 100
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.48585,
+     37.95085
+    ]
+   },
+   "properties": {
+    "name": "MRDS 10012583 Beck Mountain Lode (U-V, 1955)",
+    "kind": "mrds",
+    "commod": "U,V",
+    "accuracy_m": 1000
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.58947,
+     37.88696
+    ]
+   },
+   "properties": {
+    "name": "MRDS 10012950 Golden Treasure Tunnel",
+    "kind": "mrds",
+    "commod": "Au,Ag,Pb,Cu"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.59836,
+     37.89641
+    ]
+   },
+   "properties": {
+    "name": "MRDS 10311026 Music District",
+    "kind": "mrds",
+    "commod": "Au,Ag,Pb,Zn"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -105.6428,
+     37.93252
+    ]
+   },
+   "properties": {
+    "name": "MRDS 10101772 Eastern Star Mine",
+    "kind": "mrds",
+    "commod": "Au,Ag,Cu"
+   }
+  }
+ ]
+}

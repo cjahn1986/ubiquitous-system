@@ -1,0 +1,132 @@
+{
+ "hypotheses": [
+  {
+   "id": "caverna-h1",
+   "case_id": "caverna-del-oro",
+   "text": "A substantial colonial Spanish/Jesuit gold mine was worked inside the Marble Mountain cave.",
+   "for": [
+    "Persistent legend; 1941 WPA informant says 'the Spanish got gold'"
+   ],
+   "against": [
+    "NSS mapping and the 1929 CMC party found no workings in the cave (C)",
+    "No colonial document; no Jesuits in Colorado before 1767 (B)",
+    "Every 'colonial' detail enters print 1921–1955 (C)",
+    "Free gold in this limestone is unlikely; nearby ore is Pb-Zn and U-V (C)"
+   ],
+   "grade": "X",
+   "note": "Contradicted for the mapped cave; reopen if workings, fire-setting charcoal or a colonial document turn up."
+  },
+  {
+   "id": "caverna-h2",
+   "case_id": "caverna-del-oro",
+   "text": "The cross and other 'Spanish' marks are 19th–20th-century prospector, caver or expedition marks absorbed into the legend.",
+   "for": [
+    "Red '6' numerals beside the cross; entrance once bolted shut (2013)",
+    "Ladder and winch traced to the 1889 exploration (C)",
+    "Cross first printed 1929"
+   ],
+   "against": [
+    "Pigment never analysed; red ochre can last centuries",
+    "1929 primacy rests on one secondary chain"
+   ],
+   "grade": "E"
+  },
+  {
+   "id": "cuerno-h1",
+   "case_id": "cuerno-verde-plunder",
+   "text": "1779 battle debris (lead balls, iron points, Spanish horse gear) survives at the battle site, which is one of: lower Greenhorn Creek at Colorado City, Rye/mountain foot, or the St. Charles River crossing (Martinez).",
+   "for": [
+    "Event documented (A); Thomas places the fight at a gully (B)",
+    "Grazed rangeland preserves metal well"
+   ],
+   "against": [
+    "Site undetermined; candidates 9–32 km apart",
+    "I-25 and housing over the traditional site; floods; relic collecting",
+    "1840s Taos Trail and Brown's post put later metal in the same valleys"
+   ],
+   "grade": "C"
+  },
+  {
+   "id": "crack-h1",
+   "case_id": "crack-cave-equinox",
+   "text": "The equinox light effect in Crack Cave is real and repeatable.",
+   "for": [
+    "Reported by multiple observers on equinox mornings"
+   ],
+   "against": [
+    "Origin of the marks (Ogam vs Native vs natural) is a separate question"
+   ],
+   "grade": "B"
+  },
+  {
+   "id": "caverna-h3",
+   "case_id": "caverna-del-oro",
+   "text": "Hispano (or genízaro/Ute) people knew the cave by the mid-1800s, and a small lead-silver working existed near it (the 'Three Steps mine', the stone fort below).",
+   "for": [
+    "WPA informant's specific memory of the cave's wind",
+    "'Three Steps mine near the cave' and a log-and-stone fort below (Dodds via Anderson)",
+    "Pb-Zn deposit 2.2 km west (MRDS)"
+   ],
+   "against": [
+    "Informant unnamed in the primary print; age (~105) likely inflated",
+    "No census or document yet"
+   ],
+   "grade": "E"
+  },
+  {
+   "id": "caverna-h4",
+   "case_id": "caverna-del-oro",
+   "text": "The 'colonial gold mine' is a 20th-century legend built on a real cave, a real early settler and a Hispano oral tradition.",
+   "for": [
+    "Earliest traceable printing 1921; cross 1929, chained skeleton 1932, armor/arrow/Horn 1955",
+    "1941 WPA Guide has no Horn, armor or skeleton"
+   ],
+   "against": [
+    "Pre-1921 coverage not actually searched (CHNC null fails its controls)",
+    "Much of the chain runs through Davis alone"
+   ],
+   "grade": "C"
+  },
+  {
+   "id": "cuerno-h2",
+   "case_id": "cuerno-verde-plunder",
+   "text": "The 'plunder' idea descends from the real 1779 spoils: the earlier camp's 500 horses, captives and 'more loot than an hundred horses could carry', retold as treasure.",
+   "for": [
+    "Thomas 1932 snippet (B)",
+    "Spoils were shared out in the field (C)"
+   ],
+   "against": [
+    "The loot's fate is not yet read in the diary"
+   ],
+   "grade": "E"
+  },
+  {
+   "id": "cuerno-h3",
+   "case_id": "cuerno-verde-plunder",
+   "text": "Eberhart's 1961 Spanish-coin story at the foot of the Greenhorn Range preserves real coin finds there, from the 1779 fight, the 1840s Taos Trail trade, or later losses.",
+   "for": [
+    "Printed legend with an 'old man' finder (D)",
+    "Taos Trail crossing and Brown's 1845 post nearby (B)"
+   ],
+   "against": [
+    "Finder, date and coins unidentified",
+    "Coin finds would more likely be trade-era than 1779"
+   ],
+   "grade": "E"
+  },
+  {
+   "id": "cuerno-h4",
+   "case_id": "cuerno-verde-plunder",
+   "text": "A real cache was buried, by Cuerno Verde's party (Taos-raid loot) or by Anza's men, near Greenhorn.",
+   "for": [
+    "Cuerno Verde was returning from a raid on Taos"
+   ],
+   "against": [
+    "No source describes a cache",
+    "Spoils were divided openly in the field",
+    "Livestock and captives cannot be cached"
+   ],
+   "grade": "E"
+  }
+ ]
+}

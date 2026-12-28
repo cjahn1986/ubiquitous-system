@@ -1,5 +1,4 @@
 .venv/
 __pycache__/
 *.pyc
-# Source Hunt runs (raw API responses; can be large). Keep one by copying it elsewhere or `git add -f`.
-research/runs/
+treasure/data/inbox/

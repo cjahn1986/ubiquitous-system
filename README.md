@@ -17,6 +17,29 @@ Claude Code subagents for chemistry, for botany / molecular biology / pharmacolo
 | `research/` + `scripts/sourcehunt.py` | **Source Hunt**: a general research system. Seven research agents and a live console (`tools/source-hunt.html`) search a dozen open archives at once, **oldest first** and **obscure first**, and **never fabricate**: every source is a saved API response anyone can re-check. See `research/README.md` |
 | `synoptic/` | **Synoptic**: a local research platform (document library with OCR, quote-anchored claims, entities, research questions laid side by side, citations and provenance reports, a bridge to `scripts/patterns.py` and `analogy.py`, assisted extraction with an owner review queue, the `syn` gateway and a dashboard). See `synoptic/README.md` |
 
+## Colorado treasure research
+
+A second team in the same repo: research on lost mines, buried caches, Spanish and Jesuit legends, treasure
+symbols, rock art and local history of southern and eastern Colorado (Pueblo County, the Wet Mountains, the
+Sangre de Cristos, the Arkansas Valley, the SE plains). Every claim is graded A–E (or X, contradicted);
+unconventional ideas are investigated, not dismissed. Full brief: [`treasure/TEAM.md`](treasure/TEAM.md).
+
+| Path | What it is |
+|---|---|
+| `.claude/skills/hunt/` | `/hunt <lead or question>`: dispatches the treasure agents in parallel, stress-tests, writes the case |
+| `.claude/skills/sync-console/` | `/sync-console`: merges work exported from the console back into the repo |
+| `.claude/agents/` (11 files) | `folklore-archivist`, `newspaper-miner`, `people-tracer`, `spanish-jesuit-historian`, `local-historian`, `symbol-analyst`, `rock-art-specialist`, `terrain-geology-analyst`, `cipher-map-decoder`, `evidence-skeptic`, `field-legal-safety` |
+| `treasure/knowledge/` | Regional reference library, plus `07-database-registry.md`: 78 free sources by subfield, each with how it was checked |
+| `treasure/data/` | Leads, findings, hypotheses, sites, timeline, symbols, registry, map geography (JSON) |
+| `tools/treasure-console.html` | Interactive Research Console. Offline in any browser; agent runs and live Firecrawl search when hosted on claude.ai |
+| `scripts/treasure.py` | `units`, `walk` (waybills with declination and unit spread), `sun` (azimuths, equinoxes), `align` (do marks line up beyond chance?), `grade` |
+| `scripts/build_treasure_data.py` | Rebuilds the data, the registry page and the console's embedded data; validates everything |
+| `scripts/fetch_treasure_geo.py` | Refreshes county boundaries (Census TIGERweb), rivers (USGS NHD) and place coordinates (Wikipedia) |
+| `treasure/evals/` | Known-answer benchmarks for checking the agents |
+
+The conductor routes treasure questions to `/hunt` automatically. The two teams meet at the `pattern-theorist`:
+when a theory rests on marks "lining up", test it against a null (`python3 scripts/treasure.py align`).
+
 ## Setup
 
 Use a virtual environment: Ubuntu 23.04+, Debian 12+ and recent Fedora and Homebrew Pythons refuse a
