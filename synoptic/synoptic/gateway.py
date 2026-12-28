@@ -80,7 +80,7 @@ def quote_on_page(quote: str, page_text: str) -> bool:
 
 def add_document(conn: sqlite3.Connection, *, sha256: str, title: str, authors: str | None,
                  year: int | None, kind: str, original_name: str | None, stored_path: str | None,
-                 notes: str | None, pages: Iterable[tuple[str, str, float | None]],
+                 notes: str | None, pages: Iterable[tuple],
                  actor: str | None = None) -> int:
     actor = resolve_actor(actor)
     _choice(kind, DOC_KINDS, "document kind")
@@ -88,9 +88,15 @@ def add_document(conn: sqlite3.Connection, *, sha256: str, title: str, authors: 
         raise GatewayError("document title is required")
     if year is not None and not (-5000 <= int(year) <= 3000):
         raise GatewayError(f"implausible year {year}")
-    pages = list(pages)
-    for text, method, _ in pages:
+    pages = [tuple(p) + (None,) * (4 - len(p)) for p in pages]   # (text, method, confidence[, label])
+    for text, method, _, label in pages:
         _choice(method, PAGE_METHODS, "page method")
+    labels = [p[3] for p in pages if p[3] is not None]
+    for label in labels:
+        if not isinstance(label, str) or not label.strip() or len(label) > 60 or "\n" in label:
+            raise GatewayError(f"bad page label {label!r}: one line, 1-60 characters")
+    if len(set(labels)) != len(labels):
+        raise GatewayError("page labels must be unique within a document")
     with conn:
         cur = conn.execute(
             "INSERT INTO documents(sha256, title, authors, year, kind, original_name, stored_path, pages, notes)"
@@ -98,11 +104,13 @@ def add_document(conn: sqlite3.Connection, *, sha256: str, title: str, authors: 
             (sha256, title.strip(), authors, year, kind, original_name, stored_path, len(pages), notes))
         doc_id = cur.lastrowid
         conn.executemany(
-            "INSERT INTO pages(document_id, page_no, text, method, ocr_confidence) VALUES (?,?,?,?,?)",
-            [(doc_id, i + 1, text, method, conf) for i, (text, method, conf) in enumerate(pages)])
+            "INSERT INTO pages(document_id, page_no, text, method, ocr_confidence, label) VALUES (?,?,?,?,?,?)",
+            [(doc_id, i + 1, text, method, conf, label.strip() if label else None)
+             for i, (text, method, conf, label) in enumerate(pages)])
         _audit(conn, actor, "document.add", "documents", doc_id, {
             "title": title.strip(), "sha256": sha256, "kind": kind, "pages": len(pages),
-            "ocr_pages": sum(1 for _, m, _ in pages if m == "ocr"), "original_name": original_name})
+            "ocr_pages": sum(1 for _, m, _, _ in pages if m == "ocr"), "original_name": original_name,
+            **({"labelled_pages": len(labels)} if labels else {})})
     return doc_id
 
 

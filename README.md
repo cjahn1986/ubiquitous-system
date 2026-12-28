@@ -18,11 +18,17 @@ A research workspace for connecting modern subjects with ancient ones across dis
 | **Examine & debate** | 🎓 *Examine me* on a node or trail, ⚖️ *Debate* on a link: requests the agents pick up. Verdicts (supported / plausible / contested / unsupported / refuted) are drawn on the map. |
 | **Trails** | Each investigation is a line: question → sources → findings → hypotheses → conclusions. While a trail is active, everything you save is logged to it. |
 
-**Run it with the bridge** (recommended): from the repo folder run `python3 scripts/hub_bridge.py` and open http://localhost:8000/research/. Select text anywhere for the action bar.
+**Run it** (one system with [Synoptic](synoptic/), the record): install Synoptic once (`bash synoptic/install.sh`), then from the repo folder run `python3 scripts/hub_bridge.py` (or `syn serve`) and open the Research Hub address it prints, **http://localhost:8765/tools/research/**. Synoptic's dashboard is at http://localhost:8765/. Select text anywhere for the action bar.
+
+- **📚 Send to record** keeps a source in Synoptic for good, where its text becomes quotable evidence (classical texts by section: claims cite `B31`, `424a24`, `1.14`). **📚 The record** opens Synoptic's library in the Hub.
+- **Moving from the old address:** the Hub used to be at `localhost:8000`, and your browser keeps its data per address. Once: open the old address (`python3 scripts/hub_bridge.py --standalone`), *Hub & agents → Export everything*; then on the new address, *Import / merge*.
+- Without Synoptic installed, the same command starts the Hub-only bridge at http://localhost:8000/research/.
 
 **With the agents:** while the hub is open through the bridge, its data is kept in `research/hub-export.json` for the agents, and whatever they write (`research/hub-import-<agent>.json`) shows up in your hub within seconds. 🌉 in the header shows the bridge is connected; the terminal prints one line per transfer. Just ask the conductor in Claude Code. `research/` is git-ignored: your research never gets committed.
 
 **Findings:** results you choose to keep go in [`findings/`](findings/): public hub-import files, e.g. the verdict of the Logos ↔ Information debate.
+
+**Check it:** `node tools/research/tests/smoke.js` (needs Playwright) runs the Hub and Synoptic together in a browser on a throwaway library.
 
 *Without the bridge* (`cd tools && python3 -m http.server 8000`, or the GitHub Pages URL) everything works the same, but you move data by hand: *Hub & agents → Export everything* → save as `research/hub-export.json`; import the agents' files with *Import / merge*.
 

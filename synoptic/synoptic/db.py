@@ -15,8 +15,9 @@ import os
 import sqlite3
 from pathlib import Path
 
-SCHEMA_VERSION = 4  # 1 = Phase 1; 2 = Phase 2 (questions); 3 = Phase 3 (bibliographic metadata);
-#                     4 = Phase 4 (proposals from assisted extraction)
+SCHEMA_VERSION = 5  # 1 = Phase 1; 2 = Phase 2 (questions); 3 = Phase 3 (bibliographic metadata);
+#                     4 = Phase 4 (proposals from assisted extraction);
+#                     5 = citation labels on pages (pages.label), for texts cited by section (B31, 424a24, 1.14)
 
 ENTITY_TYPES = ("person", "place", "organization", "substance", "organism",
                 "concept", "event", "work", "other")
@@ -76,6 +77,7 @@ CREATE TABLE IF NOT EXISTS pages (
     text           TEXT NOT NULL DEFAULT '',
     method         TEXT NOT NULL CHECK (method IN {_in(PAGE_METHODS)}),
     ocr_confidence REAL,
+    label          TEXT,
     PRIMARY KEY (document_id, page_no)
 );
 
@@ -302,6 +304,8 @@ def _apply_schema(conn: sqlite3.Connection) -> int:
     for col in DOC_META_COLUMNS:
         if col not in have:
             conn.execute(f"ALTER TABLE documents ADD COLUMN {col} TEXT")
+    if "label" not in {r[1] for r in conn.execute("PRAGMA table_info(pages)")}:
+        conn.execute("ALTER TABLE pages ADD COLUMN label TEXT")   # v5: citation label (e.g. B31, 424a24)
     conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS documents_citekey ON documents(citekey) "
                  "WHERE citekey IS NOT NULL")
     conn.commit()

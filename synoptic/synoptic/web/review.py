@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urlencode
 
-from .. import extraction, gateway
+from .. import extraction, gateway, queries
 from ..db import CLAIM_KINDS, GRADES, PROPOSAL_STATUSES
 from .render import Ctx, form, grade_badge, h, kind_badge, options, page_html, select
 
@@ -98,7 +98,7 @@ def _stats_table(conn) -> str:
     return "".join(out)
 
 
-def _decided_table(rows: list) -> str:
+def _decided_table(conn, rows: list) -> str:
     if not rows:
         return "<p class=empty>No proposals match.</p>"
     out = ["<table><tr><th class=n>#</th><th>Proposal</th><th>Source</th><th>Decision</th></tr>"]
@@ -114,7 +114,7 @@ def _decided_table(rows: list) -> str:
                    f"<div class='small muted'>by {h(p['proposed_by'])}"
                    + (f" · batch {h(p['batch'])}" if p["batch"] else "") + "</div></td>"
                    f"<td class=small><a href='/doc/{p['document_id']}?page={p['page_no']}'>{h(p['document_title'])}</a>"
-                   f"<br>p. {p['page_no']}</td><td>{decision}</td></tr>")
+                   f"<br>{h(queries.page_ref(conn, p['document_id'], p['page_no']))}</td><td>{decision}</td></tr>")
     out.append("</table>")
     return "".join(out)
 
@@ -164,7 +164,7 @@ def review(conn, ctx: Ctx) -> str:
             listing = ("<p class=empty>No proposals are waiting for review. Make some with "
                        "<code>syn extract DOC</code> and <code>syn propose import FILE --actor claude</code>.</p>")
     else:
-        listing = _decided_table(rows)
+        listing = _decided_table(conn, rows)
     intro = ("<p class='small muted'>Proposed claims are checked against their page on entry, but they are not "
              "claims until you accept them. Accepting re-checks the quote and records any change you make as "
              "[proposed, accepted]. A proposal cannot be accepted by whoever proposed it. Decisions are final.</p>")

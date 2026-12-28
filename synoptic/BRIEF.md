@@ -444,3 +444,67 @@ g. the hook asks before `syn propose accept/reject`, and allows `syn extract` an
    import`;
 h. provenance marks claims that came from proposals, and `syn propose stats` counts refusals,
    acceptances, edits and rejections correctly.
+
+## 14. The one system — Synoptic as the record, the Research Hub as the workbench (specification)
+
+*Specified by the owner on 2026-12-27 (design: `docs/unified-research-system-design.md`, plan:
+`docs/unified-research-system-plan.md` in the repository). Phase 2 of that plan is built as below; Phase 3
+(claims, entities, verdicts and trails from the Hub; agents proposing through `syn`) is next.*
+
+Synoptic keeps the record: sources, quote-checked claims, grades, the audit log, never-erase. The Ubiquitous
+System's Research Hub (`tools/research/`) is the workbench: classics and translation matrices, reading packs,
+etymology, the mind map, trails, debates and the research agents. Nothing in the protocol (section 3) changes.
+
+### Citation labels (schema v5, migrated automatically)
+- `pages.label` (optional, one line, 1–60 characters, unique within a document) holds the citation a page is
+  known by when it is not a page number: a fragment (`B31`), a Bekker line (`424a24`), a verse (`1.14`), a
+  paragraph (`¶3`). Unlabelled pages cite as `p. N`, as before.
+- `library.add_segmented()` stores a text cited by section as one document of kind `text` whose pages are its
+  sections, each with its label. (A new document kind was proposed in the design; it would have meant rebuilding
+  the `documents` table and its guards, so labels carry the sections instead.) Empty sections are kept, so page
+  numbers stay in place. Duplicates are detected by the SHA-256 of the title and the labelled sections.
+- Labels appear in `syn show` and `syn claim show`, the claims, question and review screens, the page viewer,
+  and in citations: the provenance report writes `[@key, B31]` instead of `[@key, p. N]`.
+
+### One server
+- `syn serve` also serves the repository's `tools/` folder under `/tools/` (the Hub at `/tools/research/`),
+  and the dashboard's navigation links to it (**Workbench ↗**); the Hub links back (**📚 Record**). Static files
+  are served without the dashboard's script policy (the Hub runs its own scripts and lookups), with `nosniff`;
+  paths cannot leave `tools/`.
+- The Hub's sync with the agents (the repository's `scripts/hub_bridge.py`) runs inside the server under
+  `/bridge/`: the Hub's data to `research/hub-export.json`, the agents' `research/hub-import-*.json` files
+  into the Hub. `HUB_RESEARCH` points it at another folder. `python3 scripts/hub_bridge.py` now starts
+  `syn serve` (re-running itself in `synoptic/.venv` if needed), and falls back to the Hub-only bridge when
+  Synoptic is not installed (`--standalone` forces that).
+- All of this only when the server is bound to this machine; `SYNOPTIC_TOOLS` and `SYNOPTIC_SCRIPTS` locate
+  `tools/` and `scripts/` when Synoptic is installed elsewhere. Without them Synoptic runs on its own as before.
+
+### The workbench API (`/api/`)
+- Every request needs a local Host, the header `X-Hub-Bridge: 1` and no foreign Origin. Writes also need the
+  per-session token in `X-Syn-Token` (from `GET /api/session`), go through the gateway under the server's actor,
+  and are refused by `syn serve --read-only` (405).
+- `GET /api/session`, `GET /api/library`, `GET /api/doc/ID` (pages with labels), `GET /api/search?q=`
+  (with each hit's citation locator).
+- `POST /api/send`: a source from the Hub into the library, as an original file (`{"kind": "file", "name",
+  "data": base64}`, through the normal ingest, OCR included) or as sections (`{"kind": "segments", "title",
+  "segments": [{"label", "text"}]}`), with title, authors, year and notes. Sending is always the owner's
+  deliberate act in the Hub, never automatic, because documents in the record are never deleted.
+
+### In the Hub
+- **📚 Send to record** on each source (and **Send pack to record** for reading packs): PDFs and images go as
+  their original files; classical texts by section; other texts by paragraph. The source then shows
+  "In the record: #N", linked to Synoptic's page viewer.
+- **📚 The record** lists Synoptic's library; **Open in the workbench** brings a document's pages (with their
+  labels) into the Hub's reader, search and matrix as a working copy.
+
+### Check (`syn check`, steps 7a–7d)
+a. a v4 database migrates to v5 with its data intact;
+b. a sectioned text keeps its labels, a repeat is a duplicate, a quote from one section is refused on another,
+   and provenance cites `[@key, B31]`;
+c. the Hub is served (when `tools/` is present) without path escapes; the API refuses a missing header, a
+   foreign Host and a missing token (403); a send is audited under the server's actor; read-only refuses it (405);
+d. inside `syn serve`, the Hub's export reaches `research/hub-export.json`, and an agent file is listed,
+   claimed and moved to `delivered/` (SKIP when Synoptic runs without the repository).
+
+The browser side is checked by `node tools/research/tests/smoke.js` (Playwright), which starts its own server
+on a throwaway library.

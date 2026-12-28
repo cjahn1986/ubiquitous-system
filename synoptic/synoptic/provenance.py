@@ -40,6 +40,7 @@ def build(conn: sqlite3.Connection, qid: int) -> dict | None:
         claims.append({
             "id": m["id"], "aspect": m["aspect"], "statement": m["statement"], "kind": m["kind"], "grade": m["grade"],
             "quote": " ".join(m["quote"].split()), "document_id": m["document_id"], "page": m["page_no"],
+            "locator": queries.page_ref(conn, m["document_id"], m["page_no"]),
             "citekey": keys[m["document_id"]], "created_by": m["created_by"], "created_at": m["created_at"],
             "included_by": m["added_by"], "inclusion_note": m["inclusion_note"],
             "entities": [e["name"] for e in queries.claim_entities(conn, m["id"])], "links": rel,
@@ -126,7 +127,7 @@ def markdown(report: dict) -> str:
         L += [f"### {aspect if aspect is not None else '(no aspect)'}", ""]
         for c in group:
             L.append(f"- **#{c['id']}** ({c['kind']}, grade {c['grade']}) {c['statement']} "
-                     f"[@{c['citekey']}, p. {c['page']}]")
+                     f"[@{c['citekey']}, {c['locator']}]")
             L.append(f"  > “{c['quote']}”")
             meta = f"  Added by {c['created_by']} on {c['created_at'][:10]}"
             if c["included_by"] != c["created_by"]:

@@ -18,25 +18,34 @@ Each phase ends with both test suites green and a commit. No pull request until 
       the `findings/` verdict lands on the existing link; an agent file arrives through the bridge; map,
       trail (with 🎓) and etymology pages open; no page errors.
 
-## Phase 2 — One server and shared sources
+## Phase 2 — One server and shared sources ✅ (28 Dec 2026)
 
-1. **Schema v5:** `pages.label` (optional citation label); document kind `segmented`. Migration v4→v5
-   keeps data intact; `syn check` step 7a. Labels shown in `syn show`, claims, grid, citations
-   (`[@key, B31]` instead of `p. N`) and provenance.
-2. **`syn serve` serves `tools/`** under `/tools/` (Hub at `/tools/research/`), with a **Workbench** link in
-   Synoptic's navigation and a **Record** link in the Hub's header; same Host check and read-only mode.
-3. **Bridge in the server:** move `hub_bridge.py`'s hub ⇄ agents sync into `synoptic/web/` (shared code);
-   `scripts/hub_bridge.py` becomes a wrapper that runs `syn serve` (old command still works).
-4. **`/api/` for the Hub:** `GET /api/session` (token; local Host + `X-Hub-Bridge: 1`), `GET /api/library`,
-   `GET /api/doc/<id>` (pages + labels), `GET /api/search`, `POST /api/send` (a file → `library.ingest`;
-   segments → gateway `add_document`, kind `segmented`, SHA-256 of canonical segment text). Writes need the
-   token; read-only refuses them.
-5. **Hub side:** *Send to record* on each source and *Send pack to record*; "In the record: #N" badge;
-   archive **Record** filter listing Synoptic's library; opening one pulls its pages into reader/matrix.
-6. **Checks:** Synoptic tests for v5 migration, labels in citations/provenance, `/tools/` serving, API
-   safety (foreign Host, missing header, missing token → 403; read-only → 405), send-file/send-segments,
-   duplicate detection. Browser: send a PDF, a note and the reading pack; open a record document in the
-   matrix. `syn check` steps 7a–7d.
+- [x] **Schema v5:** `pages.label` (citation label, one line, unique per document); migration v4→v5 keeps data.
+      *Change from the design:* no new document kind. `documents.kind` is fixed by a table constraint, and
+      rebuilding that guarded table was not worth the risk, so sectioned texts are kind `text` and their labels
+      carry the sections (`library.add_segmented`). Labels show in `syn show`, `syn claim show`, the claims,
+      question and review screens, the page viewer, and provenance citations (`[@key, B31]`).
+- [x] **`syn serve` serves `tools/`** under `/tools/` (Hub at `/tools/research/`, no dashboard CSP, no path escapes),
+      **Workbench ↗** in Synoptic's navigation, **📚 Record** in the Hub's header.
+- [x] **Bridge in the server:** `scripts/hub_bridge.py`'s sync loaded by `synoptic/web/hub.py`; the old command
+      now starts `syn serve` (re-running in `synoptic/.venv` if needed) and falls back to the Hub-only bridge
+      when Synoptic is absent.
+- [x] **`/api/`:** session, library, doc, search, send (file or sections); header + Host + Origin checks;
+      writes need the token, go through the gateway, are audited under the server's actor; read-only → 405.
+- [x] **Hub:** 📚 Send to record, Send pack to record, "In the record: #N", the 📚 Record view, open a record
+      document in the workbench (`syn-<id>`, pages with labels).
+- [x] **Checks:** Synoptic `pytest` 270 passed (12 new in `tests/test_hub.py`); `syn check` 40/40 (7a–7d new);
+      `node tools/research/tests/smoke.js` 16/16 (committed: the Hub's first repeatable test).
+
+### Gaps noticed (27 Dec) and where they went
+- Old command without Synoptic → falls back to the Hub-only bridge. *Done in Phase 2.*
+- No repeatable browser test → `tools/research/tests/smoke.js`. *Done in Phase 2.*
+- Tesseract is not installed in cloud sessions, so `syn check` fails its OCR steps there; the session-start hook
+  installs Python packages only. *Setup step: `apt-get install -y tesseract-ocr` (or add it to the cloud
+  environment's setup script).*
+- Research now lives in two private places (Synoptic's `synoptic/data/`, the Hub's browser storage).
+  *Phase 3: one "back up everything" step.*
+- Merging `unified` into `main` waits for the owner; `bridge-with-controls` stays separate.
 
 ## Phase 3 — Claims, entities, verdicts, trails, agents
 
@@ -50,6 +59,7 @@ Each phase ends with both test suites green and a commit. No pull request until 
 5. **Trails ↔ questions:** tie a trail to a Synoptic question (or open one); its gaps become open threads.
 6. **Agents:** research agents and the conductor use `syn search/show/extract/propose import --actor <agent>`
    for evidence; advocate/skeptic propose with a debate batch label; `hub.py whoami` reports the record.
-7. **Docs:** BRIEF.md section 14; Synoptic and root CLAUDE.md; README.
-8. **Checks:** a correct quote from the Hub becomes an audited claim and a fabricated one is refused with
+7. **Backup:** one step that saves both stores (Synoptic's database and library files; the Hub's export).
+8. **Docs:** extend BRIEF.md section 14; Synoptic and root CLAUDE.md; README.
+9. **Checks:** a correct quote from the Hub becomes an audited claim and a fabricated one is refused with
    nothing written; entity matching; verdict rules; trail gaps. `syn check` steps 7e–7h.

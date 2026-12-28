@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Research Hub bridge — keeps your browser hub and the agents in sync, automatically.
 
-Run it instead of `python3 -m http.server`:
+Since the Research Hub and Synoptic became one system, this command starts Synoptic's server
+(`syn serve`), which serves the Hub and runs this same sync. Open the address it prints
+(http://localhost:8765/tools/research/ by default). If Synoptic is not installed, it falls back
+to the Hub-only bridge described below (http://localhost:8000/research/); `--standalone` forces that.
 
-    python3 scripts/hub_bridge.py            # then open http://localhost:8000/research/
+    python3 scripts/hub_bridge.py            # one system: Synoptic + the Research Hub
+    python3 scripts/hub_bridge.py --standalone
 
 It serves the tools at the same address as before (so your browser data is still there) and shares
 the repo's research/ folder with the hub:
@@ -22,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ROOT / 'tools'
-RESEARCH = ROOT / 'research'
+RESEARCH = Path(os.environ.get('HUB_RESEARCH') or ROOT / 'research')
 SHARED = RESEARCH / 'hub-export.json'
 DELIVERED, REJECTED = RESEARCH / 'bridge' / 'delivered', RESEARCH / 'bridge' / 'rejected'
 SETTLE = 2.0                      # a file must be unchanged this long before it counts as finished
@@ -31,6 +35,20 @@ MAX_IN, MAX_POST = 25 * 1024 * 1024, 600 * 1024 * 1024
 LOCK = threading.Lock()
 QUIET = [False]
 _state = {'sha': None, 'claims': {}, 'failed': {}, 'valid': {}}
+
+
+def set_research(path):
+    """Point the sync at another research folder (tests, or a server started with HUB_RESEARCH)."""
+    global RESEARCH, SHARED, DELIVERED, REJECTED
+    RESEARCH = Path(path); SHARED = RESEARCH / 'hub-export.json'
+    DELIVERED, REJECTED = RESEARCH / 'bridge' / 'delivered', RESEARCH / 'bridge' / 'rejected'
+    _state.update(sha=None, claims={}, failed={}, valid={})
+
+
+def status():
+    st = SHARED.stat() if SHARED.exists() else None
+    return {'bridge': 'research-hub', 'version': 1, 'incoming': ready_files(),
+            'export': {'bytes': st.st_size, 'mtime': st.st_mtime} if st else None}
 
 
 def say(direction, text):
@@ -159,8 +177,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not path.startswith('/bridge/'): return super().do_GET()
         if not self._ours(): return self._json(403, {'error': 'forbidden'})
         if path == '/bridge/status':
-            st = SHARED.stat() if SHARED.exists() else None
-            return self._json(200, {'bridge': 'research-hub', 'version': 1, 'incoming': ready_files(), 'export': {'bytes': st.st_size, 'mtime': st.st_mtime} if st else None})
+            return self._json(200, status())
         return self._json(404, {'error': 'unknown endpoint'})
 
     def do_POST(self):
@@ -176,14 +193,40 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return self._json(404, {'error': 'unknown endpoint'})
 
 
+def run_synoptic(a):
+    """Start the one system (syn serve) if Synoptic is importable here or in its own venv. Returns False if not."""
+    sys.path.insert(0, str(ROOT / 'synoptic'))
+    try:
+        from synoptic import db as syn_db
+        from synoptic.web.server import serve as syn_serve
+    except ImportError as e:
+        venv = ROOT / 'synoptic' / '.venv' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+        if venv.exists() and Path(sys.executable).resolve() != venv.resolve():
+            import subprocess          # Synoptic lives in its own venv (bash synoptic/install.sh): rerun there
+            sys.exit(subprocess.call([str(venv), str(Path(__file__).resolve()), *sys.argv[1:]]))
+        print(f'Synoptic is not installed ({e.name or e}), so only the Research Hub bridge starts.\n'
+              '   Install Synoptic to get the record too:  bash synoptic/install.sh', flush=True)
+        return False
+    if not syn_db.is_initialized():
+        syn_db.init_db(); print(f'created your Synoptic library at {syn_db.db_path()}', flush=True)
+    syn_serve(port=a.port or 8765, open_browser=a.open)
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--port', type=int, default=8000); ap.add_argument('--open', action='store_true'); ap.add_argument('--quiet', action='store_true')
+    ap.add_argument('--port', type=int, default=None, help='default 8765 (one system) or 8000 (standalone)')
+    ap.add_argument('--open', action='store_true'); ap.add_argument('--quiet', action='store_true')
+    ap.add_argument('--standalone', action='store_true', help='the Hub-only bridge, without Synoptic')
     a = ap.parse_args(); QUIET[0] = a.quiet
+    if not a.standalone and run_synoptic(a):
+        return
+    a.port = a.port or 8000
     RESEARCH.mkdir(exist_ok=True)
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', a.port), Handler)
     url = f'http://localhost:{a.port}/research/'
-    print(f'🌉 Research Hub bridge: open {url}\n   hub data → {SHARED.relative_to(ROOT)} · agent files ← research/hub-import-*.json · Ctrl-C to stop', flush=True)
+    shown = SHARED.relative_to(ROOT) if SHARED.is_relative_to(ROOT) else SHARED
+    print(f'🌉 Research Hub bridge: open {url}\n   hub data → {shown} · agent files ← {shown.parent}/hub-import-*.json · Ctrl-C to stop', flush=True)
     if a.open: threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: print('\nbridge stopped')

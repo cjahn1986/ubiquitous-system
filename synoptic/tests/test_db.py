@@ -151,7 +151,7 @@ def test_v3_database_migrates_to_v4_and_proposals_are_protected(conn, src, home)
     conn.close()
     assert db.ensure_schema() == 3
     c = db.connect()
-    assert db.schema_version(c) == 4
+    assert db.schema_version(c) == db.SCHEMA_VERSION
     for t, n in before.items():
         assert c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] == n, t
     pid, _ = gateway.propose_claim(c, document_id=st["docs"]["ledger"], page_no=2, statement="x",

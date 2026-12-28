@@ -204,9 +204,19 @@ FAKE_TITLE = "Mandrake alkaloids and surgical sleep"
 _FAKE_WORK = {"title": FAKE_TITLE, "year": 1999, "journal": "Journal of Imaginary Pharmacology"}
 
 
+def make_v4_database(conn) -> None:
+    """Turn a current database back into a Phase 4 (schema v4) one: pages without citation labels."""
+    if "label" in {r[1] for r in conn.execute("PRAGMA table_info(pages)")}:
+        conn.execute("ALTER TABLE pages DROP COLUMN label")
+    conn.commit()
+    conn.execute("UPDATE meta SET value = '4' WHERE key = 'schema_version'")  # conn comes from db.connect()
+    conn.commit()
+
+
 def make_v3_database(conn) -> None:
     """Turn a current database back into a Phase 3 (schema v3) one, for migration tests.
     (DROP TABLE removes the table's triggers and indexes and fires no DELETE trigger.)"""
+    make_v4_database(conn)
     conn.execute("DROP TABLE IF EXISTS proposals")
     conn.commit()
     conn.execute("UPDATE meta SET value = '3' WHERE key = 'schema_version'")  # conn comes from db.connect()

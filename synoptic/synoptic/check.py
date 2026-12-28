@@ -1,4 +1,4 @@
-"""The acceptance checks for Phases 1-4 (BRIEF.md sections 9, 11, 12 and 13). Run with `syn check`.
+"""The acceptance checks for Phases 1-4 and the one system (BRIEF.md sections 9, 11-14). Run with `syn check`.
 
 Everything runs in a throwaway SYNOPTIC_HOME, so your real library is never touched.
 """
@@ -13,7 +13,9 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import traceback
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
@@ -688,7 +690,7 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
             old = db.ensure_schema()
             c = db.connect()
             try:
-                expect(old == 3 and db.schema_version(c) == 4, f"migration from {old} failed")
+                expect(old == 3 and db.schema_version(c) == db.SCHEMA_VERSION, f"migration from {old} failed")
                 after = {t: count(c, t) for t in tables}
                 expect(after == before, f"row counts changed: {before} → {after}")
                 trig = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'"
@@ -698,8 +700,9 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
                 expect(want <= trig, f"proposals lacks triggers {sorted(want - trig)}")
             finally:
                 c.close()
-            return "v3 → v4: proposals table with its guards; documents, pages, claims, links, questions intact"
-        step("6a Schema migration v3 → v4", a_migrate_v4)
+            return (f"v3 → v{db.SCHEMA_VERSION}: proposals table with its guards; documents, pages, claims, links, "
+                    "questions intact")
+        step("6a Schema migration from v3", a_migrate_v4)
 
         db.ensure_schema()
         conn = db.connect()
@@ -927,9 +930,139 @@ def run_check(run_tests: bool = True, verbose: bool = False) -> bool:
         step("6h Provenance and extractor stats", h_provenance_stats)
         conn.close()
 
+    # 7. The one system — Synoptic as the record, the Research Hub as the workbench (BRIEF.md section 14)
+    with temp_home() as home, tempfile.TemporaryDirectory(prefix="synoptic-check-hub-") as research:
+        src = home / "_fixtures"
+        src.mkdir()
+        db.init_db()
+        sections = [("B1", "Though this Word is true evermore, yet men are as unable to understand it."),
+                    ("B31", "The transformations of Fire are, first of all, sea.")]
+
+        def a_migrate_v5():
+            c = db.connect()
+            fixtures.build_study(c, src, actor="check")
+            tables = ("documents", "pages", "claims", "claim_links", "questions", "proposals")
+            before = {t: c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables}
+            fixtures.make_v4_database(c)
+            c.close()
+            old = db.ensure_schema()
+            c = db.connect()
+            try:
+                expect(old == 4 and db.schema_version(c) == db.SCHEMA_VERSION, f"migration from {old} failed")
+                expect("label" in {r[1] for r in c.execute("PRAGMA table_info(pages)")}, "pages.label missing")
+                after = {t: c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in tables}
+                expect(after == before, f"row counts changed: {before} → {after}")
+            finally:
+                c.close()
+            return f"v4 → v{db.SCHEMA_VERSION}: pages gain citation labels; documents, pages, claims, questions intact"
+        step("7a Schema migration from v4", a_migrate_v5)
+
+        def b_labels():
+            from . import provenance as prov
+            c = db.connect()
+            try:
+                res = library.add_segmented(c, sections, title="Heraclitus, fragments", authors="Heraclitus", year=-500)
+                expect(library.add_segmented(c, sections, title="Heraclitus, fragments").duplicate, "duplicate not detected")
+                cid = gateway.add_claim(c, statement="Fire turns first into sea", kind="assertion", grade="B",
+                                        document_id=res.document_id, page_no=2, quote="first of all, sea", actor="check")
+                try:
+                    gateway.add_claim(c, statement="x", kind="assertion", grade="B", document_id=res.document_id,
+                                      page_no=1, quote="first of all, sea", actor="check")
+                    raise Fail("a quote from B31 was accepted on B1")
+                except gateway.GatewayError:
+                    pass
+                qid = gateway.add_question(c, "What does Fire become?", aspects=["change"], actor="check")
+                gateway.include_claim(c, qid, cid, aspect="change", actor="check")
+                key = cite.citekeys(c)[res.document_id]
+                md = prov.markdown(prov.build(c, qid))
+                expect(f"[@{key}, B31]" in md, "provenance does not cite the section label")
+                _, out, _ = run_cli(["claim", "show", str(cid)])
+                expect("page 2 (B31)" in out, "syn claim show does not give the label")
+            finally:
+                c.close()
+            return f"sections B1, B31 kept as labelled pages; duplicate caught; claim cites [@{key}, B31]; wrong-section quote refused"
+        step("7b Texts cited by section", b_labels)
+
+        def c_workbench_api():
+            from .web import hub as webhub
+            from .web import server
+            srv = server.make_server("127.0.0.1", 0, db.db_path(), actor="check-hub")
+            ro = server.make_server("127.0.0.1", 0, db.db_path(), read_only=True)
+            for x in (srv, ro):
+                threading.Thread(target=x.serve_forever, daemon=True).start()
+            base, robase = (f"http://127.0.0.1:{x.server_address[1]}" for x in (srv, ro))
+
+            def call(url, body=None, **headers):
+                data = json.dumps(body).encode() if body is not None else None
+                req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **headers})
+                try:
+                    with urllib.request.urlopen(req, timeout=10) as r:
+                        return r.status, r.read()
+                except urllib.error.HTTPError as e:
+                    return e.code, e.read()
+            try:
+                hub_page = "no tools/ here (workbench pages not checked)"
+                if webhub.tools_dir():
+                    st, raw = call(base + "/tools/research/")
+                    expect(st == 200 and b"Research Hub" in raw, f"/tools/research/ gave {st}")
+                    expect(call(base + "/tools/../CLAUDE.md")[0] == 404, "path escaped tools/")
+                    hub_page = "Hub served at /tools/research/"
+                expect(call(base + "/api/session")[0] == 403, "session without the hub header was answered")
+                expect(call(base + "/api/session", **{"X-Hub-Bridge": "1", "Host": "evil.example"})[0] == 403,
+                       "foreign Host was answered")
+                tok = json.loads(call(base + "/api/session", **{"X-Hub-Bridge": "1"})[1])["token"]
+                body = {"kind": "segments", "title": "John 1", "segments": [{"label": "1.1", "text": "In the beginning was the Word."}]}
+                expect(call(base + "/api/send", body, **{"X-Hub-Bridge": "1"})[0] == 403, "send without token accepted")
+                st, raw = call(base + "/api/send", body, **{"X-Hub-Bridge": "1", "X-Syn-Token": tok})
+                expect(st == 200 and not json.loads(raw)["duplicate"], f"send failed: {st} {raw[:200]!r}")
+                rotok = json.loads(call(robase + "/api/session", **{"X-Hub-Bridge": "1"})[1])["token"]
+                expect(call(robase + "/api/send", body, **{"X-Hub-Bridge": "1", "X-Syn-Token": rotok})[0] == 405,
+                       "read-only server accepted a send")
+                conn_ro = db.connect(readonly=True)
+                who = conn_ro.execute("SELECT actor FROM audit_log WHERE action = 'document.add' ORDER BY id DESC LIMIT 1").fetchone()[0]
+                conn_ro.close()
+                expect(who == "check-hub", f"send audited as {who}")
+            finally:
+                for x in (srv, ro):
+                    x.shutdown(); x.server_close()
+            return f"{hub_page}; no header/foreign Host/no token → 403; send audited; read-only → 405"
+        step("7c Workbench API", c_workbench_api)
+
+        def d_agent_bridge():
+            from .web import server
+            with env_vars(HUB_RESEARCH=research):
+                srv = server.make_server("127.0.0.1", 0, db.db_path())
+            if srv.hub_sync is None:
+                srv.server_close()
+                raise Skip("scripts/hub_bridge.py or tools/ not found (Synoptic running on its own)")
+            srv.hub_sync.QUIET[0] = True
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            H = {"X-Hub-Bridge": "1", "Content-Type": "application/json"}
+
+            def call(path, body=None):
+                req = urllib.request.Request(base + path, data=json.dumps(body).encode() if body is not None else None, headers=H)
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    return json.loads(r.read())
+            try:
+                export = {"version": 1, "docs": [{"id": "d1", "title": "A source"}], "nodes": [], "links": [], "trails": [], "data": []}
+                expect(call("/bridge/export", {"export": export})["written"], "export not written")
+                expect((Path(research) / "hub-export.json").exists(), "hub-export.json missing")
+                (Path(research) / "hub-import-check.json").write_text(json.dumps({"nodes": [{"label": "Logos"}]}))
+                time.sleep(srv.hub_sync.SETTLE + 0.3)
+                incoming = call("/bridge/status")["incoming"]
+                expect([f["file"] for f in incoming] == ["hub-import-check.json"], f"incoming: {incoming}")
+                claim = call("/bridge/claim", {"file": "hub-import-check.json"})
+                call("/bridge/ack", {"file": "hub-import-check.json", "token": claim["token"], "result": "delivered", "merged": {}})
+                expect(not (Path(research) / "hub-import-check.json").exists(), "agent file not moved to delivered/")
+            finally:
+                srv.shutdown(); srv.server_close()
+            return "hub → research/hub-export.json; an agent file is listed, claimed and moved to delivered/"
+        step("7d Agent bridge in syn serve", d_agent_bridge)
+
     # Report
     width = max(len(r[0]) for r in results)
-    title = "Synoptic — acceptance check, Phases 1-4"
+    title = "Synoptic — acceptance check, Phases 1-4 + the one system"
     print(f"\n{title}\n" + "=" * len(title))
     for name, status, detail in results:
         print(f"{status:<4}  {name:<{width}}  {detail}")

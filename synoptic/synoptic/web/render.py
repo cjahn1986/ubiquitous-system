@@ -126,6 +126,11 @@ def h(v) -> str:
     return escape("" if v is None else str(v))
 
 
+def _workbench() -> bool:
+    from .hub import tools_dir
+    return tools_dir() is not None
+
+
 def page_html(title: str, active: str, body: str, ctx: Ctx | None = None) -> str:
     ctx = ctx or Ctx()
     count = f'<span class="navcount" title="pending proposals">{ctx.pending}</span>' if ctx.pending else ""
@@ -133,6 +138,8 @@ def page_html(title: str, active: str, body: str, ctx: Ctx | None = None) -> str
                   for k, label in (("library", "Library"), ("claims", "Claims"), ("entities", "Entities"),
                                    ("questions", "Questions"), ("review", "Review" + count),
                                    ("audit", "Audit log")))
+    if _workbench():
+        nav += '<a href="/tools/research/" title="the Research Hub: explore, map, read the classics">Workbench ↗</a>'
     mode = "writes via gateway" if ctx.writable else "read-only"
     flash = ""
     if ctx.flash:

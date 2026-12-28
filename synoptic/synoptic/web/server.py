@@ -1,6 +1,8 @@
 """The Synoptic dashboard: a local web server (standard library only).
 
 Screens: Library (+ page viewer), Claims, Entities, Questions (+ synopsis), Review, Audit log.
+The workbench (web/hub.py): the repo's tools/ under /tools/ (the Research Hub at /tools/research/), the
+Hub's sync with the agents under /bridge/ and its JSON API under /api/ (loopback only).
 Downloads (Phase 3): references (BibTeX, CSL-JSON), provenance reports and graph exports.
 Review (Phase 4): accept (with edits) or reject proposed claims; each decision goes through the gateway.
 Reads use a read-only database connection. Writes (Phase 2) are POSTs that go through the
@@ -12,16 +14,18 @@ gateway, exactly like `syn` commands, and are refused unless:
 from __future__ import annotations
 
 import hmac
+import json
 import re
 import secrets
 import sqlite3
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, parse_qsl, quote, urlencode, urlparse
+from urllib.parse import parse_qs, parse_qsl, quote, unquote, urlencode, urlparse
 
 from .. import __version__, db, extraction, gateway, library
 from . import exports
+from . import hub
 from . import questions as qscreens
 from . import review as rscreens
 from . import screens
@@ -209,6 +213,47 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(data)
 
+    def _send_bytes(self, status: int, data: bytes, ctype: str, headers=None):
+        """For the workbench's static files: no dashboard CSP (the Hub runs its own scripts and lookups)."""
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "same-origin")
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def _json(self, status: int, obj):
+        self._send(status, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8",
+                   headers={"Cache-Control": "no-store"})
+
+    def _workbench_get(self, url) -> bool:
+        """Serve /tools/, /bridge/ and /api/ GETs. Returns False for anything else."""
+        raw = url.path
+        if raw == "/tools" or raw.startswith("/tools/"):
+            if not self.server.loopback:
+                self._send(403, page_html("Refused", "", "<h1>Refused</h1><p>The workbench is only served to this machine.</p>"))
+                return True
+            rel = unquote(raw[len("/tools/"):]) if raw.startswith("/tools/") else ""
+            root = hub.tools_dir()
+            if raw == "/tools" or (root and rel and not raw.endswith("/") and (root / rel).is_dir()):
+                self._send(301, "", headers={"Location": raw + "/" + (f"?{url.query}" if url.query else "")})
+                return True
+            status, body, ctype, headers = hub.static_file(rel)
+            self._send_bytes(status, body, ctype, headers)
+            return True
+        if raw.startswith("/bridge/") or raw.startswith("/api/"):
+            try:
+                status, obj = hub.handle_get(self, raw.rstrip("/"), {k: v[0] for k, v in parse_qs(url.query).items()})
+            except hub.ApiError as e:
+                status, obj = e.status, {"error": str(e)}
+            self._json(status, obj)
+            return True
+        return False
+
     def _check_host(self):
         """Refuse requests whose Host is not this machine (DNS rebinding), when bound to loopback."""
         if not self.server.loopback:
@@ -246,6 +291,8 @@ class Handler(BaseHTTPRequestHandler):
         except Refused as e:
             return self._refused(e)
         url = urlparse(self.path)
+        if self._workbench_get(url):
+            return
         qs = {k: v[0] for k, v in parse_qs(url.query).items()}
         path = url.path.rstrip("/") or "/"
         if path == "/":
@@ -296,6 +343,16 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- POST
     def do_POST(self):
+        wpath = urlparse(self.path).path.rstrip("/")
+        if wpath.startswith("/bridge/") or wpath.startswith("/api/"):
+            try:
+                self._check_host()
+                status, obj = hub.handle_post(self, wpath)
+            except Refused as e:
+                status, obj = e.status, {"error": str(e)}
+            except hub.ApiError as e:
+                status, obj = e.status, {"error": str(e)}
+            return self._json(status, obj)
         try:
             self._check_host()
             if self.server.read_only:
@@ -353,6 +410,7 @@ def make_server(host: str = "127.0.0.1", port: int = 8765, db_file=None, *, read
     srv.token = secrets.token_urlsafe(32)
     srv.actor = gateway.resolve_actor(actor)
     srv.loopback = host in LOOPBACK
+    srv.hub_sync = hub.load_sync() if srv.loopback and hub.tools_dir() else None
     return srv
 
 
@@ -363,6 +421,9 @@ def serve(host: str = "127.0.0.1", port: int = 8765, open_browser: bool = False,
     url = f"http://{shown}:{srv.server_address[1]}/"
     mode = "read-only" if read_only else f"writes as '{srv.actor}' through the gateway"
     print(f"Synoptic dashboard at {url}  ({mode}; database {srv.db_path}; Ctrl+C to stop)")
+    if srv.loopback and hub.tools_dir():
+        sync = "the hub ⇄ agents sync is on" if srv.hub_sync else "no agent sync (scripts/hub_bridge.py not found)"
+        print(f"Research Hub (the workbench) at {url}tools/research/  ({sync})")
     if not srv.loopback:
         print("warning: listening beyond this machine; the library will be visible on your network")
     if open_browser:

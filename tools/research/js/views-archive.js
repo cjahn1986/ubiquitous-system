@@ -130,8 +130,14 @@ RH.packsDialog = async function () {
       try { const r = await RH.loadPack(p); toast(`📚 ${p.title}: ${r.fresh} new text${r.fresh === 1 ? '' : 's'}${r.total - r.fresh ? `, ${r.total - r.fresh} refreshed` : ''}`); document.querySelector('.modal-bg')?.remove(); RH.go('archive', { c: r.collection }); }
       catch (e) { toast('Could not load the pack: ' + e.message, 6000); btn.disabled = false; btn.textContent = 'Load'; }
     } }, have ? 'Reload' : 'Load');
+    const inRecord = (p.docs || []).filter(id => S.docs.get(id)?.meta?.syn).length;
+    const send = RH.record?.writable() ? h('button', { class: 'sm', title: 'Load the pack and keep its texts in Synoptic, so claims can cite them by section', onclick: async () => {
+      send.disabled = true; send.textContent = 'Sending…';
+      try { const r = await RH.record.sendPack(p); toast(`📚 ${p.title}: ${r.sent} text${r.sent === 1 ? '' : 's'} sent to the record${r.total - r.sent ? `, ${r.total - r.sent} already there` : ''}`, 6000); document.querySelector('.modal-bg')?.remove(); RH.go('archive', { c: r.collection }); }
+      catch (e) { toast('Could not send the pack: ' + e.message, 7000); send.disabled = false; send.textContent = '📚 Send pack to record'; }
+    } }, inRecord === p.docs.length ? '📚 Refresh in record' : '📚 Send pack to record') : '';
     body.append(h('div', { class: 'card' }, h('h3', {}, p.title), h('p', { class: 'small' }, p.about), h('p', { class: 'small muted' }, p.contents),
-      h('div', { class: 'acts' }, btn, have ? h('span', { class: 'small muted' }, `${have} of ${p.docs.length} texts already in your archive`) : '')));
+      h('div', { class: 'acts' }, btn, send, have ? h('span', { class: 'small muted' }, `${have} of ${p.docs.length} texts already in your archive` + (inRecord ? `, ${inRecord} in the record` : '')) : '')));
   }
   await RH.modal('📚 Reading packs', body, [['Close', () => null]]);
 };

@@ -97,7 +97,8 @@ def cmd_show(args):
         if p is None:
             raise gateway.GatewayError(f"document {args.doc} has no page {args.page}")
         conf = f", OCR confidence {p['ocr_confidence']}" if p["ocr_confidence"] is not None else ""
-        _out(args, dict(p), f"[{d['title']} — page {p['page_no']}/{d['pages']} via {p['method']}{conf}]\n\n"
+        lab = f" ({p['label']})" if p["label"] else ""
+        _out(args, dict(p), f"[{d['title']} — page {p['page_no']}{lab}/{d['pages']} via {p['method']}{conf}]\n\n"
                             f"{p['text']}")
         return
     pages = queries.pages(conn, args.doc)
@@ -159,7 +160,9 @@ def cmd_claim_show(args):
     links = queries.claim_links(conn, args.id)
     lines = [f"Claim {c['id']} [{c['kind']}, grade {c['grade']}, {c['status']}]",
              _wrap(c["statement"], "  "),
-             f"  source: document {c['document_id']} ({c['doc_title']}), page {c['page_no']}",
+             f"  source: document {c['document_id']} ({c['doc_title']}), page {c['page_no']}"
+             + (f" ({queries.page_ref(conn, c['document_id'], c['page_no'])})"
+                if not queries.page_ref(conn, c['document_id'], c['page_no']).startswith("p. ") else ""),
              _wrap("“" + c["quote"] + "”", "  quote: ")]
     if c["status"] != "active":
         lines.append(f"  {c['status']}: {c['status_reason']}"

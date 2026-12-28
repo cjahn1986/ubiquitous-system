@@ -103,6 +103,14 @@ report · E speculative, untested, or source of unknown reliability.
   `python3-venv` on Ubuntu/Debian. Synoptic is on `main` (merged from the `synoptic-phase*` branches).
 - Schema v4 (Phase 4) adds `proposals` (immutable content; status changes once; `claim_id` links an
   accepted proposal to its claim). Refusals are `proposal.refused` audit rows, not proposal rows.
-- Tests: `python -m pytest`. Full acceptance: `syn check` (BRIEF.md sections 9, 11, 12 and 13; step 5g
+- Tests: `python -m pytest`. Full acceptance: `syn check` (BRIEF.md sections 9, 11–14; step 5g
   is SKIP when numpy/scipy/networkx or the scripts are missing).
-- Phases 1–4 (everything BRIEF.md specifies) are complete. **Start nothing beyond BRIEF.md until the owner specifies it.**
+- Schema v5 adds `pages.label` (citation labels: B31, 424a24, 1.14); `library.add_segmented()` stores a text cited by
+  section; `queries.page_ref()` gives "B31" or "p. N". Labels show in claims, provenance (`[@key, B31]`) and the viewer.
+- The one system (BRIEF.md section 14): `web/hub.py` serves the repo's `tools/` under `/tools/` (Research Hub at
+  `/tools/research/`), runs the Hub ⇄ agents sync (`scripts/hub_bridge.py`, loaded as a module) under `/bridge/`, and
+  the workbench API under `/api/` (header `X-Hub-Bridge: 1`; writes also need `X-Syn-Token`; loopback only).
+  `HUB_RESEARCH`, `SYNOPTIC_TOOLS`, `SYNOPTIC_SCRIPTS` override locations. Browser check: `node tools/research/tests/smoke.js`.
+- Phases 1–4 and Phase 2 of the one system are complete; Phase 3 of `docs/unified-research-system-plan.md` (claims,
+  entities, verdicts, trails from the Hub; agents via `syn propose`) is specified next. **Start nothing beyond BRIEF.md
+  and that plan until the owner specifies it.**

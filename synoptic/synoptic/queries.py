@@ -30,6 +30,12 @@ def page(conn: sqlite3.Connection, doc_id: int, page_no: int) -> sqlite3.Row | N
                         (doc_id, page_no)).fetchone()
 
 
+def page_ref(conn: sqlite3.Connection, doc_id: int, page_no: int, prefix: str = "p. ") -> str:
+    """How to cite a page: its citation label if it has one (B31, 424a24, 1.14), else "p. N"."""
+    r = conn.execute("SELECT label FROM pages WHERE document_id = ? AND page_no = ?", (doc_id, page_no)).fetchone()
+    return r["label"] if r is not None and r["label"] else f"{prefix}{page_no}"
+
+
 def _fts_query(q: str) -> str:
     """Turn free text into a safe FTS5 query: each word becomes a quoted prefix-free term."""
     words = re.findall(r"\w+", q, flags=re.UNICODE)

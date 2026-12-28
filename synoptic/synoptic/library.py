@@ -6,6 +6,7 @@ This module never writes to the database itself: it extracts, then hands the res
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import shutil
 import sqlite3
@@ -185,3 +186,22 @@ def add_note(conn: sqlite3.Connection, text: str, *, title: str, actor: str | No
         kind="note", original_name=None, stored_path=None, notes=None,
         pages=[(text.strip(), "text", None)], actor=actor)
     return IngestResult(doc_id, False, 1, 0, [])
+
+
+def add_segmented(conn: sqlite3.Connection, segments, *, title: str, authors: str | None = None,
+                  year: int | None = None, notes: str | None = None, actor: str | None = None) -> IngestResult:
+    """Store a text cited by section (a classical text, an article's paragraphs) as one document whose
+    pages are its sections, each carrying its citation label (schema v5). `segments` is a list of
+    (label, text). A text already in the library (same SHA-256 of title + labelled sections) is not re-added."""
+    segs = [(str(lab or "").strip(), str(txt or "").strip()) for lab, txt in segments]
+    if not any(txt for _, txt in segs):                     # empty sections stay, so page numbers keep their places
+        raise gateway.GatewayError("no sections with text")
+    canonical = json.dumps({"title": title.strip(), "sections": segs}, ensure_ascii=False, separators=(",", ":"))
+    digest = hashlib.sha256(("segmented\0" + canonical).encode("utf-8")).hexdigest()
+    existing = conn.execute("SELECT id, pages FROM documents WHERE sha256 = ?", (digest,)).fetchone()
+    if existing:
+        return IngestResult(existing["id"], True, existing["pages"], 0, [])
+    doc_id = gateway.add_document(
+        conn, sha256=digest, title=title, authors=authors, year=year, kind="text", original_name=None,
+        stored_path=None, notes=notes, pages=[(txt, "text" if txt else "none", None, lab or None) for lab, txt in segs], actor=actor)
+    return IngestResult(doc_id, False, len(segs), 0, [])

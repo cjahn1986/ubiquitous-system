@@ -171,3 +171,9 @@ button.more { display:block; margin:14px auto 0 }
 .legend .lsep { width:1px; height:12px; background:var(--line) } .legend svg { vertical-align:middle; margin-right:3px }
 .badge.st-supported { color:var(--good); border-color:var(--good) } .badge.st-contested, .badge.st-refuted { color:var(--bad); border-color:var(--bad) } .badge.st-plausible { color:var(--accent); border-color:var(--accent) }
 .verdict { margin:3px 0 4px; padding:4px 8px; border-left:3px solid var(--accent2); background:var(--bg2); border-radius:0 6px 6px 0 }
+
+/* the record (Synoptic) */
+.recordlink { display:inline-flex; align-items:center; gap:4px; border-radius:20px; padding:4px 11px; font-size:13px; color:var(--ink); border:1px solid var(--accent); background:var(--bg2); white-space:nowrap }
+.recordlink:hover { text-decoration:none; background:var(--accent); color:#fff }
+.recbadge { font-weight:400; font-size:12px; color:var(--accent) }
+@media (max-width: 820px) { .recordlink { padding:4px 8px } }

@@ -1,7 +1,7 @@
 """Questions list and the Question (synopsis) screen: grid, matrix, timeline, gaps, forms."""
 from __future__ import annotations
 
-from .. import synopsis
+from .. import queries, synopsis
 from . import exports
 from .render import STANCE_MARK, Ctx, form, grade_badge, h, kind_badge, options, page_html, select, stance_marks
 
@@ -148,7 +148,7 @@ def question(conn, qid: int, ctx: Ctx) -> str | None:
             boxes = "".join(
                 f"<div class=cand><label><input type=checkbox name=claims value='{c['id']}'>"
                 f"<span>#{c['id']} {kind_badge(c['kind'])} {grade_badge(c['grade'])} {h(c['statement'])}"
-                f"<span class='small muted'> — {h(c['doc_title'])}, p. {c['page_no']} · {h(c['why'])}</span>"
+                f"<span class='small muted'> — {h(c['doc_title'])}, {h(queries.page_ref(conn, c['document_id'], c['page_no']))} · {h(c['why'])}</span>"
                 f"</span></label></div>" for c in cands)
             parts.append("<h3>Candidate claims</h3>" + form(ctx, f"/questions/{qid}/include", (
                 boxes + "<div class=row>" + select("aspect", asp_opts, None, "Under aspect", blank="(none)")

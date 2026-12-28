@@ -16,6 +16,7 @@
   <button id="navbtn" class="navbtn" aria-label="Menu">☰</button>
   <a class="brand" href="#/archive">🏛️ <span>Research Hub</span></a>
   <input id="gsearch" type="search" placeholder="Search everything…  (Enter)" aria-label="Search the archive">
+  <a id="recordlink" class="recordlink" href="/library" title="Synoptic: the record (sources, quote-checked claims, review)" hidden>📚 Record</a>
   <div id="bridgepill" class="bridgepill"></div>
   <div id="trailpill" class="trailpill"></div>
 </header>
@@ -47,6 +48,7 @@
 <script src="js/views-etym-map.js"></script>
 <script src="js/views-data-trails.js"></script>
 <script src="js/bridge.js"></script>
-<script>RH.boot().then(() => RH.bridge.start());</script>
+<script src="js/record.js"></script>
+<script>RH.boot().then(() => { RH.bridge.start(); RH.record.start(); });</script>
 </body>
 </html>

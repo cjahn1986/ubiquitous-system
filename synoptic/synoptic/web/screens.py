@@ -160,7 +160,7 @@ def document(conn, doc_id: int, ctx: Ctx) -> str | None:
 {bib_details(d, key)}
 {'<dt>Notes</dt><dd>' + h(d['notes']) + '</dd>' if d['notes'] else ''}</dl>
 {mform}
-<h2>Page {pno} <span class="small muted">— extracted via {h(method)}</span></h2>
+<h2>Page {pno}{(' — ' + h(p['label'])) if p is not None and p['label'] else ''} <span class="small muted">— extracted via {h(method)}</span></h2>
 <div class=pager>{pager}</div>
 <div class=cols><div class=pagetext>{text or '<span class=muted>(no text on this page)</span>'}</div>
 <div><h3 style="margin-top:0">Claims on this page</h3>{claims_html}{pend_html}
@@ -192,7 +192,7 @@ def claim_rows(conn, rows) -> str:
                    f"<td>{kind_badge(c['kind'])} {grade_badge(c['grade'])} <span class=statement>{h(c['statement'])}</span>"
                    f"<blockquote>“{h(' '.join(c['quote'].split()))}”</blockquote>{status}</td>"
                    f"<td class=small><a href='/doc/{c['document_id']}?page={c['page_no']}#q{c['id']}'>"
-                   f"{h(c['doc_title'])}</a><br>p. {c['page_no']}<br><span class=muted>{h(c['created_by'])}, "
+                   f"{h(c['doc_title'])}</a><br>{h(queries.page_ref(conn, c['document_id'], c['page_no']))}<br><span class=muted>{h(c['created_by'])}, "
                    f"{h(c['created_at'][:10])}</span>{_origin(conn, c['id'])}</td><td>{chips}{rel}</td></tr>")
     out.append("</table>")
     return "".join(out)

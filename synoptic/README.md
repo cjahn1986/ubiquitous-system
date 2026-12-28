@@ -203,6 +203,11 @@ This opens <http://127.0.0.1:8765/>, on your machine only. The screens are:
   proposals by status, and a table of how each extractor is doing. The page viewer marks pending proposals with
   a dashed underline, apart from claims.
 - **Audit log**: every write that went through the gateway.
+- **Workbench ↗**: the Ubiquitous System's Research Hub, served from the same address at
+  <http://127.0.0.1:8765/tools/research/> (when Synoptic runs inside the repository). There you explore, read
+  the classics, map ideas and work with the agents; **📚 Send to record** keeps a source here as evidence
+  (classical texts by section, so claims cite `B31` or `424a24` instead of a page number), and **📚 The record**
+  opens this library in the Hub's reader and translation matrix. See BRIEF.md section 14.
 
 Writes from the dashboard are recorded under your username (or `syn serve --actor NAME`).
 Online lookups are not offered in the dashboard; they stay an explicit `syn lookup` command.
