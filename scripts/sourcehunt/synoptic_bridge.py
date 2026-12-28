@@ -20,7 +20,7 @@ import shutil
 import subprocess
 import sys
 
-from .core import FetchError, Record, Run, now_iso, reopen
+from .core import FetchError, Record, Run, now_iso, reopen, write_bytes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -100,14 +100,14 @@ def send(root: str, run_id: str, uids: list[str], download: bool = False, dry: b
                     item["download"] = f"too large ({len(f.body) // 1024 // 1024} MB); kept in raw/ only"
                 elif f.body[:5] == b"%PDF-":
                     fp = os.path.join(outdir, _safe(uid) + ".pdf")
-                    open(fp, "wb").write(f.body)
+                    write_bytes(fp, f.body)
                     item["files"].append(fp)
                     item["download"] = f"PDF saved (sha256 {f.sha256[:12]}...)"
                 elif b"<html" in f.body[:2000].lower():
                     item["download"] = "the open link returned a web page, not a file (landing page or paywall); card only"
                 else:
                     fp = os.path.join(outdir, _safe(uid) + ".txt")
-                    open(fp, "wb").write(f.body)
+                    write_bytes(fp, f.body)
                     item["files"].append(fp)
                     item["download"] = f"text saved (sha256 {f.sha256[:12]}...)"
             except FetchError as e:

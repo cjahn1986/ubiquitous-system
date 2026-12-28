@@ -19,6 +19,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .connectors import DEFAULT, FAMILY, INFO
+from .core import load_run, read_bytes, reopen
 from .hunt import REPO, RUNS, hunt
 
 CONSOLE = os.path.join(REPO, "tools", "source-hunt.html")
@@ -45,10 +46,17 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
+    def _local(self) -> bool:
+        """Only answer requests addressed to this machine (blocks DNS-rebinding pages from reading runs)."""
+        port = self.server.server_port
+        return self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
+
     def do_GET(self):
+        if not self._local():
+            return self._send(403, {"error": "this console only answers http://127.0.0.1"})
         p = self.path.split("?", 1)[0]
         if p in ("/", "/index.html", "/source-hunt.html"):
-            return self._send(200, open(CONSOLE, "rb").read(), "text/html; charset=utf-8",
+            return self._send(200, read_bytes(CONSOLE), "text/html; charset=utf-8",
                               {"Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                                "script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"})
         if p == "/api/sources":
@@ -62,7 +70,7 @@ class H(BaseHTTPRequestHandler):
                     if RID.match(rid):
                         if os.path.exists(f):
                             try:
-                                d = json.load(open(f, encoding="utf-8"))
+                                d = load_run(f)
                                 out.append({"id": rid, "query": d["query"], "records": len(d["records"]), "grades": d.get("grades", {}),
                                             "saved": d.get("saved"), "running": rid in ACTIVE})
                             except Exception:
@@ -73,12 +81,12 @@ class H(BaseHTTPRequestHandler):
         m = re.match(r"^/api/run/([^/]+)$", p)
         if m and RID.match(m.group(1)):
             f = os.path.join(RUNS, m.group(1), "run.json")
-            return self._send(200, open(f, "rb").read()) if os.path.exists(f) else self._send(404, {"error": "not saved yet"})
+            return self._send(200, read_bytes(f)) if os.path.exists(f) else self._send(404, {"error": "not saved yet"})
         m = re.match(r"^/api/raw/([^/]+)/([^/]+)$", p)
         if m and RID.match(m.group(1)) and SHA.match(m.group(2)):
             f = os.path.join(RUNS, m.group(1), "raw", m.group(2))
             if os.path.exists(f):
-                return self._send(200, open(f, "rb").read(), "text/plain; charset=utf-8",
+                return self._send(200, read_bytes(f), "text/plain; charset=utf-8",
                                   {"Content-Security-Policy": "sandbox", "Content-Disposition": "inline"})
             return self._send(404, {"error": "no such response"})
         m = re.match(r"^/api/events/([^/]+)$", p)
@@ -121,6 +129,8 @@ class H(BaseHTTPRequestHandler):
             return
 
     def do_POST(self):
+        if not self._local():
+            return self._send(403, {"error": "this console only answers http://127.0.0.1"})
         n = int(self.headers.get("Content-Length") or 0)
         if n > 100_000:
             return self._send(413, {"error": "too large"})
@@ -159,14 +169,16 @@ class H(BaseHTTPRequestHandler):
             f = os.path.join(RUNS, rid, "run.json")
             if not RID.match(rid) or not os.path.exists(f):
                 return self._send(404, {"error": "no such run"})
-            d = json.load(open(f, encoding="utf-8"))
-            lead = {"text": str(body.get("text") or "")[:2000], "by": str(body.get("by") or "you")[:60],
-                    "why": str(body.get("why") or "")[:500], "status": "unverified lead"}
-            if not lead["text"]:
+            if rid in ACTIVE:
+                return self._send(409, {"error": "this hunt is still running; add the lead when it finishes"})
+            text = str(body.get("text") or "")[:2000]
+            if not text:
                 return self._send(400, {"error": "empty lead"})
-            d.setdefault("leads", []).append(lead)
-            json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            return self._send(200, {"ok": True, "leads": len(d["leads"])})
+            run, d = reopen(RUNS, rid)
+            run.add_lead(text, by=str(body.get("by") or "you")[:60], why=str(body.get("why") or "")[:500])
+            run.save({k: d[k] for k in ("works", "grades", "finished", "queries") if k in d})
+            run.close()
+            return self._send(200, {"ok": True, "leads": len(run.leads)})
         return self._send(404, {"error": "not found"})
 
 

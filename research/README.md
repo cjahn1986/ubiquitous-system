@@ -2,7 +2,7 @@
 
 Source Hunt finds source material on any topic: books, scans, journal articles, theses,
 technical reports, newspapers, maps, images, audio, video, datasets and software. It asks a
-dozen open archives and indexes at once, shows the search live, and then lays out what it found
+14 open archives and indexes at once, shows the search live, and then lays out what it found
 **from the oldest known year to the present**. Rare and rarely cited material is lifted up,
 and every item comes with the evidence to check that it is real.
 
@@ -27,6 +27,19 @@ python3 scripts/sourcehunt.py serve
 ```
 
 Then open <http://127.0.0.1:8777>. That's the live console: type a topic, press **Hunt**, and watch.
+
+## Beyond the hunt (command line)
+
+| Command | What it does |
+|---|---|
+| `chain RUN START [--forward] [--depth 2] [--per 10]` | Walks **citation chains** from a work: back through its references (oldest first) toward where the idea entered the literature, and with `--forward` to the works that cite it. START is a record uid, a DOI, an OpenAlex id (`W123`) or `pmid:N`. Every work on the way passes the same gate; links are saved as `edges` in run.json. A chain that stops is where the *index* runs out (older works cite in prose and footnotes), not where the idea began. |
+| `compare RUN A B` | **Shared wording** between two texts: record uids (their summaries), files, or URLs (fetched and saved). Shows 5-word overlap both ways, the shared passages, and which text is older. The earlier text is a candidate source, not proof: both may copy a third. |
+| `watch add NAME "query" [...]` · `watch run NAME \| --all` · `watch list` · `watch rm NAME` | **Saved hunts** that re-run and report what changed: new works, works that dropped out, whether the **earliest year moved back**, new rare finds (`watch-diff.md` in the new run). Schedule with cron on your machine. Watches live in `research/watches.json` (private). |
+| `send RUN UID... [--download] [--dry-run]` | Puts sources into **Synoptic** through its own gateway (`syn add`): a *source card* (the catalogue record, provenance and checks) and, with `--download`, the open full-text PDF or text (saved by sha256 like every response). Quotes anchored to a card support "the catalogue says"; to the file, "the work says". Needs `syn init` once. |
+
+During verification, a **text reuse** check also compares the summaries of every pair of *different*
+works in a run and warns when one shares substantial wording with another (copying, duplicate
+deposits, or a common source).
 
 ## The console (`tools/source-hunt.html`)
 
@@ -118,10 +131,15 @@ Every check stores a `recheck` URL, so anyone can repeat it from outside.
 | OSTI | US government reports, theses, patents |
 | NASA NTRS | reports from 1917 |
 | Europeana | European heritage: texts, images, sound, video; uses its published public demo key |
+| Wikisource | transcribed public-domain texts (English plus the query's script; more with `SOURCEHUNT_WIKI_LANGS=en,fr,de,la`). Its search cannot sort by date, so a year is known only when the page title carries one |
+| Wikimedia Commons | images, scans, maps, audio, video with their date fields. Commons is a host, not the original holder: follow each file's Source field. *Not yet tested live: Commons refuses the cloud session's address.* |
 
 `research/registry.json` lists 34 further archives with search links and how reachable each is.
 Examples: Gallica, HathiTrust full text, Chronicling America, Trove, Papers Past, Delpher, MDZ,
-e-rara, Polona, Persée, BHL, Wikisource, Commons, WorldCat, national archives, patents.
+e-rara, Polona, Persée, BHL, WorldCat, national archives, patents.
+
+When a server says "too many requests" and names a wait (`Retry-After`), the engine waits that
+long (up to 45 s) and holds back every other request to that host meanwhile.
 
 ## Known limits (honest)
 
@@ -132,6 +150,13 @@ e-rara, Polona, Persée, BHL, Wikisource, Commons, WorldCat, national archives, 
 - **Only so many results per source.** A hunt takes a sample from each source (default 25 per
   pass), not every record. Narrow with `--before`, `--after` and better wordings.
 - **The rare score is a heuristic.** It is transparent, but it isn't a measure of value.
+- **"On topic" means the words, not the meaning.** A 1981 report on how metals solidify counts as
+  on-topic for "phlogiston" because it names a "phlogiston formulation". Read before relying.
+- **The audit checks titles and years, not every field.** It re-hashes every saved response and
+  re-finds each record's title and year in it. Links, identifiers and authors are not yet
+  re-derived (planned: a replay audit that re-parses every saved response).
+- **Only web addresses are fetched.** `file://` and other schemes are refused, so a record's link
+  can never make the engine read a file on your computer.
 - **Some archives are blocked from the cloud environment** (Gallica, Library of Congress,
   HathiTrust full text, Wikimedia APIs at times). They work from your own browser; the
   agents give you the links.

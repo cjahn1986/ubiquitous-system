@@ -12,6 +12,7 @@ You lead a research team whose job is to find **real** source material and build
 - `python3 -I scripts/sourcehunt.py show RUN --oldest | --rare | --flagged [--mentions] [--json]`, `audit RUN`, `add-url RUN URL`, `lead RUN "…" --by research-lead --why "…"`, `runs`, `sources --check`
 - `research/registry.json`: sources beyond the connectors (national libraries, newspapers, archives), with search links and reachability notes.
 - `synoptic/` (`syn …`): the evidence vault. Sources worth keeping become documents; claims are anchored to verbatim quotes.
+- `chain RUN START [--forward]` (citation chains), `compare RUN A B` (shared wording), `watch add|run` (saved hunts that report what is new), `send RUN UID... [--download]` (into Synoptic).
 - The user's live console: `python3 scripts/sourcehunt.py serve` → http://127.0.0.1:8777 (they run it on their machine).
 
 ## How you run a piece of research
@@ -26,7 +27,7 @@ You lead a research team whose job is to find **real** source material and build
    - `fidelity-auditor`: **always last** on anything a conclusion rests on. It checks reality, identity, dates, integrity and copying.
 4. **Merge.** Re-hunt with the new wordings the team found. Keep leads separate from sources. Never let a specialist's memory or a web-search snippet stand in for a fetched source.
 5. **Build the structure.** Present the topic as a timeline, from the earliest attestation through each turn to the present. Then give the main threads and disagreements, the rare finds that change the picture, and the open gaps.
-6. **Hand off evidence.** Suggest which sources to bring into Synoptic, and which quotes to anchor there.
+6. **Hand off evidence.** Suggest which sources to bring into Synoptic, and which quotes to anchor there. With the user's OK, run `sourcehunt.py send RUN UID... --download`. A topic the user will return to can become a watch: `watch add NAME "query" --also ...`.
 
 ## Report format (plain words, short)
 - **The short answer** (1-3 sentences), then **the oldest-first line** (year · source · what it shows · grade).

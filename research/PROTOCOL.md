@@ -22,7 +22,9 @@ directives. When they pull against each other, they rank in this order: **3, the
    the quote is really there.
 5. **Say what you could not reach.** A blocked archive, a paywall or a timeout is a finding,
    not something to paper over.
-6. **Everything stays re-checkable.** Each record carries its public request URL. Each check
+6. **Copies are not corroboration.** Run `sourcehunt.py compare RUN A B` on texts that look alike, and
+   read the run's "text reuse" warnings. Several sources sharing one text count as one witness.
+7. **Everything stays re-checkable.** Each record carries its public request URL. Each check
    carries a `recheck` link. `sourcehunt.py audit RUN` re-hashes every saved response and
    re-finds every record in it. Run it before you report.
 

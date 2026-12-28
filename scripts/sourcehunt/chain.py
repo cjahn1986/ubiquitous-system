@@ -14,6 +14,7 @@ report says where each branch ran out, and the origin-tracer continues by readin
 """
 from __future__ import annotations
 
+import hashlib
 import urllib.parse
 
 from .connectors import OA_SELECT, oa_record
@@ -111,7 +112,8 @@ def forward_openalex(run: Run, rec: Record, per: int) -> tuple[list[Record], str
 
 def _epmc_ref_record(run: Run, f, w: dict) -> Record:
     src, wid = w.get("source", "MED"), w.get("id", "")
-    return Record(uid=f"europepmc:{src}:{wid}" if wid else f"europepmc:ref:{abs(hash(w.get('title', '')))}",
+    fallback = hashlib.sha1(str(w.get("title", "")).encode("utf-8")).hexdigest()[:12]   # stable across runs
+    return Record(uid=f"europepmc:{src}:{wid}" if wid else f"europepmc:ref:{fallback}",
                   title=w.get("title") or "", kind="article", year=year_of(w.get("pubYear")),
                   provenance=run.prov(f, "europepmc"), creators=[w.get("authorString", "")][:1],
                   venue=w.get("journalAbbreviation") or w.get("journalTitle") or "",

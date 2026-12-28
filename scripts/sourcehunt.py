@@ -191,13 +191,12 @@ def main():
         return 0
 
     if args.cmd == "lead":
+        from sourcehunt.core import reopen
         d = resolve(args.run)
-        data = load_run(d)
-        data.setdefault("leads", []).append({"text": args.text[:2000], "by": args.by, "why": args.why[:500],
-                                             "status": "unverified lead"})
-        json.dump(data, open(os.path.join(d, "run.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        with open(os.path.join(d, "events.ndjson"), "a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"type": "lead", "text": args.text[:300], "by": args.by}) + "\n")
+        run, data = reopen(os.path.dirname(d), os.path.basename(d))
+        run.add_lead(args.text, by=args.by, why=args.why)       # timestamped event + saved atomically below
+        run.save({k: data[k] for k in ("works", "grades", "finished", "queries") if k in data})
+        run.close()
         print("Lead noted. It is NOT a source until a connector or add-url finds it.")
         return 0
 
@@ -260,7 +259,8 @@ def main():
                 txt = f.text()
                 texts.append((f"{x} (saved raw/{f.sha256[:12]})", reuse.html_text(txt) if "<" in txt[:2000] else txt, None))
             elif os.path.isfile(x):
-                texts.append((x, open(x, encoding="utf-8", errors="replace").read(), None))
+                with open(x, encoding="utf-8", errors="replace") as fh:
+                    texts.append((x, fh.read(), None))
             else:
                 sys.exit(f"{x!r} is not a uid in this run, a URL, or a file")
         res = reuse.compare(texts[0][1], texts[1][1])
@@ -352,8 +352,10 @@ def watch_cmd(args):
         if prev:
             d = W.diff(prev, new)
             md = W.diff_md(w["name"], d)
-            open(os.path.join(run.dir, "watch-diff.md"), "w", encoding="utf-8").write(md)
-            json.dump(d, open(os.path.join(run.dir, "watch-diff.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            with open(os.path.join(run.dir, "watch-diff.md"), "w", encoding="utf-8") as fh:
+                fh.write(md)
+            with open(os.path.join(run.dir, "watch-diff.json"), "w", encoding="utf-8") as fh:
+                json.dump(d, fh, ensure_ascii=False, indent=1)
             entry.update(new=len(d["new"]), gone=len(d["gone"]), earlier_found=d["earlier_found"])
             print(f"[{k}] run {run.id}: {len(d['new'])} new works, {len(d['gone'])} dropped out"
                   + (f", EARLIEST YEAR MOVED BACK {d['earliest_before']} -> {d['earliest_now']}" if d["earlier_found"] else "")

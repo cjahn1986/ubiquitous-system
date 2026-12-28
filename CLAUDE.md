@@ -76,7 +76,6 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
 - **decision-matrix.html** — interactive weighted decision matrix (mirror of `scripts/decide.py`); shows
   the perturbation win-share and copies a "challenge my decision" brief for the conductor.
 - Cross-links: Node Explorer analogies and Pattern Tracker insights open the Orchestra pre-filled.
-- **decision-matrix.html** — interactive weighted decision matrix (mirror of `scripts/decide.py`).
 - **research/index.html — Research Hub.** Purpose (user's words): connect modern and ancient subjects
   across disciplines and find what exists *between* them; fill the gaps in what they know.
   Classic `<script>` files in `research/js/` (no modules, so it also opens from `file://`), shared `RH`
@@ -102,10 +101,12 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
   a *verdict vs a null*, not just a number. `--demo` on any command to see it work.
 - **decide.py** — weighted decision matrix (SAW + TOPSIS + weight-perturbation stability);
   reports when methods disagree or the ranking is fragile. `--demo` ranks this roadmap.
-- **sourcehunt.py** (+ package `scripts/sourcehunt/`, stdlib only) — hunt | show | audit | add-url | lead | sources |
-  runs | serve. 12 keyless connectors; runs saved (gitignored) in `research/runs/<id>/` with every raw response by
-  sha256. Tests: `python3 -I -m unittest discover -s scripts/sourcehunt/tests`. Design: `research/README.md`;
-  extra archives with search links: `research/registry.json`.
+- **sourcehunt.py** (+ package `scripts/sourcehunt/`, stdlib only) — hunt | show | audit | add-url | lead | chain
+  (citation chains) | compare (shared wording) | watch (saved hunts + diff) | send (into Synoptic via `syn add`) |
+  sources | runs | serve. 14 keyless connectors (incl. Wikisource, Commons); fetches only http(s) and honours
+  Retry-After; runs saved (git-ignored) in `research/runs/<id>/` with every raw response by sha256. 27 tests:
+  `python3 -I -m unittest discover -s scripts/sourcehunt/tests` (incl. a real `syn` round-trip in a temp
+  SYNOPTIC_HOME). Design: `research/README.md`; extra archives with search links: `research/registry.json`.
 - **answerback.py** — builds (`--template ID`) and checks (`--check FILE`) the conductor's answer-back
   block (schema `ube.answer/1`); mirrors the Orchestra's parser, so OK here means it renders there.
 - **hub.py** — Research Hub data for agents: stats | docs | text | search | xref | gaps | map | trail | data |
@@ -156,9 +157,13 @@ synoptic/            Synoptic research platform, Phases 1–4 (own CLAUDE.md, BR
   (`CLAUDE_CODE_REMOTE` check). Failures print one line and point to `/tmp/install_pkgs.log`.
 
 ## Roadmap (ranked by `decide.py --demo`)
-0. **Source Hunt (v0.1, Dec 2026)** — general research system: engine + agents + live console. Next: Synoptic
-   import of hunted items, citation-chain walker, Wikimedia/Wikisource connectors (rate-limited here), saved
-   "watch" hunts that re-run and diff.
+0. **Source Hunt (v0.2, Dec 2026)** — general research system: engine + 7 agents + live console; citation chains,
+   text-reuse check, Wikisource/Commons, watches, Synoptic send shipped. Next (ranked with `decide.py`, Dec 2026
+   review): **replay audit** (re-parse every saved response, check every field, not only title/year) → **CI** for
+   all test suites → **one source rule + certainty crosswalk** across the four teams (Synoptic A–E, treasure A–E/X,
+   hub statuses, Source Hunt grades, conductor labels) → full-text search inside scans / Source Hunt → Research Hub
+   bridge. Later: vocabulary-across-time expansion, console catch-up (lineage view, compare, watch, send),
+   Pattern Engine link, trimming overlapping agents, optional free-key connectors.
 1. ~~Serendipity ranker~~ **SHIPPED** — node-explorer ranks theoretic uses by analogy strength;
    `scripts/analogy.py` is the reproducible agent-side mirror.
 2. ~~"Who already solved this?"~~ **SHIPPED (beta)** — each theoretic analogy links to the literature

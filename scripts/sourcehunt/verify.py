@@ -18,7 +18,7 @@ import os
 import urllib.parse
 from datetime import datetime
 
-from .core import FetchError, Run, norm, title_in_raw, searchable, year_of
+from .core import FetchError, Run, norm, title_in_raw, searchable, year_of, read_bytes
 from .directives import words
 
 enc = urllib.parse.quote
@@ -245,7 +245,7 @@ def audit(run_dir: str):
         if not os.path.exists(p):
             problems.append(f"missing raw response {sha[:12]}")
             continue
-        body = open(p, "rb").read()
+        body = read_bytes(p)
         if hashlib.sha256(body).hexdigest() != sha:
             problems.append(f"raw response {sha[:12]} was altered (hash mismatch)")
         cache[sha] = searchable(body.decode("utf-8", "replace"))

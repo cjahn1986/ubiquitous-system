@@ -156,7 +156,13 @@ class Run:
     # ---- fetching with provenance -------------------------------------------------------
     def fetch(self, url: str, connector: str, accept: str = "application/json", timeout: int = 30,
               min_gap: float = 1.0, tries: int = 3) -> Fetched:
-        host = urllib.parse.urlsplit(url).netloc
+        parts = urllib.parse.urlsplit(url)
+        host = parts.netloc
+        if parts.scheme not in ("http", "https") or not host:
+            # never file://, ftp://, data: ... : a source must come from the web, and a record's link
+            # (which comes from outside) must never make this program read a local file
+            self.emit("http_error", connector=connector, url=url[:300], status=0)
+            raise FetchError(f"refused: only http(s) web addresses can be fetched, not {parts.scheme or 'this'}:")
         for k in range(tries):
             with self._lock:                        # be polite: at most one request per host per min_gap
                 wait = self._host_last.get(host, 0) + min_gap - time.time()
@@ -244,7 +250,7 @@ class Run:
         with self._lock:
             h = self._hay.get(sha)
         if h is None:
-            raw = open(os.path.join(self.dir, "raw", sha), "rb").read().decode("utf-8", "replace")
+            raw = read_bytes(os.path.join(self.dir, "raw", sha)).decode("utf-8", "replace")
             h = searchable(raw)
             with self._lock:
                 self._hay[sha] = h
@@ -273,6 +279,16 @@ class Run:
             self._ev.close()
         except Exception:
             pass
+
+
+def read_bytes(path: str) -> bytes:
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def write_bytes(path: str, data: bytes):
+    with open(path, "wb") as fh:
+        fh.write(data)
 
 
 def searchable(raw: str) -> str:

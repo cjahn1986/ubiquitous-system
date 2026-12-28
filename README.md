@@ -43,14 +43,14 @@ Claude Code subagents for chemistry, for botany / molecular biology / pharmacolo
 | `.claude/agents/{advocate,skeptic}.md` | A debate on any hypothesis: the strongest honest case for it, the hardest fair test of it; the conductor records the verdict on the map (press ⚖️ on a link) |
 | `scripts/hub.py`, `scripts/classics.py`, `scripts/etym.py` | The research team's hands: read the hub export / write imports; fetch and align classical texts; offline etymology database |
 | `.claude/agents/pattern-theorist.md` | The `pattern-theorist`: the science of patterns across nature, society, math and information — complexity, fractals, networks, chaos, scaling laws, morphogenesis, cycles, biomimicry — with the discipline to tell a real pattern from a fooling one |
-| `.claude/agents/conductor.md` | The `conductor`: routes questions to the three specialists, combines their answers, and turns them into the simplest explanation and process. **Default main agent in this repo** (via `.claude/settings.json`) |
+| `.claude/agents/conductor.md` | The `conductor`: routes questions to all four teams (science, Source Hunt, Research Hub, treasure), combines their answers, and turns them into the simplest explanation and process. **Default main agent in this repo** (via `.claude/settings.json`) |
 | `.claude/settings.json` | Sets `"agent": "conductor"` (remove that line to get a plain Claude session) and a cloud-only startup hook that installs `requirements.txt` |
 | `.claude/agents/chemist.md` | The `chemist` subagent: every branch of chemistry |
 | `.claude/agents/plant-visionary.md` | The `plant-visionary` subagent: visionary world expert on *Papaver somniferum* and the Papaveraceae, *Cannabis* and the Cannabaceae, *Nicotiana* and the Solanaceae |
 | `.claude/agents/botanist-pharmacologist.md` | The `botanist-pharmacologist` subagent: botany, ethnobotany, phytochemistry, molecular biology, pharmacology and toxicology |
 | `.claude/skills/chem-tools/SKILL.md` | The `chem-tools` skill: tells Claude when and how to use the toolkit |
 | `.claude/skills/chem-tools/chemtool.py` | The toolkit script |
-| `research/` + `scripts/sourcehunt.py` | **Source Hunt**: a general research system. Seven research agents and a live console (`tools/source-hunt.html`) search a dozen open archives at once, **oldest first** and **obscure first**, and **never fabricate**: every source is a saved API response anyone can re-check. See `research/README.md` |
+| `research/` + `scripts/sourcehunt.py` | **Source Hunt**: a general research system. Seven research agents and a live console (`tools/source-hunt.html`) search 14 open archives at once, walk citation chains, check for copied text, re-run saved hunts and hand sources to Synoptic, **oldest first** and **obscure first**, and **never fabricate**: every source is a saved API response anyone can re-check. See `research/README.md` |
 | `synoptic/` | **Synoptic**: a local research platform (document library with OCR, quote-anchored claims, entities, research questions laid side by side, citations and provenance reports, a bridge to `scripts/patterns.py` and `analogy.py`, assisted extraction with an owner review queue, the `syn` gateway and a dashboard). See `synoptic/README.md` |
 
 ## Colorado treasure research

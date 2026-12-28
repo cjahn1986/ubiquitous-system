@@ -98,11 +98,13 @@ class Audit(Base):
 
     def test_injected_record_is_caught(self):
         d = self._saved()
-        data = json.load(open(os.path.join(d, "run.json")))
+        with open(os.path.join(d, "run.json")) as fh:
+            data = json.load(fh)
         fake = json.loads(json.dumps(data["records"][0]))
         fake.update(uid="openalex:FAKE", title="A convenient source that does not exist")
         data["records"].append(fake)
-        json.dump(data, open(os.path.join(d, "run.json"), "w"))
+        with open(os.path.join(d, "run.json"), "w") as fh:
+            json.dump(data, fh)
         ok, problems, _, _ = verify.audit(d)
         self.assertFalse(ok)
         self.assertTrue(any("FAKE" in p for p in problems))

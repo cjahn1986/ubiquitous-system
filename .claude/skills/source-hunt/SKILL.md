@@ -19,6 +19,10 @@ python3 -I scripts/sourcehunt.py show latest --oldest      # also: --rare  --fla
 python3 -I scripts/sourcehunt.py audit latest              # re-hash every saved response, re-find every record (run before reporting)
 python3 -I scripts/sourcehunt.py add-url latest URL        # admit a page found elsewhere; its title comes from the page
 python3 -I scripts/sourcehunt.py lead latest "..." --by NAME --why "..."   # an unverified pointer, never a source
+python3 -I scripts/sourcehunt.py chain latest UID_OR_DOI --depth 3 [--forward]   # citation chains, oldest references first
+python3 -I scripts/sourcehunt.py compare latest A B        # shared wording: uids, files or URLs
+python3 -I scripts/sourcehunt.py watch add NAME "query" --also "..."; python3 -I scripts/sourcehunt.py watch run NAME   # what's new since last time
+python3 -I scripts/sourcehunt.py send latest UID... --download   # into Synoptic via `syn add` (needs `syn init` once)
 python3 -I scripts/sourcehunt.py sources --check           # which connectors answer from here
 python3 -I scripts/sourcehunt.py serve                     # live console at http://127.0.0.1:8777
 ```
@@ -37,4 +41,4 @@ python3 -I scripts/sourcehunt.py serve                     # live console at htt
 - **grade:** verified > corroborated > registered > single-source; flagged means a check failed.
 - **checks[].recheck:** a public link to repeat each check.
 
-Connectors: openalex, crossref, europepmc, arxiv, datacite, zenodo, doaj, internet_archive, openlibrary, osti, ntrs, europeana. More archives with search links are in `research/registry.json`.
+Connectors: openalex, crossref, europepmc, arxiv, datacite, zenodo, doaj, internet_archive, openlibrary, osti, ntrs, europeana, wikisource, commons. More archives with search links are in `research/registry.json`.
