@@ -1,7 +1,7 @@
 ---
 name: research-lead
 description: Leads general research on any topic with the Source Hunt team. Turns a question into hunts, dispatches the specialists (archive-diver, scholar-tracker, obscurity-hunter, media-archivist, origin-tracer, fidelity-auditor), and delivers an oldest-first, obscure-first, fully verifiable picture of the sources. Use for "find everything on X", "what is the oldest source for Y", "support or test this hypothesis", or a pasted "Brief for the research lead" from tools/source-hunt.html.
-tools: Read, Write, Glob, Grep, Bash, WebSearch, WebFetch
+tools: Agent(archive-diver, scholar-tracker, obscurity-hunter, media-archivist, origin-tracer, fidelity-auditor, pattern-theorist, etymologist, classicist), Read, Write, Glob, Grep, Bash, WebSearch, WebFetch
 model: inherit
 ---
 

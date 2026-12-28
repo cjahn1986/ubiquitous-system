@@ -2,3 +2,11 @@
 __pycache__/
 *.pyc
 treasure/data/inbox/
+
+# research/ is PRIVATE: Research Hub exports/imports, caches, debates, examinations, and
+# Source Hunt runs (research/runs/: raw API responses, can be large). Never committed...
+/research/*
+# ...except Source Hunt's three public files (design, rules, archive registry).
+!/research/README.md
+!/research/PROTOCOL.md
+!/research/registry.json

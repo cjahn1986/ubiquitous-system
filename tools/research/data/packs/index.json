@@ -1,0 +1,17 @@
+[
+ {
+  "id": "logos-information",
+  "title": "Logos ↔ Information reading pack",
+  "file": "logos-information.json",
+  "about": "The primary texts behind the debate on Logos ↔ Information: John 1, the fragments of Heraclitus, and Aristotle De anima II.12 and III.2, each in Greek beside a public-domain English translation, aligned for the Translation matrix.",
+  "contents": "John 1 (Westcott & Hort / World English Bible) · Heraclitus, all fragments (Diels / Burnet, matched by number) · Aristotle, De anima II.12 and III.2 (Bekker with Bekker lines / Hicks) · Greek texts and the World English Bible via Perseus Digital Library and Open Greek and Latin (CC BY-SA 4.0); Burnet 1920 and Hicks 1907 are public domain.",
+  "docs": [
+   "pack-li-john1-grc",
+   "pack-li-john1-eng",
+   "pack-li-heraclitus-grc",
+   "pack-li-heraclitus-eng",
+   "pack-li-deanima-grc",
+   "pack-li-deanima-eng"
+  ]
+ }
+]
